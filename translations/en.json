@@ -1,0 +1,23 @@
+{
+    "common": {
+        "university_name": "Universitas Teknologi Digital Indonesia"
+    },
+    "navbar": {
+        "home": "Home",
+        "partners": "Partners",
+        "international_students": "International Students"
+    },
+    "homepage": {
+        "title": {
+            "white": "Collaboration & International",
+            "secondary": "Student Portal"
+        },
+        "subtitle": "Building global academic partnerships and supporting international students in their educational journey at UTDI.",
+        "cta": {
+            "explore_partnerships": "Explore Partnerships",
+            "international_students": "International Students",
+            "get_started": "Get Started",
+            "contact_us": "Contact Us"
+        }
+    }
+}

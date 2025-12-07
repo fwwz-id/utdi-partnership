@@ -1,0 +1,34 @@
+import { createEnv } from "@t3-oss/env-nextjs";
+
+import z4 from "zod/v4";
+
+const env = createEnv({
+    server: {
+        DATABASE_URL: z4.url(),
+        DATABASE_USER: z4.string(),
+        DATABASE_PASSWORD: z4.string(),
+        DATABASE_HOST: z4.string(),
+        DATABASE_PORT: z4.coerce.number(),
+        DATABASE_NAME: z4.string(),
+
+        GOOGLE_CLIENT_ID: z4.string(),
+        GOOGLE_CLIENT_SECRET: z4.string(),
+
+        NODE_ENV: z4.enum(['development', 'production', 'testing'])
+    },
+    runtimeEnv: {
+        DATABASE_URL: process.env.DATABASE_URL,
+        DATABASE_USER: process.env.DATABASE_USER,
+        DATABASE_PASSWORD: process.env.DATABASE_PASSWORD,
+        DATABASE_HOST: process.env.DATABASE_HOST,
+        DATABASE_PORT: process.env.DATABASE_PORT,
+        DATABASE_NAME: process.env.DATABASE_NAME,
+
+        GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+        GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+
+        NODE_ENV: process.env.NODE_ENV || 'development'
+    }
+})
+
+export default env;

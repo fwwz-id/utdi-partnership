@@ -1,0 +1,189 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id    String  @id
+  email String
+  /// NIM or NIDK
+  uid   String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  name          String   @db.Text
+  emailVerified Boolean  @default(false)
+  image         String?  @db.Text
+  role          UserRole @default(Requestor)
+
+  sessions     Session[]
+  accounts     Account[]
+  partnerships Partnership[]
+
+  @@unique([email, uid])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ipAddress String? @db.Text
+  userAgent String? @db.Text
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([token])
+  @@index([userId(length: 191)])
+  @@map("session")
+}
+
+model Account {
+  id         String @id
+  accountId  String @db.Text
+  providerId String @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accessToken           String?   @db.Text
+  refreshToken          String?   @db.Text
+  idToken               String?   @db.Text
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?   @db.Text
+  password              String?   @db.Text
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId(length: 191)])
+  @@map("account")
+}
+
+model Verification {
+  id String @id
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  identifier String   @db.Text
+  value      String   @db.Text
+  expiresAt  DateTime
+
+  @@index([identifier(length: 191)])
+  @@map("verification")
+}
+
+model Partner {
+  id String @id
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  address         String
+  country         String
+  website         String?
+  about           String
+  // PIC or person in contact information
+  cp_name         String
+  cp_email        String
+  cp_phone_number String
+
+  partnerships Partnership[]
+
+  @@map("partner")
+}
+
+model Document {
+  id String @id
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  /// MoU, MoA, IA, etc
+  type        String
+  /// Fullname with extension
+  fliename    String
+  /// in bytes
+  size        Int
+  mimeType    String
+  /// Object storage url
+  path        String
+  description String?
+  status      SumbissionStatus @default(Submitted)
+
+  partnershipId String
+  partnership   Partnership @relation(fields: [partnershipId], references: [id])
+
+  @@unique([partnershipId])
+  @@map("document")
+}
+
+model Partnership {
+  id String @id
+
+  expiredAt DateTime
+  status    PartnershipStatus
+
+  partnerId String
+  partner   Partner @relation(fields: [partnerId], references: [id])
+
+  requestorId String
+  requestor   User   @relation(fields: [requestorId], references: [id])
+
+  document Document?
+
+  @@index([requestorId(length: 191), partnerId(length: 191)])
+  @@map("partnership")
+}
+
+enum UserRole {
+  Admin
+  Moderator
+  InternalViewer
+  Requestor
+}
+
+enum PartnershipStatus {
+  /// If submitted and not accepted or need revision
+  Draft
+  Active
+  /// If going to be expired within a week
+  Expiring
+  Expired
+}
+
+enum SumbissionStatus {
+  Submitted
+  Approved
+  Rejected
+}
+
+enum VisaStatus {
+  Approved
+  UnderReview
+  Empty
+}
+
+enum StudentStatus {
+  Active
+  Inactive
+}

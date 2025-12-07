@@ -1,23 +1,47 @@
 {
-    "common": {
-        "university_name": "Universitas Teknologi Digital Indonesia"
+  "common": {
+    "university_name": "Universitas Teknologi Digital Indonesia",
+    "university_short": "UTDI",
+    "back_to_home": "Back to Home"
+  },
+  "navbar": {
+    "home": "Home",
+    "partners": "Partners",
+    "international_students": "International Students"
+  },
+  "homepage": {
+    "title": {
+      "white": "Collaboration & International",
+      "secondary": "Student Portal"
     },
-    "navbar": {
-        "home": "Home",
-        "partners": "Partners",
-        "international_students": "International Students"
+    "subtitle": "Building global academic partnerships and supporting international students in their educational journey at UTDI.",
+    "cta": {
+      "explore_partnerships": "Explore Partnerships",
+      "international_students": "International Students",
+      "get_started": "Get Started",
+      "contact_us": "Contact Us"
+    }
+  },
+  "login": {
+    "title": {
+      "white": "Collaboration & International",
+      "secondary": "Student Portal"
     },
-    "homepage": {
-        "title": {
-            "white": "Collaboration & International",
-            "secondary": "Student Portal"
-        },
-        "subtitle": "Building global academic partnerships and supporting international students in their educational journey at UTDI.",
-        "cta": {
-            "explore_partnerships": "Explore Partnerships",
-            "international_students": "International Students",
-            "get_started": "Get Started",
-            "contact_us": "Contact Us"
+    "description": "Manage partnerships, MoU documents, and international student services in one unified platform.",
+    "functions": {
+        "0": "Portal to submit and organize global partnerships",
+        "1": "Track MoU document and International student status"
+    },
+    "welcome": "Welcome back",
+    "sign_in_caption": "Sign in with your UTDI campus account to continue",
+    "sign_in_btn": "Sign in with Google",
+    "alert": {
+        "title": "Campus Email Required",
+        "description": {
+            "0": "Use your",
+            "1": "or",
+            "2": "email to sign in."
         }
     }
+  }
 }

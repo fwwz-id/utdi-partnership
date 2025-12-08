@@ -1,9 +1,15 @@
 import {
+  ArrowRightIcon,
   Building2Icon,
+  CalendarIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ExternalLinkIcon,
   FileTextIcon,
   Globe2Icon,
   GraduationCapIcon,
   HandshakeIcon,
+  MapPinIcon,
   Users2Icon,
 } from "lucide-react";
 
@@ -11,6 +17,9 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
+import FeaturedPartners from "./components/featured-partners";
+import CTASection from "./components/cta-section";
+import LatestAnnouncements from "./components/latest-announcements";
 
 // Should be replaced based on language files later
 const stats = [
@@ -86,25 +95,25 @@ export default function Home() {
       </section>
 
       {/* Stats Section */}
-      <section className="py-12 md:py-16 relative">
-        <div className="max-w-8xl mx-auto px-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+      <section className="py-12 md:py-20 relative">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-fr">
             {stats.map((stat, index) => (
               <div
                 key={stat.title}
                 className={`animate-slide-up stagger-${index + 1}`}
               >
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3 md:gap-4 w-full p-4 md:p-6 rounded-xl shadow-sm bg-card border h-full hover:shadow-lg transition-shadow">
                   <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-lg bg-${stat.variant} text-${stat.variant}-foreground`}
+                    className={`flex h-12 w-12 items-center justify-center rounded-lg shrink-0 bg-${stat.variant} text-${stat.variant}-foreground`}
                   >
                     <stat.icon className="h-6 w-6" />
                   </div>
                   <div>
+                    <p className="text-sm text-primary/70">{stat.title}</p>
                     <p className="text-2xl font-bold text-primary">
                       {stat.value}
                     </p>
-                    <p className="text-sm text-primary/70">{stat.title}</p>
                   </div>
                 </div>
               </div>
@@ -112,6 +121,19 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* Latest Announcements Section */}
+      <section className="py-16 bg-white/25">
+        <LatestAnnouncements />
+      </section>
+
+      {/* Featured Partners Section */}
+      <section className="py-16">
+        <FeaturedPartners />
+      </section>
+
+      {/* CTA Section */}
+      <CTASection />
     </>
   );
 }

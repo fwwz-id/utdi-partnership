@@ -1,0 +1,108 @@
+{
+  "common": {
+    "university_name": "Universitas Teknologi Digital Indonesia",
+    "university_short": "UTDI",
+    "back_to_home": "Kembali ke Beranda"
+  },
+  "navbar": {
+    "home": "Beranda",
+    "partners": "Mitra",
+    "mou_directory": "Direktori MoU",
+    "international_students": "Mahasiswa Internasional",
+    "announcements": "Pengumuman",
+    "login": "Masuk"
+  },
+  "homepage": {
+    "title": {
+      "white": "Kolaborasi & Internasional",
+      "secondary": "Portal Mahasiswa"
+    },
+    "subtitle": "Membangun kemitraan akademik global dan mendukung mahasiswa internasional dalam perjalanan pendidikan mereka di UTDI.",
+    "cta": {
+      "explore_partnerships": "Jelajahi Kemitraan",
+      "international_students": "Mahasiswa Internasional",
+      "get_started": "Mulai Sekarang",
+      "contact_us": "Hubungi Kami"
+    }
+  },
+  "login": {
+    "title": {
+      "white": "Kolaborasi & Internasional",
+      "secondary": "Portal Mahasiswa"
+    },
+    "description": "Kelola kemitraan, dokumen MoU, dan layanan mahasiswa internasional dalam satu platform terpadu.",
+    "functions": {
+        "0": "Portal untuk mengajukan dan mengatur kemitraan global",
+        "1": "Lacak dokumen MoU dan status mahasiswa internasional"
+    },
+    "welcome": "Selamat Datang Kembali",
+    "sign_in_caption": "Masuk dengan akun kampus UTDI Anda untuk melanjutkan",
+    "sign_in_btn": "Masuk dengan Google",
+    "alert": {
+        "title": "Wajib Email Kampus",
+        "description": {
+            "0": "Gunakan email",
+            "1": "atau",
+            "2": "Anda untuk masuk."
+        }
+    }
+  },
+  "latest_announcements": {
+    "title": "Pengumuman Terbaru",
+    "subtitle": "Tetap update dengan berita, beasiswa, dan peluang",
+    "view_all": "Lihat Semua",
+    "read_more": "Baca selengkapnya",
+    "items": [
+      {
+        "title": "Program Pertukaran Baru dengan University of Tokyo",
+        "description": "UTDI dengan bangga mengumumkan program pertukaran mahasiswa baru dalam kemitraan dengan University of Tokyo.",
+        "category": "Program Pertukaran"
+      },
+      {
+        "title": "Pendaftaran Beasiswa DAAD Dibuka",
+        "description": "Pendaftaran beasiswa German Academic Exchange Service untuk tahun akademik 2026 telah dibuka.",
+        "category": "Beasiswa"
+      },
+      {
+        "title": "Upacara Penandatanganan MoU dengan NUS",
+        "description": "UTDI dan National University of Singapore meresmikan kemitraan akademik mereka.",
+        "category": "Kemitraan"
+      }
+    ]
+  },
+  "featured_partners": {
+    "title": "Mitra Unggulan",
+    "subtitle": "Jaringan global mitra akademik dan industri kami",
+    "view_all_partners": "Lihat Semua Mitra",
+    "view_details": "Lihat Detail",
+    "mous": "MoU",
+    "items": [
+      {
+        "name": "University of Tokyo",
+        "location": "Jepang",
+        "type": "Universitas"
+      },
+      {
+        "name": "National University of Singapore",
+        "location": "Singapura",
+        "type": "Universitas"
+      },
+      {
+        "name": "University of Melbourne",
+        "location": "Australia",
+        "type": "Universitas"
+      },
+      {
+        "name": "Universiti Malaya",
+        "location": "Malaysia",
+        "type": "Universitas"
+      }
+    ]
+  },
+  "cta_section": {
+    "title": "Siap Memulai Perjalanan Internasional Anda?",
+    "subtitle": "Baik Anda mahasiswa internasional atau ingin mengeksplorasi peluang kemitraan, kami siap membantu kesuksesan Anda.",
+    "get_started": "Mulai Sekarang",
+    "contact_us": "Hubungi Kami"
+  }
+}

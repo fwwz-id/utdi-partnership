@@ -7,7 +7,10 @@
   "navbar": {
     "home": "Home",
     "partners": "Partners",
-    "international_students": "International Students"
+    "mou_directory": "MoU Directory",
+    "international_students": "International Students",
+    "announcements": "Announcements",
+    "login": "Login"
   },
   "homepage": {
     "title": {
@@ -43,5 +46,64 @@
             "2": "email to sign in."
         }
     }
+  },
+  "latest_announcements": {
+    "title": "Latest Announcements",
+    "subtitle": "Stay updated with news, scholarships, and opportunities",
+    "view_all": "View All",
+    "read_more": "Read more",
+    "items": [
+      {
+        "title": "New Exchange Program with University of Tokyo",
+        "description": "UTDI is proud to announce a new student exchange program in partnership with the University of Tokyo.",
+        "category": "Exchange Program"
+      },
+      {
+        "title": "DAAD Scholarship Application Now Open",
+        "description": "German Academic Exchange Service scholarship applications for the 2026 academic year are now open.",
+        "category": "Scholarship"
+      },
+      {
+        "title": "MoU Signing Ceremony with NUS",
+        "description": "UTDI and National University of Singapore formalized their academic partnership.",
+        "category": "Partnership"
+      }
+    ]
+  },
+  "featured_partners": {
+    "title": "Featured Partners",
+    "subtitle": "Our global network of academic and industry partners",
+    "view_all_partners": "View All Partners",
+    "view_details": "View Details",
+    "mous": "MoUs",
+    "items": [
+      {
+        "name": "University of Tokyo",
+        "location": "Japan",
+        "type": "University"
+      },
+      {
+        "name": "National University of Singapore",
+        "location": "Singapore",
+        "type": "University"
+      },
+      {
+        "name": "University of Melbourne",
+        "location": "Australia",
+        "type": "University"
+      },
+      {
+        "name": "Universiti Malaya",
+        "location": "Malaysia",
+        "type": "University"
+      }
+    ]
+  },
+  "cta_section": {
+    "title": "Ready to Start Your International Journey?",
+    "subtitle": "Whether you're an international student or looking to explore partnership opportunities, we're here to help you succeed.",
+    "get_started": "Get Started",
+    "contact_us": "Contact Us"
   }
+  
 }

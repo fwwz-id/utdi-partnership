@@ -31,7 +31,7 @@ services:
     restart: unless-stopped
 
   database:
-    image: docker.io/library/mariadb:latest
+    image: docker.io/library/mariadb:lts-ubi
     ports:
       - "3306:3306"
     environment:

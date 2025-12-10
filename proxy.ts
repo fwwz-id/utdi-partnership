@@ -1,22 +1,17 @@
-import { NextRequest, NextResponse } from "next/server";
-import { headers } from "next/headers";
-import { auth } from "@/lib/auth";
+import { NextRequest } from "next/server";
+import createMiddleware from "next-intl/middleware";
+
+import { routing } from "./i18n/routing";
+
+const handleI18nRouting = createMiddleware(routing);
 
 export async function proxy(request: NextRequest) {
-    const session = await auth.api.getSession({
-        headers: await headers()
-    })
 
-    // THIS IS NOT SECURE!
-    // This is the recommended approach to optimistically redirect users
-    // We recommend handling auth checks in each page/route
-    if (!session) {
-        return NextResponse.redirect(new URL("/login", request.url));
-    }
-
-    return NextResponse.next();
+    return handleI18nRouting(request)
 }
 
 export const config = {
-    matcher: ["/dashboard"], // Specify the routes the middleware applies to
+    matcher: [
+        '/((?!api|_next/static|_next/image|.*\\.png$).*)',
+    ], // Specify the routes the middleware applies to
 };

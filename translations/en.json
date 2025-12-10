@@ -10,6 +10,7 @@
     "mou_directory": "MoU Directory",
     "international_students": "International Students",
     "announcements": "Announcements",
+    "locale": "{locale, select, en {English} id {Indonesia} other {Indonesia}}",
     "login": "Login"
   },
   "homepage": {

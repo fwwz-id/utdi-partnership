@@ -30,6 +30,7 @@ model User {
   sessions     Session[]
   accounts     Account[]
   partnerships Partnership[]
+  logs         Log[]
 
   @@unique([email, uid])
   @@map("user")
@@ -91,34 +92,82 @@ model Verification {
   @@map("verification")
 }
 
+model Student {
+  id String @id @default(uuid(7))
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  name        String
+  studentId   String        @unique
+  nationality String
+  program     String
+  status      StudentStatus
+  visaStatus  VisaStatus
+
+  // Link to partnership if applicable
+  partnershipId String?
+  partnership   Partnership? @relation(fields: [partnershipId], references: [id])
+
+  @@map("student")
+}
+
 model Partner {
-  id String @id
+  id String @id @default(uuid(7))
 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
 
-  address         String
-  country         String
-  website         String?
-  about           String
+  /// University Name, Company Name
+  name          String
+  address       String
+  country       String
+  website       String?
+  about         String
+  category      PartnerCategory
   // PIC or person in contact information
-  cp_name         String
-  cp_email        String
-  cp_phone_number String
+  cpName        String
+  cpPosition    String
+  cpEmail       String
+  cpPhoneNumber String
 
   partnerships Partnership[]
 
+  @@index([name])
   @@map("partner")
 }
 
+model Partnership {
+  id String @id @default(uuid(7))
+
+  expiredAt        DateTime
+  status           PartnershipStatus
+  activityName     String
+  activityLocation String?
+  activityFormat   String?
+  activityOutput   String?
+
+  partnerId String
+  partner   Partner @relation(fields: [partnerId], references: [id])
+
+  requestorId String
+  requestor   User   @relation(fields: [requestorId], references: [id])
+
+  document Document?
+  students Student[]
+
+  @@index([requestorId(length: 191), partnerId(length: 191)])
+  @@map("partnership")
+}
+
 model Document {
-  id String @id
+  id String @id @default(uuid(7))
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @default(now())
   deletedAt DateTime?
 
-  /// MoU, MoA, IA, etc
+  /// MoU, MoA, IA, PKS, Supporting etc
   type        String
   /// Fullname with extension
   fliename    String
@@ -137,22 +186,37 @@ model Document {
   @@map("document")
 }
 
-model Partnership {
-  id String @id
+model Announcement {
+  id String @id @default(uuid())
 
-  expiredAt DateTime
-  status    PartnershipStatus
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+  deletedAt DateTime?
 
-  partnerId String
-  partner   Partner @relation(fields: [partnerId], references: [id])
+  title     String
+  content   String
+  category  String
+  published Boolean @default(false)
 
-  requestorId String
-  requestor   User   @relation(fields: [requestorId], references: [id])
+  @@map("announcements")
+}
 
-  document Document?
+model Log {
+  id String @id @default(cuid())
 
-  @@index([requestorId(length: 191), partnerId(length: 191)])
-  @@map("partnership")
+  createdAt DateTime @default(now())
+
+  /// Login, Create, ...
+  action    String
+  endpoint  String
+  /// Error, Success
+  severity  String
+  ipAddress String
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@map("logs")
 }
 
 enum UserRole {
@@ -160,6 +224,13 @@ enum UserRole {
   Moderator
   InternalViewer
   Requestor
+}
+
+enum PartnerCategory {
+  Company
+  University
+  Goverment
+  NGO
 }
 
 enum PartnershipStatus {

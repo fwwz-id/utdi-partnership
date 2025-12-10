@@ -64,18 +64,55 @@ CREATE TABLE `verification` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
+CREATE TABLE `student` (
+    `id` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+    `name` VARCHAR(191) NOT NULL,
+    `studentId` VARCHAR(191) NOT NULL,
+    `nationality` VARCHAR(191) NOT NULL,
+    `program` VARCHAR(191) NOT NULL,
+    `status` ENUM('Active', 'Inactive') NOT NULL,
+    `visaStatus` ENUM('Approved', 'UnderReview', 'Empty') NOT NULL,
+    `partnershipId` VARCHAR(191) NULL,
+
+    UNIQUE INDEX `student_studentId_key`(`studentId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
 CREATE TABLE `partner` (
     `id` VARCHAR(191) NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `name` VARCHAR(191) NOT NULL,
     `address` VARCHAR(191) NOT NULL,
     `country` VARCHAR(191) NOT NULL,
     `website` VARCHAR(191) NULL,
     `about` VARCHAR(191) NOT NULL,
-    `cp_name` VARCHAR(191) NOT NULL,
-    `cp_email` VARCHAR(191) NOT NULL,
-    `cp_phone_number` VARCHAR(191) NOT NULL,
+    `category` ENUM('Company', 'University', 'Goverment', 'NGO') NOT NULL,
+    `cpName` VARCHAR(191) NOT NULL,
+    `cpPosition` VARCHAR(191) NOT NULL,
+    `cpEmail` VARCHAR(191) NOT NULL,
+    `cpPhoneNumber` VARCHAR(191) NOT NULL,
 
+    INDEX `partner_name_idx`(`name`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `partnership` (
+    `id` VARCHAR(191) NOT NULL,
+    `expiredAt` DATETIME(3) NOT NULL,
+    `status` ENUM('Draft', 'Active', 'Expiring', 'Expired') NOT NULL,
+    `activityName` VARCHAR(191) NOT NULL,
+    `activityLocation` VARCHAR(191) NULL,
+    `activityFormat` VARCHAR(191) NULL,
+    `activityOutput` VARCHAR(191) NULL,
+    `partnerId` VARCHAR(191) NOT NULL,
+    `requestorId` VARCHAR(191) NOT NULL,
+
+    INDEX `partnership_requestorId_partnerId_idx`(`requestorId`(191), `partnerId`(191)),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -99,14 +136,29 @@ CREATE TABLE `document` (
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- CreateTable
-CREATE TABLE `partnership` (
+CREATE TABLE `announcements` (
     `id` VARCHAR(191) NOT NULL,
-    `expiredAt` DATETIME(3) NOT NULL,
-    `status` ENUM('Draft', 'Active', 'Expiring', 'Expired') NOT NULL,
-    `partnerId` VARCHAR(191) NOT NULL,
-    `requestorId` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `deletedAt` DATETIME(3) NULL,
+    `title` VARCHAR(191) NOT NULL,
+    `content` VARCHAR(191) NOT NULL,
+    `category` VARCHAR(191) NOT NULL,
+    `published` BOOLEAN NOT NULL DEFAULT false,
 
-    INDEX `partnership_requestorId_partnerId_idx`(`requestorId`(191), `partnerId`(191)),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `logs` (
+    `id` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `action` VARCHAR(191) NOT NULL,
+    `endpoint` VARCHAR(191) NOT NULL,
+    `severity` VARCHAR(191) NOT NULL,
+    `ipAddress` VARCHAR(191) NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -117,10 +169,16 @@ ALTER TABLE `session` ADD CONSTRAINT `session_userId_fkey` FOREIGN KEY (`userId`
 ALTER TABLE `account` ADD CONSTRAINT `account_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE `document` ADD CONSTRAINT `document_partnershipId_fkey` FOREIGN KEY (`partnershipId`) REFERENCES `partnership`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE `student` ADD CONSTRAINT `student_partnershipId_fkey` FOREIGN KEY (`partnershipId`) REFERENCES `partnership`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `partnership` ADD CONSTRAINT `partnership_partnerId_fkey` FOREIGN KEY (`partnerId`) REFERENCES `partner`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `partnership` ADD CONSTRAINT `partnership_requestorId_fkey` FOREIGN KEY (`requestorId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `document` ADD CONSTRAINT `document_partnershipId_fkey` FOREIGN KEY (`partnershipId`) REFERENCES `partnership`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `logs` ADD CONSTRAINT `logs_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

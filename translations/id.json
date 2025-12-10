@@ -10,12 +10,13 @@
     "mou_directory": "Direktori MoU",
     "international_students": "Mahasiswa Internasional",
     "announcements": "Pengumuman",
+    "locale": "{locale, select, en {English} id {Indonesia} other {Indonesia}}",
     "login": "Masuk"
   },
   "homepage": {
     "title": {
-      "white": "Kolaborasi & Internasional",
-      "secondary": "Portal Mahasiswa"
+      "white": "Partnership & Portal",
+      "secondary": "Mahasiswa Internasional"
     },
     "subtitle": "Membangun kemitraan akademik global dan mendukung mahasiswa internasional dalam perjalanan pendidikan mereka di UTDI.",
     "cta": {
@@ -27,24 +28,24 @@
   },
   "login": {
     "title": {
-      "white": "Kolaborasi & Internasional",
-      "secondary": "Portal Mahasiswa"
+      "white": "Partnership & Portal",
+      "secondary": "Mahasiswa Internasional"
     },
     "description": "Kelola kemitraan, dokumen MoU, dan layanan mahasiswa internasional dalam satu platform terpadu.",
     "functions": {
-        "0": "Portal untuk mengajukan dan mengatur kemitraan global",
-        "1": "Lacak dokumen MoU dan status mahasiswa internasional"
+      "0": "Portal untuk mengajukan dan mengatur kemitraan global",
+      "1": "Lacak dokumen MoU dan status mahasiswa internasional"
     },
     "welcome": "Selamat Datang Kembali",
     "sign_in_caption": "Masuk dengan akun kampus UTDI Anda untuk melanjutkan",
     "sign_in_btn": "Masuk dengan Google",
     "alert": {
-        "title": "Wajib Email Kampus",
-        "description": {
-            "0": "Gunakan email",
-            "1": "atau",
-            "2": "Anda untuk masuk."
-        }
+      "title": "Wajib Email Kampus",
+      "description": {
+        "0": "Gunakan email",
+        "1": "atau",
+        "2": "Anda untuk masuk."
+      }
     }
   },
   "latest_announcements": {

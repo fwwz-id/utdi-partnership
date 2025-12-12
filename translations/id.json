@@ -105,5 +105,76 @@
     "subtitle": "Baik Anda mahasiswa internasional atau ingin mengeksplorasi peluang kemitraan, kami siap membantu kesuksesan Anda.",
     "get_started": "Mulai Sekarang",
     "contact_us": "Hubungi Kami"
+  },
+
+  "partners": {
+    "title": "Direktori Mitra",
+    "subtitle": "Jelajahi jaringan global mitra akademik dan industri yang bekerja sama dengan UTDI."
+  },
+  "partners_page": {
+    "hero": {
+      "title": "Direktori Mitra",
+      "subtitle": "Jelajahi jaringan global mitra akademik dan industri yang bekerja sama dengan UTDI."
+    },
+    "stats": {
+      "total_partners": "Total Mitra",
+      "countries": "Negara",
+      "active_mous": "MoU Aktif"
+    },
+    "filters": {
+      "search_placeholder": "Cari mitra...",
+      "all_categories": "Semua Kategori",
+      "all_countries": "Semua Negara",
+      "category_university": "Universitas",
+      "category_industry": "Industri",
+      "category_government": "Pemerintah",
+      "category_research": "Lembaga Riset"
+    },
+    "results": {
+      "showing": "Menampilkan {count} mitra",
+      "showing_plural": "Menampilkan {count} mitra",
+      "no_results": "Tidak ada mitra ditemukan. Coba sesuaikan filter Anda.",
+      "no_results_hint": "Coba sesuaikan pencarian atau kriteria filter Anda"
+    },
+    "card": {
+      "view_details": "Lihat Detail",
+      "mou": "MoU",
+      "mous": "MoU"
+    },
+    "buttons": {
+      "show_more": "Lihat Selengkapnya",
+      "show_less": "Sembunyikan"
+    }
+  },
+  "partner_detail": {
+    "back_to_list": "Kembali ke Daftar Mitra",
+    "status": {
+      "active": "Aktif",
+      "inactive": "Nonaktif"
+    },
+    "dates": {
+      "created": "Dibuat",
+      "updated": "Update"
+    },
+    "sections": {
+      "about": "Tentang",
+      "cooperation": "Kerjasama",
+      "cooperation_type": "Jenis Kerjasama",
+      "cooperation_sector": "Sektor Kerjasama",
+      "important_notes": "Catatan Penting"
+    },
+    "contact": {
+      "title": "Kontak Utama",
+      "name": "Nama",
+      "email": "Email",
+      "phone": "Telepon",
+      "whatsapp": "WhatsApp"
+    },
+    "location": {
+      "title": "Lokasi & Website",
+      "address": "Alamat",
+      "website": "Website",
+      "visit_website": "Kunjungi Website"
+    }
   }
 }

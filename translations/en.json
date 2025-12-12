@@ -105,6 +105,82 @@
     "subtitle": "Whether you're an international student or looking to explore partnership opportunities, we're here to help you succeed.",
     "get_started": "Get Started",
     "contact_us": "Contact Us"
+  },
+"partners": {
+    "title": "Partner Directory",
+    "subtitle": "Explore our global network of academic and industry partners collaborating with UTDI."
+  },
+  "partners_page": {
+    "hero": {
+      "title": "Partner Directory",
+      "subtitle": "Explore our global network of academic and industry partners collaborating with UTDI."
+    },
+    "stats": {
+      "total_partners": "Total Partners",
+      "countries": "Countries",
+      "active_mous": "Active MoUs"
+    },
+    "filters": {
+      "search_placeholder": "Search partners...",
+      "all_categories": "All Categories",
+      "all_countries": "All Countries",
+      "category_university": "University",
+      "category_company": "Company",
+      "category_government": "Government",
+      "category_ngo": "NGO"
+    },
+    "results": {
+      "showing": "Showing {count} partner",
+      "showing_plural": "Showing {count} partners",
+      "no_results": "No partners found. Try adjusting your filters.",
+      "no_results_hint": "Try adjusting your search or filter criteria"
+    },
+    "card": {
+      "view_details": "View Details",
+      "mou": "MoU",
+      "mous": "MoUs"
+    },
+    "buttons": {
+      "show_more": "Show More",
+      "show_less": "Show Less"
+    }
+  },
+
+  "footer": {
+    "contact_us": "Contact Us",
+    "address": "123 Digital Innovation Road, Tech City, Indonesia",
+    "phone": "Phone: +62 21 1234 5678",
+    "email": "Email: contact@utdi.ac.id"
+  },
+  "partner_detail": {
+    "back_to_list": "Back to Partner List",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "dates": {
+      "created": "Created",
+      "updated": "Updated"
+    },
+    "sections": {
+      "about": "About",
+      "cooperation": "Cooperation",
+      "cooperation_type": "Cooperation Type",
+      "cooperation_sector": "Cooperation Sector",
+      "important_notes": "Important Notes"
+    },
+    "contact": {
+      "title": "Main Contact",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "whatsapp": "WhatsApp"
+    },
+    "location": {
+      "title": "Location & Website",
+      "address": "Address",
+      "website": "Website",
+      "visit_website": "Visit Website"
+    }
   }
-  
 }

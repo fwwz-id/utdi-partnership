@@ -77,7 +77,7 @@ export default function PublicNavbar({ locale, locales }: PublicNavbarProps) {
                   : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
               )}
             >
-              {t(item.key)}
+              {t(item.key as any)}
             </Link>
           ))}
         </nav>
@@ -127,7 +127,7 @@ export default function PublicNavbar({ locale, locales }: PublicNavbarProps) {
                     : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                 )}
               >
-                {t(item.key)}
+                {t(item.key as any)}
               </Link>
             ))}
             <hr className="my-2 border-border" />

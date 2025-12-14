@@ -126,9 +126,9 @@
       "all_categories": "Semua Kategori",
       "all_countries": "Semua Negara",
       "category_university": "Universitas",
-      "category_industry": "Industri",
+      "category_company": "Perusahaan",
       "category_government": "Pemerintah",
-      "category_research": "Lembaga Riset"
+      "category_ngo": "LSM"
     },
     "results": {
       "showing": "Menampilkan {count} mitra",
@@ -144,6 +144,29 @@
     "buttons": {
       "show_more": "Lihat Selengkapnya",
       "show_less": "Sembunyikan"
+    }
+  },
+  "mou_page": {
+    "hero": {
+      "title": "Direktori MoU",
+      "subtitle": "Jelajahi memorandum kesepahaman dan perjanjian aktif kami dengan institusi mitra di seluruh dunia."
+    },
+    "filters": {
+      "search_placeholder": "Cari berdasarkan judul atau mitra...",
+      "all_types": "Semua Jenis",
+      "all_countries": "Semua Negara",
+      "type_mou": "MoU",
+      "type_moa": "MoA"
+    },
+    "showing": "Menampilkan",
+    "agreement": "perjanjian aktif",
+    "agreements": "perjanjian aktif",
+    "no_results": "Tidak ada perjanjian ditemukan. Coba sesuaikan filter Anda.",
+    "show_more": "Lihat Selengkapnya",
+    "show_less": "Sembunyikan",
+    "card": {
+      "view_details": "Lihat Detail",
+      "valid_until": "Berlaku hingga"
     }
   },
   "partner_detail": {
@@ -175,6 +198,41 @@
       "address": "Alamat",
       "website": "Website",
       "visit_website": "Kunjungi Website"
+    }
+  },
+  "mou_detail": {
+    "back_to_list": "Kembali ke Direktori MoU",
+    "not_found": "MoU tidak ditemukan",
+    "document_data": {
+      "title": "Data Dokumen MoU",
+      "description": "Deskripsi",
+      "mou_number": "Nomor Dokumen MoU",
+      "document_type": "Jenis Dokumen",
+      "partner_country": "Negara Mitra",
+      "scope": "Ruang Lingkup Kerja Sama",
+      "sector": "Sektor Kerja Sama",
+      "start_date": "Tanggal Mulai",
+      "end_date": "Tanggal Berakhir",
+      "responsible_unit": "Unit Penanggung Jawab"
+    },
+    "signatories": {
+      "title": "Pihak Penandatangan"
+    },
+    "activities": {
+      "title": "Kegiatan Turunan MoU",
+      "output": "Output/Hasil Kegiatan"
+    },
+    "documents": {
+      "title": "Dokumen"
+    },
+    "quick_info": {
+      "title": "Informasi Singkat",
+      "status": "Status",
+      "valid_period": "Periode Berlaku",
+      "partner": "Institusi Mitra",
+      "country": "Negara",
+      "total_activities": "Total Kegiatan",
+      "activities": "kegiatan"
     }
   }
 }

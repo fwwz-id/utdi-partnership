@@ -145,6 +145,29 @@
       "show_less": "Show Less"
     }
   },
+  "mou_page": {
+    "hero": {
+      "title": "MoU Directory",
+      "subtitle": "Browse our active memoranda of understanding and agreements with partner institutions worldwide."
+    },
+    "filters": {
+      "search_placeholder": "Search by title or partner...",
+      "all_types": "All Types",
+      "all_countries": "All Countries",
+      "type_mou": "MoU",
+      "type_moa": "MoA"
+    },
+    "showing": "Showing",
+    "agreement": "active agreement",
+    "agreements": "active agreements",
+    "no_results": "No agreements found. Try adjusting your filters.",
+    "show_more": "Show More",
+    "show_less": "Show Less",
+    "card": {
+      "view_details": "View Details",
+      "valid_until": "Valid until"
+    }
+  },
 
   "footer": {
     "contact_us": "Contact Us",
@@ -181,6 +204,41 @@
       "address": "Address",
       "website": "Website",
       "visit_website": "Visit Website"
+    }
+  },
+  "mou_detail": {
+    "back_to_list": "Back to MoU Directory",
+    "not_found": "MoU not found",
+    "document_data": {
+      "title": "MoU Document Data",
+      "description": "Description",
+      "mou_number": "MoU Number",
+      "document_type": "Document Type",
+      "partner_country": "Partner Country",
+      "scope": "Scope of Cooperation",
+      "sector": "Cooperation Sector",
+      "start_date": "Start Date",
+      "end_date": "End Date",
+      "responsible_unit": "Responsible Unit"
+    },
+    "signatories": {
+      "title": "Signatories"
+    },
+    "activities": {
+      "title": "Derivative Activities",
+      "output": "Output/Results"
+    },
+    "documents": {
+      "title": "Documents"
+    },
+    "quick_info": {
+      "title": "Quick Information",
+      "status": "Status",
+      "valid_period": "Valid Period",
+      "partner": "Partner Institution",
+      "country": "Country",
+      "total_activities": "Total Activities",
+      "activities": "activities"
     }
   }
 }

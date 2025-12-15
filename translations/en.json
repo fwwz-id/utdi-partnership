@@ -33,19 +33,19 @@
     },
     "description": "Manage partnerships, MoU documents, and international student services in one unified platform.",
     "functions": {
-        "0": "Portal to submit and organize global partnerships",
-        "1": "Track MoU document and International student status"
+      "0": "Portal to submit and organize global partnerships",
+      "1": "Track MoU document and International student status"
     },
     "welcome": "Welcome back",
     "sign_in_caption": "Sign in with your UTDI campus account to continue",
     "sign_in_btn": "Sign in with Google",
     "alert": {
-        "title": "Campus Email Required",
-        "description": {
-            "0": "Use your",
-            "1": "or",
-            "2": "email to sign in."
-        }
+      "title": "Campus Email Required",
+      "description": {
+        "0": "Use your",
+        "1": "or",
+        "2": "email to sign in."
+      }
     }
   },
   "latest_announcements": {
@@ -106,7 +106,7 @@
     "get_started": "Get Started",
     "contact_us": "Contact Us"
   },
-"partners": {
+  "partners": {
     "title": "Partner Directory",
     "subtitle": "Explore our global network of academic and industry partners collaborating with UTDI."
   },
@@ -239,6 +239,12 @@
       "country": "Country",
       "total_activities": "Total Activities",
       "activities": "activities"
+    }
+  },
+  "metadata": {
+    "homepage": {
+      "title": "UTDI OIA Platform",
+      "description": "UTDI Collaboration & International Student Portal — manage partners, MoUs, announcements and international student."
     }
   }
 }

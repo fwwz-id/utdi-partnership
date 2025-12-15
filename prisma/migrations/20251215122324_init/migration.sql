@@ -2,7 +2,6 @@
 CREATE TABLE `user` (
     `id` VARCHAR(191) NOT NULL,
     `email` VARCHAR(191) NOT NULL,
-    `uid` VARCHAR(191) NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
     `name` TEXT NOT NULL,
@@ -10,7 +9,7 @@ CREATE TABLE `user` (
     `image` TEXT NULL,
     `role` ENUM('Admin', 'Moderator', 'InternalViewer', 'Requestor') NOT NULL DEFAULT 'Requestor',
 
-    UNIQUE INDEX `user_email_uid_key`(`email`, `uid`),
+    UNIQUE INDEX `user_email_key`(`email`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -68,6 +67,7 @@ CREATE TABLE `student` (
     `id` VARCHAR(191) NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
+    `enrolledAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `name` VARCHAR(191) NOT NULL,
     `studentId` VARCHAR(191) NOT NULL,
     `nationality` VARCHAR(191) NOT NULL,
@@ -103,6 +103,7 @@ CREATE TABLE `partner` (
 -- CreateTable
 CREATE TABLE `partnership` (
     `id` VARCHAR(191) NOT NULL,
+    `activatedAt` DATETIME(3) NULL,
     `expiredAt` DATETIME(3) NOT NULL,
     `status` ENUM('Draft', 'Active', 'Expiring', 'Expired') NOT NULL,
     `activityName` VARCHAR(191) NOT NULL,

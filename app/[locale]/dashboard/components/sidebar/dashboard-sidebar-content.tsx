@@ -1,101 +1,36 @@
 "use client";
 
 import {
-  BriefcaseBusinessIcon,
-  ChartColumnIcon,
-  FileTextIcon,
-  FingerprintPatternIcon,
-  GlobeIcon,
-  HandshakeIcon,
-  LayoutDashboardIcon,
-  MegaphoneIcon,
-  UserRoundCogIcon,
-} from "lucide-react";
+  DASHBOARD_ITEMS,
+  filterDashboardItemsByRole,
+} from "@/lib/data/sidebar-items";
 
-import DashboardSidebarItems, {
-  DashboardSidebarItemsProps,
+import {
+  DashboardSidebarItemsRender,
+  DashboardSidebarItemsRenderSkeleton,
 } from "./dashboard-sidebar-items";
-import { UserRole } from "@/prisma/generated/enums";
 
-const DASHBOARD_ITEMS: Array<DashboardSidebarItemsProps> = [
-  {
-    label: "Overview",
-    items: [
-      {
-        title: "Dashboard",
-        icon: LayoutDashboardIcon,
-        role: [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
-        url: "/dashboard",
-      },
-      {
-        title: "Reports",
-        icon: ChartColumnIcon,
-        role: [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
-        url: "/dashboard/reports",
-      },
-    ],
-  },
-  {
-    label: "Management",
-    items: [
-      {
-        title: "Partners",
-        icon: HandshakeIcon,
-        role: [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
-        url: "/dashboard/partners",
-      },
-      {
-        title: "MoU",
-        icon: FileTextIcon,
-        role: [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
-        url: "/dashboard/mou",
-      },
-      {
-        title: "Activities",
-        icon: BriefcaseBusinessIcon,
-        role: [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
-        url: "/dashboard/activities",
-      },
-      {
-        title: "International Students",
-        icon: GlobeIcon,
-        role: [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
-        url: "/dashboard/international-students",
-      },
-    ],
-  },
-  {
-    label: "Content",
-    items: [
-      {
-        title: "Announcements",
-        icon: MegaphoneIcon,
-        role: [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
-        url: "/dashboard/announcements",
-      },
-    ],
-  },
-  {
-    label: "System",
-    items: [
-      {
-        title: "Users",
-        icon: UserRoundCogIcon,
-        role: [UserRole.Admin, UserRole.Moderator],
-        url: "/dashboard/users",
-      },
-      {
-        title: "Logs",
-        icon: FingerprintPatternIcon,
-        role: [UserRole.Admin, UserRole.Moderator],
-        url: "/dashboard/logs",
-      },
-    ],
-  },
-];
+import { useSession } from "@/lib/auth/client";
 
 export default function DashboardSidebarContent() {
-  return DASHBOARD_ITEMS.map((item) => (
-    <DashboardSidebarItems key={item.label} {...item} />
-  ));
+  const session = useSession();
+
+  if (session.isPending) {
+    return DASHBOARD_ITEMS.map((item) => (
+      <DashboardSidebarItemsRenderSkeleton key={item.label} {...item} />
+    ));
+  }
+
+  if (session.data) {
+    const filteredItems = filterDashboardItemsByRole(
+      DASHBOARD_ITEMS,
+      session.data.user.role
+    );
+
+    return filteredItems.map((item) => (
+      <DashboardSidebarItemsRender key={item.label} {...item} />
+    ));
+  }
+
+  return <p>Can&apos;t get session</p>;
 }

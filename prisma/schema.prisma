@@ -14,10 +14,8 @@ datasource db {
 }
 
 model User {
-  id    String  @id
+  id    String @id
   email String
-  /// NIM or NIDK
-  uid   String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -32,7 +30,7 @@ model User {
   partnerships Partnership[]
   logs         Log[]
 
-  @@unique([email, uid])
+  @@unique([email])
   @@map("user")
 }
 
@@ -95,8 +93,9 @@ model Verification {
 model Student {
   id String @id @default(uuid(7))
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  enrolledAt DateTime @default(now())
 
   name        String
   studentId   String        @unique
@@ -140,6 +139,7 @@ model Partner {
 model Partnership {
   id String @id @default(uuid(7))
 
+  activatedAt      DateTime?
   expiredAt        DateTime
   status           PartnershipStatus
   activityName     String

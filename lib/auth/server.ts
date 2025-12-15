@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { nextCookies } from "better-auth/next-js";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 
 import { prisma } from "../prisma";
@@ -9,8 +10,11 @@ export const auth = betterAuth({
         provider: "mysql"
     }),
 
-    emailAndPassword: {
-        enabled: process.env.NODE_ENV !== 'production'
+    advanced: {
+        cookiePrefix: 'oia-utdi-platform',
+        database: {
+            generateId: 'uuid'
+        }
     },
 
     user: {
@@ -28,15 +32,18 @@ export const auth = betterAuth({
             clientSecret: env.GOOGLE_CLIENT_SECRET,
             scope: ['https://www.googleapis.com/auth/drive.activity.readonly']
         }
-    }
+    },
+
+    plugins: [nextCookies()]
 });
 
+export type Auth = typeof auth;
 export type Session = typeof auth.$Infer.Session;
 
 import { headers } from "next/headers";
 import { UserRole } from "@/prisma/generated/enums";
 
-export async function isAuthSSR() {
+export async function getSessionServer() {
     const session = await auth.api.getSession({
         headers: await headers()
     })

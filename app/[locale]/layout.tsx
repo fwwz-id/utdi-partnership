@@ -5,6 +5,7 @@ import { Inter } from "next/font/google";
 import "../globals.css";
 
 import { NextIntlClientProvider } from "next-intl";
+import { getTranslations } from "next-intl/server";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -18,15 +19,14 @@ type GenerateMetadataProps = {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-export async function generateMetadata({
-  params,
-}: GenerateMetadataProps): Promise<Metadata> {
-  const locale = (await params).locale;
+export async function generateMetadata(
+  props: GenerateMetadataProps
+): Promise<Metadata> {
+  const t = await getTranslations("metadata.homepage");
 
   return {
-    title: "UTDI Connect",
-    description:
-      "UTDI Collaboration & International Student Portal — manage partners, MoUs, announcements and international student data efficiently.",
+    title: t("title"),
+    description: t("description"),
   };
 }
 
@@ -37,7 +37,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} antialiased`}>
+      <body
+        className={`${inter.variable} antialiased`}
+        suppressHydrationWarning
+      >
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

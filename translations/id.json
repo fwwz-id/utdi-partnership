@@ -234,5 +234,11 @@
       "total_activities": "Total Kegiatan",
       "activities": "kegiatan"
     }
+  },
+  "metadata": {
+    "homepage": {
+      "title": "UTDI OIA Platform",
+      "description": "Portal Manajemen Kerja Sama dan Mahasiswa Asing UTDI — kemitraan, MoU, pengumuman dan mahasiswa asing."
+    }
   }
 }

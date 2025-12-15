@@ -1,4 +1,4 @@
-import { isAuthSSR } from "@/lib/auth/server";
+import { getSessionServer } from "@/lib/auth/server";
 import { redirect } from "next/navigation";
 
 export default async function LoginLayout({
@@ -6,7 +6,7 @@ export default async function LoginLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const isAuth = await isAuthSSR();
+  const isAuth = await getSessionServer();
 
   if (isAuth) return redirect("/dashboard");
 

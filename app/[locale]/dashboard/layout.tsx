@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { AppSidebar } from "@/app/[locale]/dashboard/components/app-sidebar";
+import { AppSidebar } from "@/app/[locale]/dashboard/components/sidebar/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import {
   SidebarInset,
@@ -8,15 +8,15 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 
-import { isAuthSSR } from "@/lib/auth/server";
-import DashboardBreadcrumb from "./components/dashboard-breadcrumb";
+import { getSessionServer } from "@/lib/auth/server";
+import DashboardBreadcrumb from "./components/sidebar/dashboard-breadcrumb";
 
 export default async function DashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await isAuthSSR();
+  const session = await getSessionServer();
 
   if (!session) redirect("/login");
 
@@ -34,7 +34,7 @@ export default async function DashboardLayout({
             <DashboardBreadcrumb />
           </div>
         </header>
-        <div className="flex flex-1 flex-col gap-4 p-4 pt-0">{children}</div>
+        <div className="flex flex-1 flex-col gap-4 p-4 md:p-8 pt-0">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );

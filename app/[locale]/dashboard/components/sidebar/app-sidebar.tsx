@@ -1,8 +1,8 @@
 import { GraduationCapIcon } from "lucide-react";
 
-import * as React from "react";
+import React from "react";
 
-import { NavUser } from "@/app/[locale]/dashboard/components/nav-user";
+import { NavUser } from "@/app/[locale]/dashboard/components/sidebar/nav-user";
 import {
   Sidebar,
   SidebarContent,

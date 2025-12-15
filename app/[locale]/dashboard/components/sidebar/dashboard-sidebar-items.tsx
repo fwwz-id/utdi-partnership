@@ -10,7 +10,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { UserRole } from "@/prisma/generated/enums";
 
 type DashboardSidebarItem = {
@@ -30,6 +30,8 @@ export default function DashboardSidebarItems({
   label,
   items,
 }: DashboardSidebarItemsProps) {
+  const pathname = usePathname();
+
   return (
     <SidebarGroup>
       <SidebarGroupLabel>{label}</SidebarGroupLabel>
@@ -37,7 +39,10 @@ export default function DashboardSidebarItems({
         <SidebarMenu>
           {items.map((item) => (
             <SidebarMenuItem key={item.url}>
-              <SidebarMenuButton asChild>
+              <SidebarMenuButton
+                variant={pathname === item.url ? "active" : "default"}
+                asChild
+              >
                 <Link href={item.url}>
                   <item.icon />
                   <p>{item.title}</p>

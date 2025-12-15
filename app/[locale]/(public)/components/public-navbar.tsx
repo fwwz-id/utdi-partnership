@@ -26,7 +26,7 @@ const navItems = [
   { key: "mou_directory", href: "/mou" },
   { key: "international_students", href: "/international-students" },
   { key: "announcements", href: "/announcements" },
-];
+] as const;
 
 type PublicNavbarProps = {
   locale: string;
@@ -77,7 +77,7 @@ export default function PublicNavbar({ locale, locales }: PublicNavbarProps) {
                   : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
               )}
             >
-              {t(item.key as any)}
+              {t(item.key)}
             </Link>
           ))}
         </nav>
@@ -127,7 +127,7 @@ export default function PublicNavbar({ locale, locales }: PublicNavbarProps) {
                     : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                 )}
               >
-                {t(item.key as any)}
+                {t(item.key)}
               </Link>
             ))}
             <hr className="my-2 border-border" />

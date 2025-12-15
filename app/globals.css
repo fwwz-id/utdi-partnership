@@ -25,6 +25,17 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
 
+  --color-status-success: var(--status-success);
+  --color-status-success-foreground: var(--status-success-foreground);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-foreground: var(--status-warning-foreground);
+  --color-status-error: var(--status-error);
+  --color-status-error-foreground: var(--status-error-foreground);
+  --color-status-info: var(--status-info);
+  --color-status-info-foreground: var(--status-info-foreground);
+  --color-status-neutral: var(--status-neutral);
+  --color-status-neutral-foreground: var(--status-neutral-foreground);
+
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -121,6 +132,17 @@
 
   --gradient-hero-start: hsl(213 100% 14%);
   --gradient-hero-stop: hsl(213 60% 25%);
+
+  --status-success: oklch(0.95 0.05 145);
+  --status-success-foreground: oklch(0.35 0.12 145);
+  --status-warning: oklch(0.95 0.08 85);
+  --status-warning-foreground: oklch(0.4 0.15 75);
+  --status-error: oklch(0.95 0.08 25);
+  --status-error-foreground: oklch(0.45 0.18 25);
+  --status-info: oklch(0.95 0.05 240);
+  --status-info-foreground: oklch(0.35 0.12 240);
+  --status-neutral: oklch(0.95 0 0);
+  --status-neutral-foreground: oklch(0.45 0 0);
 }
 
 .dark {
@@ -177,6 +199,17 @@
   --shadow-xl: 0 1px 3px 0px oklch(0 0 0 / 0.1),
     0 8px 10px -1px oklch(0 0 0 / 0.1);
   --shadow-2xl: 0 1px 3px 0px oklch(0 0 0 / 0.25);
+
+  --status-success: oklch(0.3 0.08 145);
+  --status-success-foreground: oklch(0.95 0.05 145);
+  --status-warning: oklch(0.4 0.1 75);
+  --status-warning-foreground: oklch(0.95 0.08 85);
+  --status-error: oklch(0.5 0.15 25);
+  --status-error-foreground: oklch(0.95 0.08 25);
+  --status-info: oklch(0.35 0.1 240);
+  --status-info-foreground: oklch(0.95 0.05 240);
+  --status-neutral: oklch(0.4 0 0);
+  --status-neutral-foreground: oklch(0.9 0 0);
 }
 
 @layer base {

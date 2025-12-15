@@ -70,8 +70,8 @@ export default function PartnersPage() {
     <>
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-linear-135 from-gradient-hero-start to-gradient-hero-stop py-16 md:py-16">
-        <div className="container relative px-8" >
-          <div className="max-w-2xl">
+        <div className="relative max-w-7xl mx-auto px-6">
+          <div>
             <h1 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
               {t("hero.title")}
             </h1>
@@ -102,7 +102,7 @@ export default function PartnersPage() {
 
       {/* Filters & Results Section */}
       <section className="py-12 md:py-16">
-        <div className="max-w-7xl px-6">
+        <div className="max-w-7xl mx-auto px-6">
           <PartnerFilters
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}

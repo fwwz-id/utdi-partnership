@@ -246,5 +246,111 @@
       "title": "UTDI OIA Platform",
       "description": "UTDI Collaboration & International Student Portal — manage partners, MoUs, announcements and international student."
     }
+  },
+  "international_students": {
+    "badge": "International Student Services",
+    "hero": {
+      "title": {
+        "part1": "Study at ",
+        "utdi": "UTDI",
+        "part2": ", Indonesia"
+      },
+      "subtitle": "Join our diverse community of international students and experience world-class education in the heart of Yogyakarta, Indonesia's cultural capital.",
+      "apply_now": "Apply Now",
+      "contact_us": "Contact Us"
+    },
+    "services": {
+      "title": "Our Services",
+      "subtitle": "We provide comprehensive support to ensure your success throughout your academic journey at UTDI.",
+      "items": [
+        {
+          "title": "Visa & Study Permit",
+          "description": "Assistance with visa applications, study permits, and immigration documentation."
+        },
+        {
+          "title": "Accommodation",
+          "description": "Help finding suitable housing options near campus."
+        },
+        {
+          "title": "Academic Support",
+          "description": "Orientation programs, academic advising, and language support."
+        },
+        {
+          "title": "Welfare Support",
+          "description": "Health insurance guidance, counseling, and emergency assistance."
+        }
+      ]
+    },
+    "application_process": {
+      "title": "Application Process",
+      "subtitle": "Follow these steps to begin your journey as an international student at UTDI.",
+      "steps": [
+        {
+          "title": "Submit Application",
+          "description": "Complete online application form"
+        },
+        {
+          "title": "Document Upload",
+          "description": "Upload required documents"
+        },
+        {
+          "title": "Review Process",
+          "description": "Application reviewed by admissions"
+        },
+        {
+          "title": "Visa Processing",
+          "description": "Study permit application assistance"
+        },
+        {
+          "title": "Arrival & Orientation",
+          "description": "Welcome to UTDI!"
+        }
+      ],
+      "step_number": "Step"
+    },
+    "admission_requirements": {
+      "title": "Admission Requirements",
+      "subtitle": "Ensure you have all the necessary documents ready before starting your application. Our international office is here to assist you every step of the way.",
+      "items": [
+        "Valid passport with at least 2 years validity",
+        "Completed application form",
+        "Academic transcripts (translated to English/Indonesian)",
+        "English proficiency certificate (TOEFL/IELTS)",
+        "Financial statement or sponsorship letter",
+        "Health certificate",
+        "Passport-sized photographs",
+        "Letter of recommendation"
+      ],
+      "deadlines": {
+        "title": "Application Deadlines",
+        "subtitle": "Plan your application timeline",
+        "fall": {
+          "title": "Fall Semester 2025",
+          "date": "Deadline: June 30, 2025"
+        },
+        "spring": {
+          "title": "Spring Semester 2026",
+          "date": "Deadline: November 30, 2025"
+        }
+      },
+      "exchange": {
+        "title": "Exchange Programs",
+        "subtitle": "Contact your home institution"
+      },
+      "start_application": "Start Your Application"
+    },
+    "cta": {
+      "title": "Ready to Join UTDI?",
+      "subtitle": "Take the first step towards your international education journey. Our admissions team is ready to help you succeed.",
+      "apply_now": "Apply Now",
+      "download_brochure": "Download Brochure"
+    },
+    "stats": {
+      "international_students": "International Students",
+      "countries_represented": "Countries Represented",
+      "exchange_programs": "Exchange Programs",
+      "visa_approval_rate": "Visa Approval Rate"
+    }
   }
+
 }

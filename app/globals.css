@@ -91,6 +91,7 @@
 
   --muted: oklch(0.97 0 0);
   --muted-foreground: oklch(0.56 0 0);
+  
 
   --accent: oklch(0.94 0 0);
   --accent-foreground: oklch(0.2 0 0);
@@ -132,6 +133,7 @@
 
   --gradient-hero-start: hsl(213 100% 14%);
   --gradient-hero-stop: hsl(213 60% 25%);
+
 
   --status-success: oklch(0.95 0.05 145);
   --status-success-foreground: oklch(0.35 0.12 145);
@@ -199,6 +201,7 @@
   --shadow-xl: 0 1px 3px 0px oklch(0 0 0 / 0.1),
     0 8px 10px -1px oklch(0 0 0 / 0.1);
   --shadow-2xl: 0 1px 3px 0px oklch(0 0 0 / 0.25);
+
 
   --status-success: oklch(0.3 0.08 145);
   --status-success-foreground: oklch(0.95 0.05 145);

@@ -2,7 +2,7 @@
 
 import { Menu, X } from "lucide-react";
 
-import { type TransitionStartFunction, useState, useTransition } from "react";
+import { type TransitionStartFunction, useState, useTransition, useEffect } from "react";
 import { useTranslations } from "next-intl";
 
 import { Link, useRouter, usePathname } from "@/i18n/navigation";
@@ -40,6 +40,11 @@ export default function PublicNavbar({ locale, locales }: PublicNavbarProps) {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-card/95 backdrop-blur supports-backdrop-filter:bg-card/60">
@@ -83,12 +88,14 @@ export default function PublicNavbar({ locale, locales }: PublicNavbarProps) {
         </nav>
 
         <div className="hidden md:flex mr-2">
-          <LanguageSwitcher
-            locale={locale}
-            locales={locales}
-            isPending={isPending}
-            cb={startTransition}
-          />
+          {mounted && (
+            <LanguageSwitcher
+              locale={locale}
+              locales={locales}
+              isPending={isPending}
+              cb={startTransition}
+            />
+          )}
         </div>
 
         {/* Button (Desktop) */}
@@ -131,12 +138,14 @@ export default function PublicNavbar({ locale, locales }: PublicNavbarProps) {
               </Link>
             ))}
             <hr className="my-2 border-border" />
-            <LanguageSwitcher
-              locale={locale}
-              locales={locales}
-              isPending={isPending}
-              cb={startTransition}
-            />
+            {mounted && (
+              <LanguageSwitcher
+                locale={locale}
+                locales={locales}
+                isPending={isPending}
+                cb={startTransition}
+              />
+            )}
             <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
               <Button variant="default" className="w-full">
                 {t("login")}

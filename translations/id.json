@@ -240,5 +240,110 @@
       "title": "UTDI OIA Platform",
       "description": "Portal Manajemen Kerja Sama dan Mahasiswa Asing UTDI — kemitraan, MoU, pengumuman dan mahasiswa asing."
     }
+  },
+  "international_students": {
+    "badge": "Layanan Mahasiswa Internasional",
+    "hero": {
+      "title": {
+        "part1": "Kuliah di ",
+        "utdi": "UTDI",
+        "part2": ", Indonesia"
+      },
+      "subtitle": "Bergabunglah dengan komunitas mahasiswa internasional kami yang beragam dan rasakan pendidikan kelas dunia di jantung Yogyakarta, ibu kota budaya Indonesia.",
+      "apply_now": "Daftar Sekarang",
+      "contact_us": "Hubungi Kami"
+    },
+    "services": {
+      "title": "Layanan Kami",
+      "subtitle": "Kami menyediakan dukungan komprehensif untuk memastikan kesuksesan Anda sepanjang perjalanan akademik di UTDI.",
+      "items": [
+        {
+          "title": "Visa & Izin Belajar",
+          "description": "Bantuan dalam aplikasi visa, izin belajar, dan dokumen imigrasi."
+        },
+        {
+          "title": "Akomodasi",
+          "description": "Bantuan menemukan pilihan tempat tinggal yang sesuai di dekat kampus."
+        },
+        {
+          "title": "Dukungan Akademik",
+          "description": "Program orientasi, bimbingan akademik, dan dukungan bahasa."
+        },
+        {
+          "title": "Dukungan Kesejahteraan",
+          "description": "Panduan asuransi kesehatan, konseling, dan bantuan darurat."
+        }
+      ] 
+    },
+    "application_process": {
+      "title": "Proses Pendaftaran",
+      "subtitle": "Ikuti langkah-langkah ini untuk memulai perjalanan Anda sebagai mahasiswa internasional di UTDI.",
+      "steps": [
+        {
+          "title": "Kirim Aplikasi",
+          "description": "Lengkapi formulir aplikasi online"
+        },
+        {
+          "title": "Upload Dokumen",
+          "description": "Unggah dokumen yang diperlukan"
+        },
+        {
+          "title": "Proses Review",
+          "description": "Aplikasi ditinjau oleh tim penerimaan"
+        },
+        {
+          "title": "Proses Visa",
+          "description": "Bantuan aplikasi izin belajar"
+        },
+        {
+          "title": "Kedatangan & Orientasi",
+          "description": "Selamat datang di UTDI!"
+        }
+      ],
+      "step_number": "Langkah"
+    },
+    "admission_requirements": {
+      "title": "Persyaratan Penerimaan",
+      "subtitle": "Pastikan Anda memiliki semua dokumen yang diperlukan sebelum memulai aplikasi. Kantor internasional kami siap membantu Anda di setiap langkah.",
+      "items": [
+        "Paspor yang masih berlaku minimal 2 tahun",
+        "Formulir aplikasi yang telah diisi lengkap",
+        "Transkrip akademik (diterjemahkan ke Bahasa Inggris/Indonesia)",
+        "Sertifikat kemampuan Bahasa Inggris (TOEFL/IELTS)",
+        "Surat keterangan keuangan atau surat sponsor",
+        "Sertifikat kesehatan",
+        "Foto ukuran paspor",
+        "Surat rekomendasi"
+      ],
+      "deadlines": {
+        "title": "Tenggat Waktu Pendaftaran",
+        "subtitle": "Rencanakan jadwal pendaftaran Anda",
+        "fall": {
+          "title": "Semester Gasal 2025",
+          "date": "Tenggat: 30 Juni 2025"
+        },
+        "spring": {
+          "title": "Semester Genap 2026",
+          "date": "Tenggat: 30 November 2025"
+        }
+      },
+      "exchange": {
+        "title": "Program Pertukaran",
+        "subtitle": "Hubungi institusi asal Anda"
+      },
+      "start_application": "Mulai Pendaftaran Anda"
+    },
+    "cta": {
+      "title": "Siap Bergabung dengan UTDI?",
+      "subtitle": "Ambil langkah pertama menuju perjalanan pendidikan internasional Anda. Tim penerimaan kami siap membantu kesuksesan Anda.",
+      "apply_now": "Daftar Sekarang",
+      "download_brochure": "Unduh Brosur"
+    },
+    "stats": {
+      "international_students": "Mahasiswa Internasional",
+      "countries_represented": "Negara Terwakili",
+      "exchange_programs": "Program Pertukaran",
+      "visa_approval_rate": "Tingkat Persetujuan Visa"
+    }
   }
 }

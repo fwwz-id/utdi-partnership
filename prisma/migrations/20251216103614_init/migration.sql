@@ -24,7 +24,7 @@ CREATE TABLE `session` (
     `userAgent` TEXT NULL,
     `userId` VARCHAR(191) NOT NULL,
 
-    INDEX `session_userId_idx`(`userId`(191)),
+    INDEX `session_userId_idx`(`userId`),
     UNIQUE INDEX `session_token_key`(`token`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -45,7 +45,7 @@ CREATE TABLE `account` (
     `password` TEXT NULL,
     `userId` VARCHAR(191) NOT NULL,
 
-    INDEX `account_userId_idx`(`userId`(191)),
+    INDEX `account_userId_idx`(`userId`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -89,7 +89,7 @@ CREATE TABLE `partner` (
     `address` VARCHAR(191) NOT NULL,
     `country` VARCHAR(191) NOT NULL,
     `website` VARCHAR(191) NULL,
-    `about` VARCHAR(191) NOT NULL,
+    `about` MEDIUMTEXT NOT NULL,
     `category` ENUM('Company', 'University', 'Goverment', 'NGO') NOT NULL,
     `cpName` VARCHAR(191) NOT NULL,
     `cpPosition` VARCHAR(191) NOT NULL,
@@ -113,7 +113,7 @@ CREATE TABLE `partnership` (
     `partnerId` VARCHAR(191) NOT NULL,
     `requestorId` VARCHAR(191) NOT NULL,
 
-    INDEX `partnership_requestorId_partnerId_idx`(`requestorId`(191), `partnerId`(191)),
+    INDEX `partnership_requestorId_partnerId_idx`(`requestorId`, `partnerId`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -124,7 +124,7 @@ CREATE TABLE `document` (
     `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `deletedAt` DATETIME(3) NULL,
     `type` VARCHAR(191) NOT NULL,
-    `fliename` VARCHAR(191) NOT NULL,
+    `filename` VARCHAR(191) NOT NULL,
     `size` INTEGER NOT NULL,
     `mimeType` VARCHAR(191) NOT NULL,
     `path` VARCHAR(191) NOT NULL,

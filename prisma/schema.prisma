@@ -49,7 +49,7 @@ model Session {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
-  @@index([userId(length: 191)])
+  @@index([userId])
   @@map("session")
 }
 
@@ -72,7 +72,7 @@ model Account {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([userId(length: 191)])
+  @@index([userId])
   @@map("account")
 }
 
@@ -122,7 +122,7 @@ model Partner {
   address       String
   country       String
   website       String?
-  about         String
+  about         String @db.MediumText
   category      PartnerCategory
   // PIC or person in contact information
   cpName        String
@@ -156,7 +156,7 @@ model Partnership {
   document Document?
   students Student[]
 
-  @@index([requestorId(length: 191), partnerId(length: 191)])
+  @@index([requestorId, partnerId])
   @@map("partnership")
 }
 
@@ -170,14 +170,14 @@ model Document {
   /// MoU, MoA, IA, PKS, Supporting etc
   type        String
   /// Fullname with extension
-  fliename    String
+  filename    String
   /// in bytes
   size        Int
   mimeType    String
   /// Object storage url
   path        String
   description String?
-  status      SumbissionStatus @default(Submitted)
+  status      DocumentStatus @default(Submitted)
 
   partnershipId String
   partnership   Partnership @relation(fields: [partnershipId], references: [id])
@@ -242,7 +242,7 @@ enum PartnershipStatus {
   Expired
 }
 
-enum SumbissionStatus {
+enum DocumentStatus {
   Submitted
   Approved
   Rejected

@@ -75,6 +75,14 @@ services:
       - oia-network
     restart: unless-stopped
 
+  memcache:
+    image: docker.io/library/memcached:alpine
+    restart: unless-stopped
+    command: memcached -m 128 -v
+    ports:
+      - "11211:11211"
+
+
   # Optional monitoring stack - uncomment if needed
   # prometheus:
   #   image: prom/prometheus:latest

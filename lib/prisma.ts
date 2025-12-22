@@ -1,3 +1,5 @@
+import { format } from 'date-fns';
+
 import { PrismaClient } from "@/prisma/generated/client";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
@@ -32,7 +34,11 @@ prisma.$on('info', ev => {
 })
 
 prisma.$on('query', ev => {
-    console.log(`[${ev.timestamp}//${ev.duration}] --- ${ev.params} ${ev.query}`)
+    console.log(`[${format(ev.timestamp, 'yyyy/MM/dd HH:mm:ss (OO)')}]
+---
+${ev.params} ==> ${ev.query}
+---
+[DUR: ${ev.duration}]`)
 })
 
 export { prisma };

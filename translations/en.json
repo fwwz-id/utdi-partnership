@@ -351,6 +351,27 @@
       "exchange_programs": "Exchange Programs",
       "visa_approval_rate": "Visa Approval Rate"
     }
+  },
+  "dashboard": {
+    "overview": {
+      "admin": {
+        "title": "Dashboard",
+        "description": "Overview of partnerships and international activities"
+      },
+      "requestor": {
+        "title": "My Dashboard",
+        "description": "Track MoU submissions and their status"
+      }
+    },
+    "mou": {
+      "admin": {
+        "title": "MoU Documents",
+        "description": "Manage memorandum of understanding and agreements"
+      },
+      "requestor": {
+        "title": "My Submissions",
+        "description": "View and manage MoU submissions"
+      }
+    }
   }
-
 }

@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { partnersData } from "@/lib/data/partners-mock";
-import type { Partner } from "@/types/partner";
+import type { Partner } from "@/definitions/partner";
 import { PartnerContactCard } from "./components/partner-contact-card";
 import { PartnerLocationCard } from "./components/partner-location-card";
 

@@ -1,5 +1,5 @@
 import { Mail, Phone, Globe, MapPin } from "lucide-react";
-import type { Partner } from "@/types/partner";
+import type { Partner } from "@/definitions/partner";
 import { useTranslations } from "next-intl";
 
 interface PartnerContactCardProps {

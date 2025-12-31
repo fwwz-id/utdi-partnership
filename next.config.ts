@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
                 hostname: 'utdi.ac.id'
             }
         ]
+    },
+    experimental: {
+        serverActions: {
+            bodySizeLimit: '5mb'
+        }
     }
 };
 

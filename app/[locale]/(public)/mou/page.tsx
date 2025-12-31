@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import MouFilters from "./components/mou-filters";
 import { MouCard } from "./components/mou-card";
 import { mousData } from "@/lib/data/mous-mock";
-import type { Mou } from "@/types/mou";
+import type { Mou } from "@/definitions/mou";
 import { FileTextIcon, Globe2Icon, Building2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

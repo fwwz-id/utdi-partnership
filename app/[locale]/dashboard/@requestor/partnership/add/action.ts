@@ -1,0 +1,88 @@
+"use server";
+
+import { prisma } from "@/prisma/client";
+
+import type { PartnershipSubmissionFormSchema } from "./components/partnership-submission-form"
+import { DocumentType, PartnershipStatus } from "@/prisma/generated/enums";
+import { createObject } from "@/actions/s3";
+import env from "@/lib/env";
+import { getSessionServer } from "@/lib/auth/server";
+
+export async function submitNewPartnership(input: PartnershipSubmissionFormSchema) {
+    const session = await getSessionServer();
+
+    if (!session || !session.user) {
+        throw new Error("Unauthorized");
+    }
+
+    try {
+        const partner = await prisma.partner.findUnique({
+            where: {
+                slug: input.slug
+            }
+        });
+
+        if (!partner) {
+            throw new Error("Partner not found");
+        }
+
+        const pdf = input.document[0];
+        const pdfBuffer = await pdf.arrayBuffer();
+        const key = `documents/${session.user.id}/${Date.now()}-${input.type}-${pdf.name}`
+
+        console.log("PDF Buffer Size:", pdfBuffer.byteLength);
+        console.log("PDF blob: ", pdf)
+        console.log("Uploading document to S3 with key:", key);
+
+        const upload = await createObject({
+            Bucket: env.S3_BUCKET_NAME,
+            Key: key,
+            Body: Buffer.from(pdfBuffer),
+            ContentType: pdf.type
+        });
+
+        const document = await prisma.document.create({
+            data: {
+                type: input.type as DocumentType,
+                filename: pdf.name,
+                mimeType: pdf.type,
+                path: key,
+                size: pdfBuffer.byteLength,
+                partnership: {
+                    create: {
+                        activityName: input.activityName,
+                        activityLocation: input.activityLocation,
+                        activityFormat: input.activityFormat,
+                        activityOutput: input.activityOutput,
+                        status: PartnershipStatus.Draft,
+                        startedAt: new Date(input.proposedAt),
+                        endedAt: new Date(input.endedAt),
+                        activatedAt: null,
+                        faculty: input.faculty,
+                        campusRepresentativeName: input.campusRepresentativeName,
+                        partnerRepresentativeName: input.partnerRepresentativeName,
+                        partnerRepresentativePosition: input.partnerRepresentativePosition,
+                        requestor: {
+                            connect: { id: session.user.id }
+                        },
+                        partner: {
+                            connect: { id: partner.id }
+                        }
+                    }
+                }
+                // url: `/uploads/${pdf.name}`, // In real scenario, upload to cloud storage and get the URL
+            },
+            select: {
+                id: true,
+                partnership: {
+                    select: { id: true }
+                },
+            }
+        })
+
+        return document;
+
+    } catch {
+
+    }
+}

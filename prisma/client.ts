@@ -3,7 +3,7 @@ import { format } from 'date-fns';
 import { PrismaClient } from "@/prisma/generated/client";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
-import env from "./env";
+import env from "../lib/env";
 
 
 declare global {
@@ -30,15 +30,19 @@ const prisma = global.prisma || new PrismaClient({
 if (env.NODE_ENV !== 'production') global.prisma = prisma;
 
 prisma.$on('info', ev => {
-    console.log(ev.message)
+    if (env.DEBUG) {
+        console.log(ev.message)
+    }
 })
 
 prisma.$on('query', ev => {
-    console.log(`[${format(ev.timestamp, 'yyyy/MM/dd HH:mm:ss (OO)')}]
----
-${ev.params} ==> ${ev.query}
----
-[DUR: ${ev.duration}]`)
+    if (env.DEBUG) {
+        console.log(`[${format(ev.timestamp, 'yyyy/MM/dd HH:mm:ss (OO)')}]\n` +
+            `---\n` +
+            `${ev.params} ==> ${ev.query}` +
+            `---` +
+            `[DUR: ${ev.duration}]`)
+    }
 })
 
 export { prisma };

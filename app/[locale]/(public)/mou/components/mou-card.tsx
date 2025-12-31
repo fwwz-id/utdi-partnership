@@ -4,7 +4,7 @@ import { FileText, Building2, MapPin, Calendar, ExternalLink } from "lucide-reac
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "next-intl";
-import type { Mou } from "@/types/mou";
+import type { Mou } from "@/definitions/mou";
 
 interface MouCardProps {
   mou: Mou;

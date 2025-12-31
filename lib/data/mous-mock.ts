@@ -1,4 +1,4 @@
-import type { Mou } from "@/types/mou";
+import type { Mou } from "@/definitions/mou";
 
 export const mousData: Mou[] = [
   {

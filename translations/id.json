@@ -273,7 +273,7 @@
           "title": "Dukungan Kesejahteraan",
           "description": "Panduan asuransi kesehatan, konseling, dan bantuan darurat."
         }
-      ] 
+      ]
     },
     "application_process": {
       "title": "Proses Pendaftaran",
@@ -344,6 +344,28 @@
       "countries_represented": "Negara Terwakili",
       "exchange_programs": "Program Pertukaran",
       "visa_approval_rate": "Tingkat Persetujuan Visa"
+    }
+  },
+  "dashboard": {
+    "overview": {
+      "admin": {
+        "title": "Dashboard",
+        "description": "Gambaran umum kemitraan dan kegiatan internasional"
+      },
+      "requestor": {
+        "title": "Dashboard Saya",
+        "description": "Lacak pengajuan MoU dan statusnya."
+      }
+    },
+    "mou": {
+      "admin": {
+        "title": "Dokumen MoU",
+        "description": "Manajemen dokumen-dokumen MoU"
+      },
+      "requestor": {
+        "title": "Pengajuan Saya",
+        "description": "Melihat dan manajemen pengajuan MoU"
+      }
     }
   }
 }

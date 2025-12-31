@@ -1,0 +1,44 @@
+import { S3Client, CreateBucketCommand, HeadBucketCommand, PutObjectCommand, type PutObjectCommandInput } from "@aws-sdk/client-s3";
+import { NodeHttpHandler } from "@smithy/node-http-handler"
+
+import env from "@/lib/env";
+
+const s3 = new S3Client({
+    credentials: {
+        accessKeyId: env.S3_ACCESS_KEY_ID,
+        secretAccessKey: env.S3_SECRET_ACCESS_KEY
+    },
+    endpoint: env.S3_ENDPOINT_URL,
+    region: env.S3_REGION,
+    forcePathStyle: true,
+    requestHandler: new NodeHttpHandler({
+        connectionTimeout: 3000,
+        socketTimeout: 5000
+    })
+});
+
+export async function createBucket(name = env.S3_BUCKET_NAME) {
+    const bucket = await s3.send(new HeadBucketCommand({ Bucket: name }))
+
+    if (bucket) {
+        console.log(`Bucket already been created. ${bucket.BucketArn}`)
+        return
+    }
+
+    const newBucket = await s3.send(new CreateBucketCommand({ Bucket: name }))
+
+    if (!newBucket) {
+        console.error(`Can't create bucket!`)
+        return
+    }
+
+    console.log(`Bucket created. ${newBucket.BucketArn}`)
+    return newBucket
+}
+
+export async function createObject(input: PutObjectCommandInput) {
+    const upload = await s3.send(new PutObjectCommand(input))
+
+    console.log(`Successfully create object`)
+    return upload
+}

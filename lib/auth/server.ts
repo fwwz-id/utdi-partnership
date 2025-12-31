@@ -2,7 +2,7 @@ import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 
-import { prisma } from "../prisma";
+import { prisma } from "../../prisma/client";
 import env from "../env";
 
 export const auth = betterAuth({
@@ -13,7 +13,7 @@ export const auth = betterAuth({
     advanced: {
         cookiePrefix: 'oia-utdi-platform',
         database: {
-            generateId: 'uuid'
+            generateId: false
         }
     },
 

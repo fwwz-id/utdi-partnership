@@ -8,6 +8,7 @@ export default class StudentGenerator implements DatabaseSeederGeneratorInterfac
     constructor(public data: Partial<StudentCreateInput> = {}) { }
 
     generate(): StudentCreateInput {
+        const status = faker.helpers.enumValue(StudentStatus);
         const base: StudentCreateInput = {
             id: faker.string.uuid(),
             name: faker.person.fullName(),
@@ -20,9 +21,8 @@ export default class StudentGenerator implements DatabaseSeederGeneratorInterfac
                 'Engineering',
                 'Design'
             ]),
-            status: faker.helpers.enumValue(StudentStatus),
+            status,
             visaStatus: faker.helpers.enumValue(VisaStatus),
-            enrolledAt: faker.date.past({ years: 3 }),
             partnership: undefined
         }
 

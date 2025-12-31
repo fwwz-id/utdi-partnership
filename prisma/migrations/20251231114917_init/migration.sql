@@ -67,7 +67,8 @@ CREATE TABLE `student` (
     `id` VARCHAR(191) NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL,
-    `enrolledAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `activatedAt` DATETIME(3) NULL,
+    `inactivatedAt` DATETIME(3) NULL,
     `name` VARCHAR(191) NOT NULL,
     `studentId` VARCHAR(191) NOT NULL,
     `nationality` VARCHAR(191) NOT NULL,
@@ -83,6 +84,7 @@ CREATE TABLE `student` (
 -- CreateTable
 CREATE TABLE `partner` (
     `id` VARCHAR(191) NOT NULL,
+    `slug` VARCHAR(191) NOT NULL,
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `name` VARCHAR(191) NOT NULL,
@@ -95,7 +97,10 @@ CREATE TABLE `partner` (
     `cpPosition` VARCHAR(191) NOT NULL,
     `cpEmail` VARCHAR(191) NOT NULL,
     `cpPhoneNumber` VARCHAR(191) NOT NULL,
+    `requestStatus` ENUM('Pending', 'Approved', 'Rejected') NOT NULL DEFAULT 'Pending',
+    `requestorId` VARCHAR(191) NOT NULL,
 
+    UNIQUE INDEX `partner_slug_key`(`slug`),
     INDEX `partner_name_idx`(`name`),
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -103,13 +108,21 @@ CREATE TABLE `partner` (
 -- CreateTable
 CREATE TABLE `partnership` (
     `id` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `deletedAt` DATETIME(3) NULL,
     `activatedAt` DATETIME(3) NULL,
-    `expiredAt` DATETIME(3) NOT NULL,
+    `startedAt` DATETIME(3) NOT NULL,
+    `endedAt` DATETIME(3) NOT NULL,
     `status` ENUM('Draft', 'Active', 'Expiring', 'Expired') NOT NULL,
     `activityName` VARCHAR(191) NOT NULL,
     `activityLocation` VARCHAR(191) NULL,
     `activityFormat` VARCHAR(191) NULL,
     `activityOutput` VARCHAR(191) NULL,
+    `campusRepresentativeName` VARCHAR(191) NOT NULL,
+    `partnerRepresentativeName` VARCHAR(191) NOT NULL,
+    `partnerRepresentativePosition` VARCHAR(191) NOT NULL,
+    `faculty` VARCHAR(191) NOT NULL,
     `partnerId` VARCHAR(191) NOT NULL,
     `requestorId` VARCHAR(191) NOT NULL,
 
@@ -123,7 +136,8 @@ CREATE TABLE `document` (
     `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `deletedAt` DATETIME(3) NULL,
-    `type` VARCHAR(191) NOT NULL,
+    `approvedAt` DATETIME(3) NULL,
+    `type` ENUM('MoU', 'MoA', 'IA', 'PKS', 'Supporting') NOT NULL,
     `filename` VARCHAR(191) NOT NULL,
     `size` INTEGER NOT NULL,
     `mimeType` VARCHAR(191) NOT NULL,
@@ -133,6 +147,21 @@ CREATE TABLE `document` (
     `partnershipId` VARCHAR(191) NOT NULL,
 
     UNIQUE INDEX `document_partnershipId_key`(`partnershipId`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `document_annotations` (
+    `id` VARCHAR(191) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL,
+    `page` INTEGER NOT NULL,
+    `content` TEXT NOT NULL,
+    `positionX` DOUBLE NOT NULL,
+    `positionY` DOUBLE NOT NULL,
+    `documentId` VARCHAR(191) NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
@@ -173,6 +202,9 @@ ALTER TABLE `account` ADD CONSTRAINT `account_userId_fkey` FOREIGN KEY (`userId`
 ALTER TABLE `student` ADD CONSTRAINT `student_partnershipId_fkey` FOREIGN KEY (`partnershipId`) REFERENCES `partnership`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE `partner` ADD CONSTRAINT `partner_requestorId_fkey` FOREIGN KEY (`requestorId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE `partnership` ADD CONSTRAINT `partnership_partnerId_fkey` FOREIGN KEY (`partnerId`) REFERENCES `partner`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -180,6 +212,12 @@ ALTER TABLE `partnership` ADD CONSTRAINT `partnership_requestorId_fkey` FOREIGN 
 
 -- AddForeignKey
 ALTER TABLE `document` ADD CONSTRAINT `document_partnershipId_fkey` FOREIGN KEY (`partnershipId`) REFERENCES `partnership`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `document_annotations` ADD CONSTRAINT `document_annotations_documentId_fkey` FOREIGN KEY (`documentId`) REFERENCES `document`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE `document_annotations` ADD CONSTRAINT `document_annotations_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE `logs` ADD CONSTRAINT `logs_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `user`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE;

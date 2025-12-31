@@ -2,7 +2,7 @@
 
 import { Users } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { Signatory } from "@/types/mou";
+import type { Signatory } from "@/definitions/mou";
 
 interface MouSignatoriesProps {
   signatories: Signatory[];

@@ -15,7 +15,8 @@ export default class PartnershipGenerator implements DatabaseSeederGeneratorInte
             activityFormat: faker.helpers.arrayElement(['Online', 'Hybrid', 'On-site']),
             activityOutput: faker.lorem.sentence(),
             status: faker.helpers.enumValue(PartnershipStatus),
-            expiredAt: faker.date.future({ years: 2 }),
+            startedAt: faker.date.past(),
+            endedAt: faker.date.future({ years: 2 }),
             activatedAt: faker.datatype.boolean() ? faker.date.recent() : null,
             partner: { connect: { id: partnerId } },
             requestor: { connect: { id: requestorId } },
@@ -26,13 +27,13 @@ export default class PartnershipGenerator implements DatabaseSeederGeneratorInte
         // adjust dates for certain statuses to feel realistic
         if (base.status === PartnershipStatus.Active || this.data.status === PartnershipStatus.Active) {
             base.activatedAt = faker.date.recent();
-            base.expiredAt = faker.date.future({ years: 1 });
+            base.endedAt = faker.date.future({ years: 1 });
         } else if (base.status === PartnershipStatus.Expired || this.data.status === PartnershipStatus.Expired) {
             base.activatedAt = faker.date.past({ years: 1 });
-            base.expiredAt = faker.date.recent();
+            base.endedAt = faker.date.recent();
         } else if (base.status === PartnershipStatus.Expiring || this.data.status === PartnershipStatus.Expiring) {
             base.activatedAt = faker.date.past({ years: 1 });
-            base.expiredAt = faker.date.soon({ days: 5 });
+            base.endedAt = faker.date.soon({ days: 5 });
         }
 
         return { ...base, ...this.data };

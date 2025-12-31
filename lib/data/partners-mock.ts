@@ -1,4 +1,4 @@
-import type { Partner } from "@/types/partner";
+import type { Partner } from "@/definitions/partner";
 
 // Mock data untuk partner - nanti bisa diganti dengan fetch dari database
 export const partnersData: Partner[] = [

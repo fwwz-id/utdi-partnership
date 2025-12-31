@@ -3,7 +3,7 @@
 import { Clock, Calendar, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "next-intl";
-import type { MouActivity } from "@/types/mou";
+import type { MouActivity } from "@/definitions/mou";
 
 interface MouActivitiesProps {
   activities: MouActivity[];

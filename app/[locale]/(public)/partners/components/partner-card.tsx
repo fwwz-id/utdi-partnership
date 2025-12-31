@@ -4,7 +4,7 @@ import { Building2, MapPin, ExternalLink } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "next-intl";
-import type { Partner } from "@/types/partner";
+import type { Partner } from "@/definitions/partner";
 
 interface PartnerCardProps {
   partner: Partner;

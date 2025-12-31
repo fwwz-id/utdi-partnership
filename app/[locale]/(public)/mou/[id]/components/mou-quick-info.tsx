@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { useTranslations } from "next-intl";
-import type { Mou } from "@/types/mou";
+import type { Mou } from "@/definitions/mou";
 
 interface MouQuickInfoProps {
   mou: Mou;

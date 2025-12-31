@@ -10,15 +10,19 @@ import {
 
 import { getSessionServer } from "@/lib/auth/server";
 import DashboardBreadcrumb from "./components/sidebar/dashboard-breadcrumb";
+import { renderSlotByRole } from "./util";
 
-export default async function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export type DashboardLayoutSlots = {
+  admin: React.ReactNode;
+  requestor: React.ReactNode;
+};
+
+export default async function DashboardLayout(slots: DashboardLayoutSlots) {
   const session = await getSessionServer();
 
   if (!session) redirect("/login");
+
+  const role = session.user.role;
 
   return (
     <SidebarProvider>
@@ -34,7 +38,9 @@ export default async function DashboardLayout({
             <DashboardBreadcrumb />
           </div>
         </header>
-        <div className="flex flex-1 flex-col gap-4 p-4 md:p-8 pt-0">{children}</div>
+        <div className="flex flex-1 flex-col gap-4 p-4 md:p-8 pt-0">
+          {renderSlotByRole(slots, role)}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );

@@ -5,7 +5,7 @@ import { ArrowLeft, FileText, Building2, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
-import type { Mou } from "@/types/mou";
+import type { Mou } from "@/definitions/mou";
 
 interface MouDetailHeaderProps {
   mou: Mou;

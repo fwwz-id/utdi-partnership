@@ -2,7 +2,7 @@
 
 import { Download, FileText, ExternalLink } from "lucide-react";
 import { useTranslations } from "next-intl";
-import type { MouDocument } from "@/types/mou";
+import type { MouDocument } from "@/definitions/mou";
 
 interface MouDocumentsSidebarProps {
   documents: MouDocument[];

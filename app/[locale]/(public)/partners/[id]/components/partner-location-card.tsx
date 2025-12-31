@@ -1,5 +1,5 @@
 import { MapPin, Globe } from "lucide-react";
-import type { Partner } from "@/types/partner";
+import type { Partner } from "@/definitions/partner";
 import { useTranslations } from "next-intl";
 
 interface PartnerLocationCardProps {

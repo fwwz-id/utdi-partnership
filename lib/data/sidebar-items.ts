@@ -59,7 +59,7 @@ export const DASHBOARD_ITEMS: Array<DashboardSidebarItems> = [
                 url: "/dashboard/partners",
             },
             {
-                title: "MoU",
+                title: "Partnerships",
                 icon: FileTextIcon,
                 role: [
                     UserRole.Admin,
@@ -67,7 +67,7 @@ export const DASHBOARD_ITEMS: Array<DashboardSidebarItems> = [
                     UserRole.InternalViewer,
                     UserRole.Requestor,
                 ],
-                url: "/dashboard/mou",
+                url: "/dashboard/partnership",
             },
             {
                 title: "Activities",

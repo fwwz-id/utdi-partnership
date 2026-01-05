@@ -363,6 +363,26 @@
         "description": "Track MoU submissions and their status"
       }
     },
+    "partner": {
+      "admin": {
+        "title": "Partners",
+        "description": "Manage global partners and collaborations"
+      },
+      "requestor": {
+        "title": "Partners",
+        "description": "View all partner institutions and details"
+      }
+    },
+    "partnership": {
+      "admin": {
+        "title": "Partnerships",
+        "description": "Manage global partnerships and collaborations"
+      },
+      "requestor": {
+        "title": "Partnerships Overview",
+        "description": "View all partnership submissions, status, and actions"
+      }
+    },
     "mou": {
       "admin": {
         "title": "MoU Documents",

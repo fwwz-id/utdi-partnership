@@ -357,6 +357,26 @@
         "description": "Lacak pengajuan MoU dan statusnya."
       }
     },
+    "partner": {
+      "admin": {
+        "title": "Mitra",
+        "description": "Manajemen mitra global dan kerjasama"
+      },
+      "requestor": {
+        "title": "Mitra",
+        "description": "Lihat semua institusi mitra dan detailnya."
+      }
+    },
+    "partnership": {
+      "admin": {
+        "title": "Kerjasama",
+        "description": "Manajemen kemitraan global dan kolaborasi"
+      },
+      "requestor": {
+        "title": "Kerjasama",
+        "description": "Pengajuan kerjasama saya."
+      }
+    },
     "mou": {
       "admin": {
         "title": "Dokumen MoU",

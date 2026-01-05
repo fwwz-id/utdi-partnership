@@ -6,7 +6,8 @@ const env = createEnv({
     server: {
         DEBUG: z4.coerce.boolean(),
 
-        DATABASE_URL: z4.url(),
+        DATABASE_URL: z4.string(),
+        DIRECT_URL: z4.string(),
         DATABASE_USER: z4.string(),
         DATABASE_PASSWORD: z4.string(),
         DATABASE_HOST: z4.string(),
@@ -28,6 +29,7 @@ const env = createEnv({
         DEBUG: process.env.DEBUG,
 
         DATABASE_URL: process.env.DATABASE_URL,
+        DIRECT_URL: process.env.DIRECT_URL,
         DATABASE_USER: process.env.DATABASE_USER,
         DATABASE_PASSWORD: process.env.DATABASE_PASSWORD,
         DATABASE_HOST: process.env.DATABASE_HOST,
@@ -44,7 +46,8 @@ const env = createEnv({
         S3_ENDPOINT_URL: process.env.S3_ENDPOINT_URL,
 
         NODE_ENV: process.env.NODE_ENV || 'development'
-    }
+    },
+    skipValidation: process.env.SKIP_ENV_VALIDATION !== undefined,
 })
 
 export default env;

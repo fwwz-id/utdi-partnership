@@ -26,11 +26,15 @@ const nextConfig: NextConfig = {
             }
         ]
     },
+    typescript: {
+        tsconfigPath: "./tsconfig.build.json"
+    },
     experimental: {
         serverActions: {
             bodySizeLimit: '5mb'
         }
-    }
+    },
+    output: "standalone"
 };
 
 const withNextIntl = createNextIntlPlugin();

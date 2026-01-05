@@ -1,6 +1,7 @@
 import { add, sub } from 'date-fns';
 
 import { DocumentStatus, DocumentType, PartnershipStatus, StudentStatus } from "@/prisma/generated/enums"
+import { prisma } from '@/prisma/client';
 
 type Metrics = { count: number, improvement: string, trend: 'up' | 'down' };
 

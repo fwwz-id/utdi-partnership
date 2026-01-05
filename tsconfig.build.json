@@ -1,0 +1,7 @@
+{
+    "extends": "./tsconfig.json",
+    "exclude": [
+        "./prisma/generator/*.ts",
+        "./prisma/seed.ts"
+    ]
+}

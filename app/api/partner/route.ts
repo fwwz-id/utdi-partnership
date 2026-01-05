@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 
+import { prisma } from "@/prisma/client";
 import { PartnerFindManyArgs } from "@/prisma/generated/models";
 
 export async function GET(req: NextRequest) {

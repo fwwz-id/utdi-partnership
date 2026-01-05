@@ -2,7 +2,10 @@
 // npm install --save-dev prisma dotenv
 import "dotenv/config";
 
-import { defineConfig, env } from "prisma/config";
+import { defineConfig } from "prisma/config";
+// Keep as it is, docker build doesn't read tsonfig paths
+// on build time, so we need to use env directly here
+import env from "./lib/env";
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -10,7 +13,7 @@ export default defineConfig({
     path: "prisma/migrations"
   },
   datasource: {
-    url: env("DATABASE_URL"),
-    shadowDatabaseUrl: env("DIRECT_URL") || env("DATABASE_URL")
+    url: env.DATABASE_URL,
+    shadowDatabaseUrl: env.DIRECT_URL || env.DATABASE_URL
   },
 });

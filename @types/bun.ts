@@ -4,6 +4,7 @@ declare module "bun" {
         DEBUG: string;
 
         DATABASE_URL: string,
+        DIRECT_URL: string,
         DATABASE_USER: string,
         DATABASE_PASSWORD: string,
         DATABASE_HOST: string,

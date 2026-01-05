@@ -34,7 +34,7 @@ const nextConfig: NextConfig = {
             bodySizeLimit: '5mb'
         }
     },
-    output: "standalone"
+    output: process.env.BUILD_TARGET as 'standalone' | 'export' | undefined || undefined,
 };
 
 const withNextIntl = createNextIntlPlugin();

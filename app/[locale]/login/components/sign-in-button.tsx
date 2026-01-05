@@ -16,7 +16,7 @@ export function SignInWithGoogleButton() {
     signIn.social({
       provider: "google",
       // Change this later
-      callbackURL: "http://localhost:3000/dashboard",
+      callbackURL: `${window.location.origin}/dashboard/overview`,
     });
   };
 

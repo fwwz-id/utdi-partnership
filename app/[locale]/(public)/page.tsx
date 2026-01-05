@@ -60,7 +60,7 @@ export default function Home() {
         </div>
 
         {/* Hero texts */}
-        <div className="relative py-20 md:py-32 max-w-3xl mx-auto">
+        <div className="relative py-20 md:py-32 max-w-4xl mx-auto px-6">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-foreground/10 border border-primary-foreground/20 text-primary-foreground text-sm mb-6 animate-fade-in">
             <GraduationCapIcon className="h-4 w-4" />
             <span>{tcommon("university_name")}</span>

@@ -136,7 +136,7 @@ export function AnnouncementsList({
           {filteredAnnouncements.map((item) => (
             <div
               key={item.id}
-              className="group border rounded-2xl overflow-hidden bg-card hover:shadow-lg transition-all duration-300"
+              className="group border rounded-2xl overflow-hidden bg-card hover:shadow-lg transition-all duration-300 flex flex-col"
             >
               <div className="relative h-48 overflow-hidden">
                 <Image
@@ -146,36 +146,40 @@ export function AnnouncementsList({
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               </div>
-              <div className="p-6">
-                <div className="flex items-center gap-3 mb-3">
-                  <span
-                    className={cn(
-                      "px-2.5 py-0.5 rounded-full text-xs font-medium",
-                      getBadgeStyles(item.category)
-                    )}
-                  >
-                    {translations.categories[
-                      item.category as keyof typeof translations.categories
-                    ] || item.category}
-                  </span>
-                  <div className="flex items-center text-xs text-muted-foreground">
-                    <Calendar className="mr-1 h-3 w-3" />
-                    {item.date}
+              <div className="p-6 flex flex-col grow">
+                <div className="grow">
+                  <div className="flex items-center gap-3 mb-3">
+                    <span
+                      className={cn(
+                        "px-2.5 py-0.5 rounded-full text-xs font-medium",
+                        getBadgeStyles(item.category)
+                      )}
+                    >
+                      {translations.categories[
+                        item.category as keyof typeof translations.categories
+                      ] || item.category}
+                    </span>
+                    <div className="flex items-center text-xs text-muted-foreground">
+                      <Calendar className="mr-1 h-3 w-3" />
+                      {item.date}
+                    </div>
                   </div>
+                  <h3 className="text-xl font-bold mb-2 line-clamp-2 group-hover:text-primary transition-colors h-14">
+                    {item.title}
+                  </h3>
+                  <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
+                    {item.description}
+                  </p>
                 </div>
-                <h3 className="text-xl font-bold mb-2 line-clamp-2 group-hover:text-primary transition-colors">
-                  {item.title}
-                </h3>
-                <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
-                  {item.description}
-                </p>
-                <Link
-                  href="#"
-                  className="inline-flex items-center text-sm font-medium text-primary hover:underline"
-                >
-                  {translations.read_more}{" "}
-                  <ArrowRight className="ml-1 h-4 w-4" />
-                </Link>
+                <div className="mt-auto">
+                  <Link
+                    href="#"
+                    className="inline-flex items-center text-sm font-medium text-primary hover:underline"
+                  >
+                    {translations.read_more}{" "}
+                    <ArrowRight className="ml-1 h-4 w-4" />
+                  </Link>
+                </div>
               </div>
             </div>
           ))}

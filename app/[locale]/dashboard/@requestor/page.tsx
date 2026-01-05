@@ -52,7 +52,7 @@ export default async function RequestorOverviewDashboard() {
           </Button>
         </div>
 
-        <div className="mt-4">
+        <div className="mt-4 flex flex-col gap-y-2">
           {submissions && submissions.partnerships.length > 0 ? (
             submissions.partnerships.map((partnership) => (
               <Item

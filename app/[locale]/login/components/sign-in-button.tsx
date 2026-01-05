@@ -16,7 +16,7 @@ export function SignInWithGoogleButton() {
     signIn.social({
       provider: "google",
       // Change this later
-      callbackURL: `${window.location.origin}/dashboard/overview`,
+      callbackURL: `${window.location.origin}/dashboard`,
     });
   };
 

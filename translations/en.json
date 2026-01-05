@@ -458,6 +458,14 @@
       }
     ],
     "no_announcements": "No announcements found."
+  },
+  "partnership": {
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "expiring": "Expiring",
+      "expired": "Expired"
+    }
   }
 
 }

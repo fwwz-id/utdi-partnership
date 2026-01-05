@@ -1,6 +1,6 @@
 import { CircleCheckIcon, ClipboardListIcon, PlusIcon } from "lucide-react";
 
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
 import { Button } from "@/components/ui/button";
@@ -15,10 +15,15 @@ import {
 import { Typography } from "@/components/ui/typography";
 import { PageDescription } from "../components/common/page-description";
 import { DashboardSummaryCard } from "../components/overview/dashboard-summary-card";
-import { Badge } from "@/components/ui/badge";
+import { formatRelativeTime } from "@/lib/formatter";
+import { PartnershipStatusBadge } from "../components/partnership/PartnershipStatusBadge";
+import { getRequestorSubmissions } from "./action";
 
 export default async function RequestorOverviewDashboard() {
   const t = await getTranslations("dashboard.overview.requestor");
+  const locale = await getLocale();
+
+  const submissions = await getRequestorSubmissions();
 
   return (
     <PageDescription title={t("title")} description={t("description")}>
@@ -48,22 +53,34 @@ export default async function RequestorOverviewDashboard() {
         </div>
 
         <div className="mt-4">
-          <Item className="bg-primary/10" variant="outline">
-            <ItemMedia>
-              <CircleCheckIcon />
-            </ItemMedia>
-            <ItemContent>
-              <ItemTitle className="">Student Exchange Program</ItemTitle>
-              <ItemDescription>
-                Universitas Pendidikan Sultan Idris
-                <br />
-                Submitted at: 2024-01-15
-              </ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <Badge variant="success">Approved</Badge>
-            </ItemActions>
-          </Item>
+          {submissions && submissions.partnerships.length > 0 ? (
+            submissions.partnerships.map((partnership) => (
+              <Item
+                key={partnership.id}
+                className="bg-primary/10"
+                variant="outline"
+              >
+                <ItemMedia>
+                  <CircleCheckIcon />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle>{partnership.activityName}</ItemTitle>
+                  <ItemDescription>
+                    {partnership.partner.name}
+                    <br />
+                    Submitted at: {formatRelativeTime(partnership.createdAt, locale as "en" | "id")}
+                  </ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <PartnershipStatusBadge status={partnership.status} />
+                </ItemActions>
+              </Item>
+            ))
+          ) : (
+            <Typography className="text-center py-8">
+              No submissions found.
+            </Typography>
+          )}
         </div>
       </div>
     </PageDescription>

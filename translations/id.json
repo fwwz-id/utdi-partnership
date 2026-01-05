@@ -452,5 +452,14 @@
       }
     ],
     "no_announcements": "Tidak ada pengumuman ditemukan."
+  },
+  "partnership": {
+    "status": {
+      "draft": "Draft",
+      "active": "Aktif",
+      "expiring": "Segera Berakhir",
+      "expired": "Berakhir"
+    }
   }
 }
+

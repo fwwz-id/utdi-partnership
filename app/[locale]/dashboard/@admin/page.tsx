@@ -1,6 +1,6 @@
 import { FileTextIcon, HandshakeIcon } from "lucide-react";
 
-import { getSummaryStatistics } from "../service";
+import { getSummaryStatistics } from "./service";
 
 import { DashboardSummaryCard } from "../components/overview/dashboard-summary-card";
 import { Typography } from "@/components/ui/typography";

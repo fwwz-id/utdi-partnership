@@ -373,5 +373,71 @@
         "description": "View and manage MoU submissions"
       }
     }
+  },
+    "announcements": {
+    "title": "Announcements",
+    "subtitle": "Stay updated with the latest news, scholarships, exchange programs, and partnership updates.",
+    "search_placeholder": "Search announcements...",
+    "categories": {
+      "all": "All Categories",
+      "announcements": "Announcements",
+      "scholarships": "Scholarships",
+      "exchange_programs": "Exchange Programs",
+      "partnerships": "Partnerships"
+    },
+    "showing": "Showing {count} announcements",
+    "read_more": "Read more",
+    "list": [
+      {
+        "id": 1,
+        "image": "/images/announcements/1.jpg",
+        "category": "announcements",
+        "date": "2025-11-20",
+        "title": "International Student Orientation 2025",
+        "description": "Welcome all new international students! Join us for the annual orientation program to help you settle..."
+      },
+      {
+        "id": 2,
+        "image": "/images/announcements/2.jpg",
+        "category": "scholarships",
+        "date": "2025-11-15",
+        "title": "Erasmus+ Scholarship for European Exchange",
+        "description": "Applications are now open for the Erasmus+ scholarship program. Study at partner universities..."
+      },
+      {
+        "id": 3,
+        "image": "/images/announcements/3.jpg",
+        "category": "partnerships",
+        "date": "2025-11-10",
+        "title": "Research Collaboration with Technical University of Munich",
+        "description": "New joint research initiative launched in collaboration with TUM focusing on sustainable..."
+      },
+      {
+        "id": 4,
+        "image": "/images/announcements/4.jpg",
+        "category": "exchange_programs",
+        "date": "2025-12-01",
+        "title": "New Exchange Program with University of Tokyo",
+        "description": "UTDI is proud to announce a new student exchange program in partnership with the University of Tokyo, offering students a unique opportunity to study abroad."
+      },
+      {
+        "id": 5,
+        "image": "/images/announcements/5.jpg",
+        "category": "scholarships",
+        "date": "2025-11-28",
+        "title": "DAAD Scholarship Application Now Open",
+        "description": "German Academic Exchange Service scholarship applications for the 2026 academic year are now open. Don't miss this chance to fund your studies in Germany."
+      },
+      {
+        "id": 6,
+        "image": "/images/announcements/6.jpg",
+        "category": "partnerships",
+        "date": "2025-11-25",
+        "title": "MoU Signing Ceremony with NUS",
+        "description": "UTDI and National University of Singapore formalized their academic partnership with a ceremonial MoU signing event attended by university leadership."
+      }
+    ],
+    "no_announcements": "No announcements found."
   }
+
 }

@@ -367,5 +367,70 @@
         "description": "Melihat dan manajemen pengajuan MoU"
       }
     }
+  },
+  "announcements": {
+    "title": "Pengumuman",
+    "subtitle": "Tetap update dengan berita, beasiswa, program pertukaran, dan informasi kemitraan terbaru.",
+    "search_placeholder": "Cari pengumuman...",
+    "categories": {
+      "all": "Semua Kategori",
+      "announcements": "Pengumuman",
+      "scholarships": "Beasiswa",
+      "exchange_programs": "Program Pertukaran",
+      "partnerships": "Kemitraan"
+    },
+    "showing": "Menampilkan {count} pengumuman",
+    "read_more": "Baca selengkapnya",
+    "list": [
+      {
+        "id": 1,
+        "image": "/images/announcements/1.jpg",
+        "category": "announcements",
+        "date": "2025-11-20",
+        "title": "Orientasi Mahasiswa Internasional 2025",
+        "description": "Selamat datang mahasiswa internasional baru! Ikuti program orientasi tahunan untuk membantu adaptasi..."
+      },
+      {
+        "id": 2,
+        "image": "/images/announcements/2.jpg",
+        "category": "scholarships",
+        "date": "2025-11-15",
+        "title": "Beasiswa Erasmus+ untuk Pertukaran Eropa",
+        "description": "Pendaftaran beasiswa Erasmus+ kini dibuka. Belajar di universitas mitra..."
+      },
+      {
+        "id": 3,
+        "image": "/images/announcements/3.jpg",
+        "category": "partnerships",
+        "date": "2025-11-10",
+        "title": "Kolaborasi Riset dengan Technical University of Munich",
+        "description": "Inisiatif riset bersama diluncurkan dengan TUM berfokus pada keberlanjutan..."
+      },
+      {
+        "id": 4,
+        "image": "/images/announcements/4.jpg",
+        "category": "exchange_programs",
+        "date": "2025-12-01",
+        "title": "Program Pertukaran Baru dengan University of Tokyo",
+        "description": "UTDI dengan bangga mengumumkan program pertukaran mahasiswa baru dalam kemitraan dengan University of Tokyo, menawarkan kesempatan unik untuk belajar di luar negeri."
+      },
+      {
+        "id": 5,
+        "image": "/images/announcements/5.jpg",
+        "category": "scholarships",
+        "date": "2025-11-28",
+        "title": "Pendaftaran Beasiswa DAAD Dibuka",
+        "description": "Pendaftaran beasiswa German Academic Exchange Service untuk tahun akademik 2026 telah dibuka. Jangan lewatkan kesempatan ini untuk mendanai studi Anda di Jerman."
+      },
+      {
+        "id": 6,
+        "image": "/images/announcements/6.jpg",
+        "category": "partnerships",
+        "date": "2025-11-25",
+        "title": "Upacara Penandatanganan MoU dengan NUS",
+        "description": "UTDI dan National University of Singapore meresmikan kemitraan akademik mereka dengan acara penandatanganan MoU seremonial yang dihadiri oleh pimpinan universitas."
+      }
+    ],
+    "no_announcements": "Tidak ada pengumuman ditemukan."
   }
 }

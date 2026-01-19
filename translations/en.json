@@ -2,8 +2,17 @@
   "common": {
     "university_name": "Universitas Teknologi Digital Indonesia",
     "university_short": "UTDI",
-    "back_to_home": "Back to Home"
+    "back_to_home": "Back to Home",
+    "loading": "Loading...",
+    "no_data": "No data available",
+    "partner_category": {
+      "university": "University",
+      "company": "Company",
+      "government": "Government",
+      "ngo": "NGO"
+    }
   },
+
   "navbar": {
     "home": "Home",
     "partners": "Partners",
@@ -352,49 +361,7 @@
       "visa_approval_rate": "Visa Approval Rate"
     }
   },
-  "dashboard": {
-    "overview": {
-      "admin": {
-        "title": "Dashboard",
-        "description": "Overview of partnerships and international activities"
-      },
-      "requestor": {
-        "title": "My Dashboard",
-        "description": "Track MoU submissions and their status"
-      }
-    },
-    "partner": {
-      "admin": {
-        "title": "Partners",
-        "description": "Manage global partners and collaborations"
-      },
-      "requestor": {
-        "title": "Partners",
-        "description": "View all partner institutions and details"
-      }
-    },
-    "partnership": {
-      "admin": {
-        "title": "Partnerships",
-        "description": "Manage global partnerships and collaborations"
-      },
-      "requestor": {
-        "title": "Partnerships Overview",
-        "description": "View all partnership submissions, status, and actions"
-      }
-    },
-    "mou": {
-      "admin": {
-        "title": "MoU Documents",
-        "description": "Manage memorandum of understanding and agreements"
-      },
-      "requestor": {
-        "title": "My Submissions",
-        "description": "View and manage MoU submissions"
-      }
-    }
-  },
-    "announcements": {
+  "announcements": {
     "title": "Announcements",
     "subtitle": "Stay updated with the latest news, scholarships, exchange programs, and partnership updates.",
     "search_placeholder": "Search announcements...",
@@ -459,6 +426,70 @@
     ],
     "no_announcements": "No announcements found."
   },
+  "dashboard": {
+    "overview": {
+      "admin": {
+        "title": "Dashboard",
+        "description": "Overview of partnerships and international activities"
+      },
+      "requestor": {
+        "title": "My Dashboard",
+        "description": "Track MoU submissions and their status"
+      }
+    },
+    "partner": {
+      "filter": {
+        "search": "Search partnerships...",
+        "all_categories": "All Categories",
+        "only_mine": "My Submissions"
+      },
+      "empty": {
+        "title": "No partners found",
+        "description": "Try adjusting your search or filter criteria"
+      },
+      "common": {
+        "add_partner": "Add New Partner"
+      },
+      "admin": {
+        "title": "Partners",
+        "description": "Manage global partners and collaborations"
+      },
+      "requestor": {
+        "title": "Partners",
+        "description": "View all partner institutions and details"
+      },
+      "add": {
+        "admin": {
+          "title": "Add New Partner",
+          "description": "Create and manage partner institution profiles"
+        },
+        "requestor": {
+          "title": "Add New Partner",
+          "description": "Request new partner institution"
+        }
+      }
+    },
+    "partnership": {
+      "admin": {
+        "title": "Partnerships",
+        "description": "Manage global partnerships and collaborations"
+      },
+      "requestor": {
+        "title": "Partnerships Overview",
+        "description": "View all partnership submissions, status, and actions"
+      }
+    },
+    "mou": {
+      "admin": {
+        "title": "MoU Documents",
+        "description": "Manage memorandum of understanding and agreements"
+      },
+      "requestor": {
+        "title": "My Submissions",
+        "description": "View and manage MoU submissions"
+      }
+    }
+  },
   "partnership": {
     "status": {
       "draft": "Draft",
@@ -467,5 +498,4 @@
       "expired": "Expired"
     }
   }
-
 }

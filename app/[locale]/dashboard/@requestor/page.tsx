@@ -16,7 +16,7 @@ import { Typography } from "@/components/ui/typography";
 import { PageDescription } from "../components/common/page-description";
 import { DashboardSummaryCard } from "../components/overview/dashboard-summary-card";
 import { formatRelativeTime } from "@/lib/formatter";
-import { PartnershipStatusBadge } from "../components/partnership/PartnershipStatusBadge";
+import { PartnershipStatusBadge } from "../components/partnerships/PartnershipStatusBadge";
 import { getRequestorSubmissions } from "./action";
 
 export default async function RequestorOverviewDashboard() {
@@ -45,7 +45,7 @@ export default async function RequestorOverviewDashboard() {
           </Typography>
 
           <Button asChild>
-            <Link href="/dashboard/partnership/add">
+            <Link href="/dashboard/partnerships/add">
               <PlusIcon />
               New Submission
             </Link>

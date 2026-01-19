@@ -1,3 +1,5 @@
+import type { UserRole } from "@/prisma/generated/enums";
+
 import {
     BriefcaseBusinessIcon,
     ChartColumnIcon,
@@ -11,7 +13,7 @@ import {
     type LucideIcon,
 } from "lucide-react";
 
-import { UserRole } from "@/prisma/generated/enums";
+import { ACCESSIBLE_BY } from "../auth/common";
 
 type DashboardSidebarItem = {
     title: string;
@@ -33,18 +35,13 @@ export const DASHBOARD_ITEMS: Array<DashboardSidebarItems> = [
             {
                 title: "Dashboard",
                 icon: LayoutDashboardIcon,
-                role: [
-                    UserRole.Admin,
-                    UserRole.Moderator,
-                    UserRole.InternalViewer,
-                    UserRole.Requestor,
-                ],
+                role: ACCESSIBLE_BY.ALL,
                 url: "/dashboard",
             },
             {
                 title: "Reports",
                 icon: ChartColumnIcon,
-                role: [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
+                role: ACCESSIBLE_BY.INTERNAL,
                 url: "/dashboard/reports",
             },
         ],
@@ -55,30 +52,25 @@ export const DASHBOARD_ITEMS: Array<DashboardSidebarItems> = [
             {
                 title: "Partners",
                 icon: HandshakeIcon,
-                role: [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
+                role: ACCESSIBLE_BY.ALL,
                 url: "/dashboard/partners",
             },
             {
                 title: "Partnerships",
                 icon: FileTextIcon,
-                role: [
-                    UserRole.Admin,
-                    UserRole.Moderator,
-                    UserRole.InternalViewer,
-                    UserRole.Requestor,
-                ],
-                url: "/dashboard/partnership",
+                role: ACCESSIBLE_BY.ALL,
+                url: "/dashboard/partnerships",
             },
             {
                 title: "Activities",
                 icon: BriefcaseBusinessIcon,
-                role: [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
+                role: ACCESSIBLE_BY.INTERNAL,
                 url: "/dashboard/activities",
             },
             {
                 title: "International Students",
                 icon: GlobeIcon,
-                role: [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
+                role: ACCESSIBLE_BY.INTERNAL,
                 url: "/dashboard/international-students",
             },
         ],
@@ -89,7 +81,7 @@ export const DASHBOARD_ITEMS: Array<DashboardSidebarItems> = [
             {
                 title: "Announcements",
                 icon: MegaphoneIcon,
-                role: [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
+                role: ACCESSIBLE_BY.ADMIN_MODERATOR,
                 url: "/dashboard/announcements",
             },
         ],
@@ -100,18 +92,13 @@ export const DASHBOARD_ITEMS: Array<DashboardSidebarItems> = [
             {
                 title: "Users",
                 icon: UserRoundCogIcon,
-                role: [UserRole.Admin, UserRole.Moderator],
+                role: ACCESSIBLE_BY.INTERNAL,
                 url: "/dashboard/users",
             },
             {
                 title: "Logs",
                 icon: FingerprintPatternIcon,
-                role: [
-                    UserRole.Admin,
-                    UserRole.Moderator,
-                    UserRole.InternalViewer,
-                    UserRole.Requestor,
-                ],
+                role: ACCESSIBLE_BY.ALL,
                 url: "/dashboard/logs",
             },
         ],

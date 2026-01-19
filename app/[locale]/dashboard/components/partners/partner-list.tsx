@@ -1,0 +1,85 @@
+import Link from "next/link";
+import { ExternalLink, Edit } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { PartnerCategory } from "@/prisma/generated/enums";
+
+type Partner = {
+  id: string;
+  slug: string;
+  name: string;
+  website: string | null;
+  category: PartnerCategory;
+  country: string;
+  partnerships: { id: string }[];
+};
+
+type PartnerListProps = {
+  partners: Partner[];
+};
+
+export function PartnerList({ partners }: PartnerListProps) {
+  if (partners.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-md border">
+      <table className="min-w-full text-sm">
+        <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+          <tr>
+            <th className="px-4 py-3 text-left">Partner</th>
+            <th className="px-4 py-3 text-left">Category</th>
+            <th className="px-4 py-3 text-left">Country</th>
+            <th className="px-4 py-3 text-left">Active MoUs</th>
+            <th className="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {partners.map((partner) => (
+            <tr key={partner.id} className="hover:bg-muted/30 transition-colors">
+              <td className="px-4 py-3">
+                <div className="flex flex-col gap-1">
+                  <span className="font-semibold text-sm line-clamp-1">{partner.name}</span>
+                  {partner.website && (
+                    <a
+                      href={partner.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-muted-foreground hover:text-primary inline-flex items-center gap-1"
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                      <span className="line-clamp-1">{partner.website}</span>
+                    </a>
+                  )}
+                </div>
+              </td>
+              <td className="px-4 py-3">
+                <Badge variant="secondary">{partner.category}</Badge>
+              </td>
+              <td className="px-4 py-3">{partner.country}</td>
+              <td className="px-4 py-3 font-medium">{partner.partnerships.length}</td>
+              <td className="px-4 py-3 text-right">
+                <div className="flex justify-end gap-2">
+                  <Button asChild variant="outline" size="sm">
+                    <Link href={`/dashboard/partners/${partner.slug}`} target="_blank">
+                      <ExternalLink className="h-4 w-4 mr-2" />
+                      View
+                    </Link>
+                  </Button>
+                  <Button asChild variant="default" size="sm">
+                    <Link href={`/dashboard/partners/${partner.slug}`} target="_blank">
+                      <Edit className="h-4 w-4 mr-2" />
+                      Edit
+                    </Link>
+                  </Button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

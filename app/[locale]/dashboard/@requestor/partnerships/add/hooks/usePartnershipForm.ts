@@ -1,27 +1,17 @@
 "use client";
 
-import type { ReactNode } from "react";
-
-import z4 from "zod/v4";
-import { useState } from "react";
-import {
-  type SubmitErrorHandler,
-  useForm,
-  useFormContext,
-} from "react-hook-form";
 import { useRouter } from "@/i18n/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-
-import { DocumentType, PartnerCategory } from "@/prisma/generated/enums";
-import { Form } from "@/components/ui/form";
+import { useState } from "react";
+import { type SubmitErrorHandler, useForm, useFormContext } from "react-hook-form";
+import z4 from "zod/v4";
 
 import { mobilePhoneSchema } from "@/lib/isMobilePhone";
-import { submitNewPartnership } from "../action";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircleIcon, BadgeCheckIcon } from "lucide-react";
-import { useJotaiSubmitting } from "../hooks";
+import { DocumentType, PartnerCategory } from "@/prisma/generated/enums";
 
-// Exported constants for use in modular field components
+import { submitNewPartnership } from "../action";
+import { useSubmitting } from "./useSubmitting";
+
 export const DOCUMENT_TYPE_DETAILED = {
   [DocumentType.MoU]: "MoU (Memorandum of Understanding)",
   [DocumentType.MoA]: "MoA (Memorandum of Agreement)",
@@ -30,8 +20,10 @@ export const DOCUMENT_TYPE_DETAILED = {
   [DocumentType.Supporting]: "Other Document",
 } as const;
 
-export const DOCUMENT_TYPE_DETAILED_KEYS = Object.keys(DOCUMENT_TYPE_DETAILED);
 export type DocumentTypeDetailedKeys = keyof typeof DOCUMENT_TYPE_DETAILED;
+export const DOCUMENT_TYPE_DETAILED_KEYS = Object.keys(
+  DOCUMENT_TYPE_DETAILED
+) as DocumentTypeDetailedKeys[];
 
 export const FIVE_MB_IN_BYTES = 5 * 1024 * 1024;
 
@@ -42,16 +34,13 @@ export const FACULTIES = [
 
 const schema = z4
   .object({
-    // Basic Info
-    type: z4.enum(DOCUMENT_TYPE_DETAILED_KEYS),
+    type: z4.enum(DOCUMENT_TYPE_DETAILED_KEYS as [DocumentTypeDetailedKeys, ...DocumentTypeDetailedKeys[]]),
     title: z4
       .string()
       .min(3, { error: "Title must be at least 3 characters long" }),
     description: z4
       .string()
       .min(10, { error: "Description must be at least 10 characters long" }),
-
-    // Partner Info
     slug: z4.string(),
     institution: z4
       .string()
@@ -69,8 +58,6 @@ const schema = z4
     partnerCPContact: mobilePhoneSchema,
     partnerCPPosition: z4.string(),
     partnerWebsite: z4.url().optional(),
-
-    // Detailed Info
     activityName: z4
       .string()
       .min(3, { error: "Activity name must be at least 3 characters long" }),
@@ -81,14 +68,9 @@ const schema = z4
       .string()
       .min(3, { error: "Activity format must be at least 3 characters long" }),
     activityOutput: z4.string().optional(),
-    // scope: z4
-    //   .string()
-    //   .min(3, { error: "Scope must be at least 3 characters long" }),
     faculty: z4.string().min(2, { error: "Faculty must be selected" }),
     proposedAt: z4.date(),
     endedAt: z4.date(),
-
-    // On Behalf of
     campusRepresentativeName: z4.string().min(3, {
       error: "Campus representative name must be at least 3 characters long",
     }),
@@ -96,11 +78,8 @@ const schema = z4
       error: "Partner representative name must be at least 3 characters long",
     }),
     partnerRepresentativePosition: z4.string().min(3, {
-      error:
-        "Partner representative job position name must be at least 3 characters long",
+      error: "Partner representative job position name must be at least 3 characters long",
     }),
-
-    // Documents
     document: z4.file().mime(["application/pdf"]).max(FIVE_MB_IN_BYTES).array(),
     notes: z4.string().optional(),
   })
@@ -110,30 +89,22 @@ const schema = z4
 
 export type PartnershipSubmissionFormSchema = z4.infer<typeof schema>;
 
-// Exported hook for child field components
 export const useMouSubmissionForm = () =>
   useFormContext<PartnershipSubmissionFormSchema>();
 
-export type DefaultFormFieldsProps = {
-  children?: ReactNode;
-  step: number;
-};
-
-export function PartnershipSubmissionForm({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export function usePartnershipForm() {
   const router = useRouter();
+  const startTransition = useSubmitting();
+  const [errors, setErrors] = useState<string[]>([]);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const form = useForm({
+  const form = useForm<PartnershipSubmissionFormSchema>({
     resolver: zodResolver(schema),
     defaultValues: {
       type: DocumentType.MoU,
       title: "",
       description: "",
-
-      slug: "", // get from server-side
+      slug: "",
       institution: "",
       address: "",
       country: "",
@@ -142,35 +113,26 @@ export function PartnershipSubmissionForm({
       partnerCPContact: "",
       partnerCPPosition: "",
       partnerWebsite: "",
-
       activityName: "",
       activityLocation: "",
       activityFormat: "",
       activityOutput: "",
-      // scope: "",
       faculty: "",
       proposedAt: new Date(),
       endedAt: new Date(),
-
       campusRepresentativeName: "",
       partnerRepresentativeName: "",
       partnerRepresentativePosition: "",
     },
   });
 
-  const startTransition = useJotaiSubmitting();
-  const [errors, setErrors] = useState<string[]>([]);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
-
   const onSubmit = (data: PartnershipSubmissionFormSchema) => {
     setErrors([]);
     startTransition(async () => {
-      console.log("Submitting Partnership Request:", data);
       const result = await submitNewPartnership(data);
 
       if (result) {
         setSuccessMessage("Partnership request submitted successfully!");
-
         setTimeout(() => {
           router.push("/dashboard");
         }, 3000);
@@ -189,42 +151,7 @@ export function PartnershipSubmissionForm({
     );
   };
 
-  return (
-    <Form {...form}>
-      <form
-        className="space-y-2"
-        onSubmit={form.handleSubmit(onSubmit, onError)}
-      >
-        {errors.length > 0 && (
-          <Alert variant="destructive">
-            <AlertCircleIcon />
-            <AlertTitle>Submission Error</AlertTitle>
-            <AlertDescription>
-              <p>Please check the following fields:</p>
-              <ul className="list-disc list-inside">
-                {errors.map((err, idx) => (
-                  <li key={idx}>{err}</li>
-                ))}
-              </ul>
-            </AlertDescription>
-          </Alert>
-        )}
-        {successMessage && (
-          <Alert variant="success">
-            <BadgeCheckIcon />
-            <AlertTitle>Success</AlertTitle>
-            <AlertDescription>{successMessage}</AlertDescription>
-          </Alert>
-        )}
-        {children}
-      </form>
-    </Form>
-  );
-}
+  const handleSubmit = form.handleSubmit(onSubmit, onError);
 
-export {
-  MemoizedDetailedInfoFields,
-  MemoizedDocumentUploadFields,
-  MemoizedPartnerInfoFields,
-  MemoizedPartnershipInfoFields,
-} from "./form-fields";
+  return { form, handleSubmit, errors, successMessage };
+}

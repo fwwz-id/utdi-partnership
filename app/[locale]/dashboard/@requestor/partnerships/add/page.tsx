@@ -22,7 +22,7 @@ export default async function RequestorAddMoUDashboard() {
       description="Submit a new partnership for review and approval"
     >
       <Button variant="secondary" className="max-w-fit" asChild>
-        <Link href="/dashboard/partnership">
+        <Link href="/dashboard/partnerships">
           <ArrowLeftIcon className="mr-2" />
           Back to Partnership List
         </Link>

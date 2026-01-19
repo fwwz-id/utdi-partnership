@@ -24,7 +24,7 @@ import {
   FieldSet,
 } from "@/components/ui/field";
 
-import { useMouSubmissionForm } from "../partnership-submission-form";
+import { useMouSubmissionForm } from "../../hooks/usePartnershipForm";
 
 const PartnershipInfoFields = ({ step }: DefaultFormFieldsProps) => {
   const form = useMouSubmissionForm();
@@ -93,6 +93,6 @@ const PartnershipInfoFields = ({ step }: DefaultFormFieldsProps) => {
 };
 
 export const MemoizedPartnershipInfoFields = /*#__PURE__*/ memo(
-  PartnershipInfoFields
+  PartnershipInfoFields,
 );
 MemoizedPartnershipInfoFields.displayName = "PartnershipInfoFields";

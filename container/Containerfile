@@ -26,6 +26,7 @@ COPY . .
 COPY --from=deps /app/prisma ./prisma
 
 ENV SKIP_ENV_VALIDATION=true
+ENV BUILD_TARGET=standalone
 
 RUN bun run build
 

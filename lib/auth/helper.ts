@@ -1,17 +1,27 @@
 import { UserRole } from '@/prisma/generated/enums';
 import { getSessionServer } from './server';
+import { ACCESSIBLE_BY } from './common';
 
 // Define role-based route access
 export const ROLE_ROUTES: Record<string, UserRole[]> = {
-    '/:locale/dashboard': [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer, UserRole.Requestor],
-    '/:locale/dashboard/reports': [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
-    '/:locale/dashboard/partners': [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
-    '/:locale/dashboard/mou': [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer, UserRole.Requestor],
-    '/:locale/dashboard/activities': [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
-    '/:locale/dashboard/international-students': [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
-    '/:locale/dashboard/announcements': [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer],
-    '/:locale/dashboard/users': [UserRole.Admin, UserRole.Moderator],
-    '/:locale/dashboard/logs': [UserRole.Admin, UserRole.Moderator, UserRole.InternalViewer, UserRole.Requestor],
+    '/:locale/dashboard': ACCESSIBLE_BY.ALL,
+    '/:locale/dashboard/reports': ACCESSIBLE_BY.INTERNAL,
+    // Dynamic route pattern for partners
+    '/:locale/dashboard/partners': ACCESSIBLE_BY.ALL,
+    '/:locale/dashboard/partners/add': ACCESSIBLE_BY.REQUESTOR,
+    // Dynamic route pattern for partnerships
+    '/:locale/dashboard/partnerships': ACCESSIBLE_BY.ALL,
+    '/:locale/dashboard/partnerships/add': ACCESSIBLE_BY.WRITE_ROLES,
+    '/:locale/dashboard/partnerships/[id]': ACCESSIBLE_BY.ALL,
+    '/:locale/dashboard/partnerships/[id]/edit': ACCESSIBLE_BY.WRITE_ROLES,
+
+    // 
+    '/:locale/dashboard/mou': ACCESSIBLE_BY.ALL,
+    '/:locale/dashboard/activities': ACCESSIBLE_BY.INTERNAL,
+    '/:locale/dashboard/international-students': ACCESSIBLE_BY.INTERNAL,
+    '/:locale/dashboard/announcements': ACCESSIBLE_BY.ADMIN_MODERATOR,
+    '/:locale/dashboard/users': ACCESSIBLE_BY.ADMIN_MODERATOR,
+    '/:locale/dashboard/logs': ACCESSIBLE_BY.ALL,
 };
 
 // Public routes that don't require authentication

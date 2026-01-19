@@ -91,7 +91,7 @@ export async function getSummaryStatistics() {
         }),
     ]);
 
-    console.log({ activePartnerCount, activeMoUCount, internationalStudentCount, lastYearActivePartnershipCount });
+    // console.log({ activePartnerCount, activeMoUCount, internationalStudentCount, lastYearActivePartnershipCount });
 
     const result = {
         partner: formatMetric(activePartnerCount, lastYearActivePartnershipCount),

@@ -1,4 +1,6 @@
-import { Partner } from "@/prisma/generated/client"
+/**
+ * Common services used across the application.
+ */
 
 export type CountryName = {
     name: {
@@ -21,20 +23,5 @@ export async function getCountriesName(): Promise<CountryName[]> {
         }
     });
 
-    // if (!response.ok) {
-    //     return {
-    //         status: response.status,
-    //         details: response.json()
-    //     }
-    // }
-
     return response.json();
-}
-
-export async function searchPartnerByName(name: string): Promise<{ partners: Partner[] }> {
-    const response = await fetch(`/api/partner?name=${name}`);
-
-    const result = response.json();
-
-    return result;
 }

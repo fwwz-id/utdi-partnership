@@ -2,7 +2,7 @@
 
 import { prisma } from "@/prisma/client";
 
-import type { PartnershipSubmissionFormSchema } from "./components/partnership-submission-form"
+import type { PartnershipSubmissionFormSchema } from "./hooks/usePartnershipForm"
 import { DocumentType, PartnershipStatus } from "@/prisma/generated/enums";
 import { createObject } from "@/actions/s3";
 import env from "@/lib/env";

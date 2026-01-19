@@ -35,7 +35,7 @@ import { Calendar } from "@/components/ui/calendar";
 import {
   FACULTIES,
   useMouSubmissionForm,
-} from "../partnership-submission-form";
+} from "../../hooks/usePartnershipForm";
 import {
   Select,
   SelectContent,

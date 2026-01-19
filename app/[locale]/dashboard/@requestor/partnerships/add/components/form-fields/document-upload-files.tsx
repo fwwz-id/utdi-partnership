@@ -1,6 +1,6 @@
 "use client";
 
-import type { DefaultFormFieldsProps, DocumentTypeDetailedKeys } from "../partnership-submission-form";
+import type { DefaultFormFieldsProps } from "../partnership-submission-form";
 
 import { memo } from "react";
 import { useAtom } from "jotai";
@@ -34,7 +34,8 @@ import {
   DOCUMENT_TYPE_DETAILED_KEYS,
   FIVE_MB_IN_BYTES,
   useMouSubmissionForm,
-} from "../partnership-submission-form";
+  type DocumentTypeDetailedKeys,
+} from "../../hooks/usePartnershipForm";
 
 import { submitting } from "../../atoms";
 

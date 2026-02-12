@@ -16,7 +16,7 @@ import { Typography } from "@/components/ui/typography";
 import { PageDescription } from "../components/common/page-description";
 import { DashboardSummaryCard } from "../components/overview/dashboard-summary-card";
 import { formatRelativeTime } from "@/lib/formatter";
-import { PartnershipStatusBadge } from "../components/partnerships/PartnershipStatusBadge";
+import { PartnershipStatusBadge } from "../components/partnerships/common/partnership-status-badge";
 import { getRequestorSubmissions } from "./action";
 
 export default async function RequestorOverviewDashboard() {

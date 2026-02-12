@@ -181,6 +181,8 @@ model Partnership {
   students Student[]
 
   @@index([requestorId, partnerId])
+  @@index([activityName])
+  @@index([activityFormat])
   @@map("partnership")
 }
 
@@ -210,6 +212,7 @@ model Document {
   partnership   Partnership @relation(fields: [partnershipId], references: [id])
 
   @@unique([partnershipId])
+  @@index([description])
   @@map("document")
 }
 

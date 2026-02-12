@@ -398,6 +398,26 @@
       }
     },
     "partnership": {
+      "filter": {
+        "search": "Cari berdasarkan aktivitas, format, deskripsi...",
+        "all_status": "Semua Status",
+        "only_mine": "Pengajuan Saya",
+        "sort_by": "Urutkan",
+        "sort_newest": "Terbaru",
+        "sort_oldest": "Terlama",
+        "sort_expiring": "Segera Berakhir",
+        "document_status": "Status Dokumen"
+      },
+      "common": {
+        "add_partnership": "Ajukan Kerjasama Baru",
+        "view_details": "Lihat Detail",
+        "valid_until": "Berlaku hingga",
+        "expired_on": "Berakhir pada"
+      },
+      "empty": {
+        "title": "Tidak ada kerjasama ditemukan",
+        "description": "Coba sesuaikan pencarian atau kriteria filter Anda"
+      },
       "admin": {
         "title": "Kerjasama",
         "description": "Manajemen kemitraan global dan kolaborasi"
@@ -405,6 +425,42 @@
       "requestor": {
         "title": "Kerjasama",
         "description": "Pengajuan kerjasama saya."
+      },
+      "detail": {
+        "back_to_list": "Kembali ke Daftar Kerjasama",
+        "download_pdf": "Unduh PDF",
+        "edit_partnership": "Edit Kerjasama",
+        "tabs": {
+          "overview": "Ringkasan",
+          "documents": "Dokumen",
+          "activities": "Kegiatan",
+          "timeline": "Timeline"
+        },
+        "agreement_details": {
+          "title": "Detail Perjanjian",
+          "type": "Jenis",
+          "status": "Status",
+          "sector": "Sektor",
+          "faculty": "Fakultas",
+          "valid_from": "Berlaku Dari",
+          "valid_until": "Berlaku Hingga",
+          "location": "Lokasi",
+          "format": "Format",
+          "output": "Output"
+        },
+        "signatories": {
+          "title": "Penandatangan",
+          "campus_rep": "Perwakilan Kampus",
+          "partner_rep": "Perwakilan Mitra"
+        },
+        "description": {
+          "title": "Deskripsi"
+        },
+        "tooltip": {
+          "submitted": "Dokumen diajukan dan menunggu persetujuan admin",
+          "approved": "Dokumen telah disetujui oleh admin",
+          "rejected": "Dokumen telah ditolak oleh admin"
+        }
       }
     },
     "mou": {
@@ -489,6 +545,20 @@
       "active": "Aktif",
       "expiring": "Segera Berakhir",
       "expired": "Berakhir"
+    }
+  },
+  "document": {
+    "status": {
+      "submitted": "Diajukan",
+      "approved": "Disetujui",
+      "rejected": "Ditolak"
+    },
+    "type": {
+      "mou": "MoU",
+      "moa": "MoA",
+      "ia": "IA",
+      "pks": "PKS",
+      "supporting": "Pendukung"
     }
   }
 }

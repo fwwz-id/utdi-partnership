@@ -470,6 +470,26 @@
       }
     },
     "partnership": {
+      "filter": {
+        "search": "Search by activity, format, description...",
+        "all_status": "All Status",
+        "only_mine": "My Submissions",
+        "sort_by": "Sort by",
+        "sort_newest": "Newest First",
+        "sort_oldest": "Oldest First",
+        "sort_expiring": "Expiring Soon",
+        "document_status": "Document Status"
+      },
+      "common": {
+        "add_partnership": "Submit New Partnership",
+        "view_details": "View Details",
+        "valid_until": "Valid until",
+        "expired_on": "Expired on"
+      },
+      "empty": {
+        "title": "No partnerships found",
+        "description": "Try adjusting your search or filter criteria"
+      },
       "admin": {
         "title": "Partnerships",
         "description": "Manage global partnerships and collaborations"
@@ -477,6 +497,42 @@
       "requestor": {
         "title": "Partnerships Overview",
         "description": "View all partnership submissions, status, and actions"
+      },
+      "detail": {
+        "back_to_list": "Back to Partnership List",
+        "download_pdf": "Download PDF",
+        "edit_partnership": "Edit Partnership",
+        "tabs": {
+          "overview": "Overview",
+          "documents": "Documents",
+          "activities": "Activities",
+          "timeline": "Timeline"
+        },
+        "agreement_details": {
+          "title": "Agreement Details",
+          "type": "Type",
+          "status": "Status",
+          "sector": "Sector",
+          "faculty": "Faculty",
+          "valid_from": "Valid From",
+          "valid_until": "Valid Until",
+          "location": "Location",
+          "format": "Format",
+          "output": "Output"
+        },
+        "signatories": {
+          "title": "Signatories",
+          "campus_rep": "Campus Representative",
+          "partner_rep": "Partner Representative"
+        },
+        "description": {
+          "title": "Description"
+        },
+        "tooltip": {
+          "submitted": "Document submitted and waiting for admin approval",
+          "approved": "Document has been approved by admin",
+          "rejected": "Document has been rejected by admin"
+        }
       }
     },
     "mou": {
@@ -496,6 +552,20 @@
       "active": "Active",
       "expiring": "Expiring",
       "expired": "Expired"
+    }
+  },
+  "document": {
+    "status": {
+      "submitted": "Submitted",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "type": {
+      "mou": "MoU",
+      "moa": "MoA",
+      "ia": "IA",
+      "pks": "PKS",
+      "supporting": "Supporting"
     }
   }
 }

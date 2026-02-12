@@ -1,3 +1,7 @@
+import { ArrowLeftIcon } from "lucide-react";
+
+import { Link } from "@/i18n/navigation";
+
 import { getCountriesName } from "@/lib/services";
 
 import { PageDescription } from "../../../components/common/page-description";
@@ -12,16 +16,24 @@ export default async function AddNewPartnerPage() {
   const countries = await getCountriesName();
 
   return (
-    <PageDescription
-      title={t("requestor.title")}
-      description={t("requestor.description")}
-    >
-      <AddPartnerForm>
-        <NewPartnerFields countries={countries} />
-        <div className="flex justify-end">
-          <Button type="submit">Submit Partner</Button>
-        </div>
-      </AddPartnerForm>
-    </PageDescription>
+    <>
+      <Button variant="ghost" className="max-w-fit" asChild>
+        <Link href="/dashboard/partners">
+          <ArrowLeftIcon className="mr-2" />
+          Back to Partner List
+        </Link>
+      </Button>
+      <PageDescription
+        title={t("requestor.title")}
+        description={t("requestor.description")}
+      >
+        <AddPartnerForm>
+          <NewPartnerFields countries={countries} />
+          <div className="flex justify-end">
+            <Button type="submit">Submit Partner</Button>
+          </div>
+        </AddPartnerForm>
+      </PageDescription>
+    </>
   );
 }

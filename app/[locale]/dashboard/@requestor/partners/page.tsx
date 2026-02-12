@@ -55,12 +55,6 @@ export default function PartnerOverviewDashboard() {
             onChange={handleCategoryChange}
             disabled={!hasPartners && !category}
           />
-          <FilterOnlyMine
-            checked={onlyMine}
-            onChange={handleMineToggle}
-            disabled={!hasPartners && !onlyMine}
-            label={t("filter.only_mine")}
-          />
           <Button asChild>
             <Link href="/dashboard/partners/add">
               <PlusIcon />
@@ -68,6 +62,15 @@ export default function PartnerOverviewDashboard() {
             </Link>
           </Button>
         </div>
+      </div>
+
+      <div>
+        <FilterOnlyMine
+          checked={onlyMine}
+          onChange={handleMineToggle}
+          disabled={!hasPartners && !onlyMine}
+          label={t("filter.only_mine")}
+        />
       </div>
 
       <div className="space-y-6">

@@ -112,7 +112,7 @@ export function usePartnershipForm() {
       partnerCPName: "",
       partnerCPContact: "",
       partnerCPPosition: "",
-      partnerWebsite: "",
+      partnerWebsite: undefined,
       activityName: "",
       activityLocation: "",
       activityFormat: "",

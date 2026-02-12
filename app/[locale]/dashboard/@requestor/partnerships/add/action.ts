@@ -34,7 +34,8 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
         console.log("PDF blob: ", pdf)
         console.log("Uploading document to S3 with key:", key);
 
-        const upload = await createObject({
+        // Upload PDF to S3
+        await createObject({
             Bucket: env.S3_BUCKET_NAME,
             Key: key,
             Body: Buffer.from(pdfBuffer),

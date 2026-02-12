@@ -33,3 +33,95 @@
 ## Security & Configuration Tips
 - Manage secrets via `.env.local` and ensure every new variable is mirrored in `lib/env.ts` (`@t3-oss/env-nextjs` enforces parity). Never commit credentials or fallback secrets.
 - Keep server-only modules (`prisma`, `actions`, AWS SDK) out of client components; isolate them with `"use server"` files. Cache expensive lookups with `lib/memcache.ts` and scrub partner data before logging or exporting.
+
+## Internationalization (i18n) Patterns
+- The project uses `next-intl` for internationalization with English (`en`) and Indonesian (`id`) locales.
+- All translation keys live in `translations/en.json` and `translations/id.json`. Always update both files when adding new user-facing text.
+- Use `useTranslations` hook in client components and `getTranslations` in server components to access translations.
+- Routing helpers are in `i18n/navigation.ts` - use the `Link` component from there instead of Next.js Link for locale-aware navigation.
+- Locale segments wrap routes as `[locale]/path` in the app directory structure.
+
+## Role-Based Access Control & Routing
+- Authentication and authorization use Better Auth with session management in `lib/auth/`.
+- User roles are defined in the Prisma schema: `Admin`, `Moderator`, `InternalViewer`, `Requestor`.
+- Role-based route access is defined in `lib/auth/helper.ts` via `ROLE_ROUTES` mapping and enforced by `proxy.ts` middleware.
+- The `proxy.ts` middleware combines i18n routing with authentication checks - it runs on all routes except `/api/*`, static assets, and public routes.
+- Use `ACCESSIBLE_BY` constants in `lib/auth/common.ts` for grouping role permissions (e.g., `ACCESSIBLE_BY.ALL`, `ACCESSIBLE_BY.WRITE_ROLES`).
+- Always check and update `ROLE_ROUTES` in `lib/auth/helper.ts` when adding new protected routes.
+
+## Dashboard Feature Patterns
+Dashboard features follow a consistent structure using Next.js parallel routes (`@admin`, `@requestor`):
+
+### File Structure
+```
+app/[locale]/dashboard/@requestor/[feature]/
+├── page.tsx              # Main page component (client)
+├── action.ts             # Server actions ("use server")
+├── service.ts            # Client-side API calls
+├── hooks/
+│   └── use[Feature]List.ts  # Custom hook for state management
+└── components/           # Feature-specific components (if any)
+
+app/[locale]/dashboard/components/[feature]/
+├── [feature]-card.tsx         # Card/item display component
+├── [feature]-list.tsx         # List container component
+├── [feature]-skeleton.tsx     # Loading skeleton
+├── [feature]-empty-state.tsx  # Empty state display
+├── [feature]-pagination.tsx   # Pagination component
+└── search-filters.tsx         # Search and filter components
+
+app/api/[feature]/
+└── route.ts              # API route handler
+```
+
+### Component Patterns
+1. **Main Page Component** (`page.tsx`):
+   - Client component using `"use client"` directive
+   - Uses custom hook for state management
+   - Handles loading, empty, and loaded states
+   - Displays filters, search, and action buttons
+   - Renders list/grid and pagination
+
+2. **Custom Hook** (`use[Feature]List.ts`):
+   - Manages URL query params with `useSearchParams` and `useRouter`
+   - Implements debounced search with `useDebounce` from `@uidotdev/usehooks`
+   - Uses `useTransition` for pending state during data fetching
+   - Provides handlers for search, filters, sorting, and pagination
+   - Updates URL without page reload using `scroll: false`
+
+3. **Server Actions** (`action.ts`):
+   - Marked with `"use server"` directive
+   - Uses Prisma client for database queries
+   - Implements filtering, searching, sorting, and pagination
+   - Returns typed data with pagination metadata
+   - Handles complex `where` conditions and includes
+
+4. **API Routes** (`app/api/[feature]/route.ts`):
+   - Validates query parameters with Zod v4
+   - Calls server actions with parsed params
+   - Returns JSON responses
+   - Handles error cases
+
+5. **Service Layer** (`service.ts`):
+   - Client-side API wrapper marked with `"use client"`
+   - Builds URLSearchParams from filter options
+   - Fetches from API routes
+   - Throws errors for failed requests
+
+### Database Query Patterns
+- Add indexes for frequently searched/filtered fields (e.g., `@@index([activityName])`)
+- Use Prisma's `include` for related data instead of separate queries
+- Implement pagination with `skip` and `take`
+- Use `count` in parallel with `findMany` via `Promise.all`
+- Filter out soft-deleted records with `deletedAt: null` in `where` clause
+
+### UI Component Patterns
+- Search uses `InputGroup` with `SearchIcon` addon
+- Filters use `DropdownMenu` with `ChevronDownIcon`
+- Cards display key info with badges for status
+- Skeleton loaders match card structure
+- Empty states use icon + title + description
+- Pagination hides when `totalPages <= 1`
+
+### Example Reference
+See `app/[locale]/dashboard/@requestor/partners/` and `app/[locale]/dashboard/@requestor/partnerships/` for complete working examples following these patterns.

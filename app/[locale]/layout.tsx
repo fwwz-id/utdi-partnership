@@ -7,6 +7,8 @@ import "../globals.css";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import Providers from "@/components/providers";
+
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
@@ -20,7 +22,7 @@ type GenerateMetadataProps = {
 };
 
 export async function generateMetadata(
-  props: GenerateMetadataProps
+  props: GenerateMetadataProps,
 ): Promise<Metadata> {
   const t = await getTranslations("metadata.homepage");
 
@@ -41,7 +43,9 @@ export default function RootLayout({
         className={`${inter.variable} antialiased`}
         suppressHydrationWarning
       >
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <Providers>
+          <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        </Providers>
       </body>
     </html>
   );

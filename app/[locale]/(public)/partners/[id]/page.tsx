@@ -1,3 +1,5 @@
+// import type { Partner } from "@/definitions/partner";
+
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Building2, CheckCircle2, XCircle, Calendar, Briefcase, ArrowLeft, Award, FileText, TrendingUp, MapPin } from "lucide-react";
@@ -6,7 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { partnersData } from "@/lib/data/partners-mock";
-import type { Partner } from "@/definitions/partner";
 import { PartnerContactCard } from "./components/partner-contact-card";
 import { PartnerLocationCard } from "./components/partner-location-card";
 
@@ -169,7 +170,7 @@ export default async function PartnerDetailPage({ params }: Props) {
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {partner.sektorKerjaSama?.map((sektor: any, index : any) => (
+                    {partner.sektorKerjaSama?.map((sektor, index ) => (
                       <Badge
                         key={index}
                         variant="secondary"

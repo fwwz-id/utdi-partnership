@@ -183,9 +183,10 @@ export function FilterByPartnershipStatus({
   const tp = useTranslations("partnership.status");
 
   const statusLabels: Record<PartnershipStatus, string> = {
+    [PartnershipStatus.Draft]: tp("draft"),
     [PartnershipStatus.Active]: tp("active"),
+    [PartnershipStatus.Expiring]: tp("expiring"),
     [PartnershipStatus.Expired]: tp("expired"),
-    [PartnershipStatus.Pending]: tp("pending"),
   };
 
   const selectedLabel = statusLabels[value as PartnershipStatus] || t("all_partnership_status");
@@ -202,11 +203,14 @@ export function FilterByPartnershipStatus({
         <DropdownMenuItem onClick={() => onChange("all")}>
           {t("all_partnership_status")}
         </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onChange(PartnershipStatus.Draft)}>
+          {tp("draft")}
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onChange(PartnershipStatus.Active)}>
           {tp("active")}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onChange(PartnershipStatus.Pending)}>
-          {tp("pending")}
+        <DropdownMenuItem onClick={() => onChange(PartnershipStatus.Expiring)}>
+          {tp("expiring")}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onChange(PartnershipStatus.Expired)}>
           {tp("expired")}

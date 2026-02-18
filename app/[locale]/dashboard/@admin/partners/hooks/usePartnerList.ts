@@ -8,12 +8,12 @@ import { fetchPartners } from "../service";
 
 type Partner = {
   id: string;
+  slug: string;
   name: string;
+  website: string | null;
   country: string;
   category: PartnerCategory;
-  _count: {
-    partnerships: number;
-  };
+  partnerships: { id: string }[];
 };
 
 type Pagination = {

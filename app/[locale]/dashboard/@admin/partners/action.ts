@@ -48,18 +48,19 @@ export async function getPartners(params: GetPartnersParams = {}) {
       where,
       skip,
       take: limit,
-      include: {
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+        website: true,
+        category: true,
+        country: true,
         partnerships: {
           where: {
             status: "Active",
           },
           select: {
             id: true,
-          },
-        },
-        _count: {
-          select: {
-            partnerships: true,
           },
         },
       },

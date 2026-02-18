@@ -69,13 +69,21 @@ export default function AdminPartnershipDashboard() {
 
       {isPending && <PartnershipListSkeleton count={5} />}
 
-      {showEmptyState && <PartnershipEmptyState />}
+      {showEmptyState && (
+        <PartnershipEmptyState
+          title={t("empty.title")}
+          description={t("empty.description")}
+        />
+      )}
 
       {!isPending && hasPartnerships && (
         <>
           <PartnershipList partnerships={partnerships} />
           <PartnershipPagination
-            pagination={pagination}
+            currentPage={pagination.page}
+            totalPages={pagination.totalPages}
+            hasNext={pagination.hasNext}
+            hasPrev={pagination.hasPrev}
             onPageChange={handlePageChange}
           />
         </>

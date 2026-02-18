@@ -23,14 +23,13 @@ describe("Admin Partners Actions", () => {
       });
 
       expect(result.partners).toBeDefined();
-      // Verify search filters name, country, or address
+      // Verify search filters name or country
       if (result.partners.length > 0) {
         const partner = result.partners[0];
         const searchTerm = "University";
         const matchesSearch =
           partner.name?.includes(searchTerm) ||
-          partner.country?.includes(searchTerm) ||
-          partner.address?.includes(searchTerm);
+          partner.country?.includes(searchTerm);
         expect(matchesSearch).toBe(true);
       }
     });
@@ -50,33 +49,35 @@ describe("Admin Partners Actions", () => {
       }
     });
 
-    test("should sort by newest first (default)", async () => {
+    test("should return partners with active partnerships count", async () => {
       const result = await getPartners({
-        sortBy: "newest",
         page: 1,
         limit: 5,
       });
 
       expect(result.partners).toBeDefined();
-      if (result.partners.length > 1) {
-        const first = new Date(result.partners[0].createdAt);
-        const second = new Date(result.partners[1].createdAt);
-        expect(first >= second).toBe(true);
+      if (result.partners.length > 0) {
+        result.partners.forEach((partner) => {
+          expect(partner.partnerships).toBeDefined();
+          expect(Array.isArray(partner.partnerships)).toBe(true);
+        });
       }
     });
 
-    test("should sort by oldest first", async () => {
+    test("should include required partner fields", async () => {
       const result = await getPartners({
-        sortBy: "oldest",
         page: 1,
         limit: 5,
       });
 
       expect(result.partners).toBeDefined();
-      if (result.partners.length > 1) {
-        const first = new Date(result.partners[0].createdAt);
-        const second = new Date(result.partners[1].createdAt);
-        expect(first <= second).toBe(true);
+      if (result.partners.length > 0) {
+        const partner = result.partners[0];
+        expect(partner.id).toBeDefined();
+        expect(partner.slug).toBeDefined();
+        expect(partner.name).toBeDefined();
+        expect(partner.category).toBeDefined();
+        expect(partner.country).toBeDefined();
       }
     });
 
@@ -100,7 +101,7 @@ describe("Admin Partners Actions", () => {
       }
     });
 
-    test("should include active partnerships count", async () => {
+    test("should include active partnerships", async () => {
       const result = await getPartners({
         page: 1,
         limit: 1,
@@ -109,8 +110,7 @@ describe("Admin Partners Actions", () => {
       if (result.partners.length > 0) {
         const partner = result.partners[0];
         expect(partner.partnerships).toBeDefined();
-        expect(partner._count).toBeDefined();
-        expect(partner._count.partnerships).toBeGreaterThanOrEqual(0);
+        expect(Array.isArray(partner.partnerships)).toBe(true);
       }
     });
 

@@ -472,7 +472,8 @@
     "partnership": {
       "filter": {
         "search": "Search by activity, format, description...",
-        "all_status": "All Status",
+        "all_status": "All Document Status",
+        "all_partnership_status": "All Partnership Status",
         "only_mine": "My Submissions",
         "sort_by": "Sort by",
         "sort_newest": "Newest First",
@@ -549,6 +550,7 @@
   "partnership": {
     "status": {
       "draft": "Draft",
+      "pending": "Pending",
       "active": "Active",
       "expiring": "Expiring",
       "expired": "Expired"

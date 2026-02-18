@@ -400,7 +400,8 @@
     "partnership": {
       "filter": {
         "search": "Cari berdasarkan aktivitas, format, deskripsi...",
-        "all_status": "Semua Status",
+        "all_status": "Semua Status Dokumen",
+        "all_partnership_status": "Semua Status Kerjasama",
         "only_mine": "Pengajuan Saya",
         "sort_by": "Urutkan",
         "sort_newest": "Terbaru",
@@ -542,6 +543,7 @@
   "partnership": {
     "status": {
       "draft": "Draft",
+      "pending": "Menunggu",
       "active": "Aktif",
       "expiring": "Segera Berakhir",
       "expired": "Berakhir"

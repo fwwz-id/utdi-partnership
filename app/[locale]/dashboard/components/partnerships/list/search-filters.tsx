@@ -12,7 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { DocumentStatus } from "@/prisma/generated/enums";
+import { DocumentStatus, PartnershipStatus } from "@/prisma/generated/enums";
 
 type SearchPartnershipsProps = {
   value: string;
@@ -162,6 +162,54 @@ export function FilterOnlyMine({
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onChange(true)}>
           {t("only_mine")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+type FilterByPartnershipStatusProps = {
+  value: PartnershipStatus | null;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+};
+
+export function FilterByPartnershipStatus({
+  value,
+  onChange,
+  disabled,
+}: FilterByPartnershipStatusProps) {
+  const t = useTranslations("dashboard.partnership.filter");
+  const tp = useTranslations("partnership.status");
+
+  const statusLabels: Record<PartnershipStatus, string> = {
+    [PartnershipStatus.Active]: tp("active"),
+    [PartnershipStatus.Expired]: tp("expired"),
+    [PartnershipStatus.Pending]: tp("pending"),
+  };
+
+  const selectedLabel = statusLabels[value as PartnershipStatus] || t("all_partnership_status");
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" disabled={disabled}>
+          {selectedLabel}
+          <ChevronDownIcon />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem onClick={() => onChange("all")}>
+          {t("all_partnership_status")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onChange(PartnershipStatus.Active)}>
+          {tp("active")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onChange(PartnershipStatus.Pending)}>
+          {tp("pending")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onChange(PartnershipStatus.Expired)}>
+          {tp("expired")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

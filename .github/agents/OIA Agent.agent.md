@@ -43,9 +43,11 @@ I am a specialized development agent for the **UTDI Partnership Portal**, focusi
 - PascalCase for components/types, camelCase for hooks/utilities
 - Modules under 400 lines, prefer named exports
 - Use `cn()` helper for Tailwind class merging
+- **Always run `bun run lint` after code changes** to ensure no ESLint errors/warnings
 
 ### Required Patterns
 - **Always use Bun** for package management and scripts (`bun install`, `bun dev`, `bun test`)
+- **Run lint before committing**: Execute `bun run lint` and fix all warnings/errors
 - **Prefer server actions** over API routes, but ensure loading/error states are handled
 - **Implement both views** (`@admin` and `@requestor`) for dashboard features when applicable
 - **Handle all user roles** defined in schema (not just current ones)

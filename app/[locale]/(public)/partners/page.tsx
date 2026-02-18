@@ -6,7 +6,7 @@ import PartnerFilters from "./components/partner-filters";
 import { PartnerCard } from "./components/partner-card";
 import { partnersData } from "@/lib/data/partners-mock";
 import type { Partner } from "@/definitions/partner";
-import { Building2Icon, Globe2Icon, FileTextIcon, Briefcase } from "lucide-react"; 
+import { Building2Icon, Globe2Icon, FileTextIcon } from "lucide-react"; 
 
 
  const stats = [

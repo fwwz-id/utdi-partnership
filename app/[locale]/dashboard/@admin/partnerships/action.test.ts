@@ -1,6 +1,5 @@
 import { describe, expect, test, beforeAll } from "bun:test";
-import { getPartnerships, type GetPartnershipsParams } from "./action";
-import { prisma } from "@/prisma/client";
+import { getPartnerships } from "./action";
 import { DocumentStatus, PartnershipStatus } from "@/prisma/generated/enums";
 
 describe("Admin Partnerships Actions", () => {

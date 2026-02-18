@@ -18,12 +18,13 @@ const inter = Inter({
 
 type GenerateMetadataProps = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-export async function generateMetadata(
-  props: GenerateMetadataProps,
-): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: GenerateMetadataProps): Promise<Metadata> {
+  // Await params to avoid unused warning
+  await params;
   const t = await getTranslations("metadata.homepage");
 
   return {

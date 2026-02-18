@@ -7,7 +7,6 @@ import { MouCard } from "./components/mou-card";
 import { mousData } from "@/lib/data/mous-mock";
 import type { Mou } from "@/definitions/mou";
 import { FileTextIcon, Globe2Icon, Building2Icon } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 const stats = [
   {

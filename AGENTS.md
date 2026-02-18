@@ -20,15 +20,17 @@
 - Use TypeScript with 2-space indentation, double quotes, and omit semicolons to match existing files. Keep modules under 400 lines and prefer named exports.
 - React components, server actions, and shared types use PascalCase filenames (`PartnerTable.tsx`), while hooks/utilities stay camelCase (`useUpload.ts`, `formatDate.ts`).
 - Use the shared `cn` helper for class merging, colocate styles via Tailwind classes, and update every locale file under `translations/` when adding user-facing copy.
+- **Always run `bun run lint` after making code changes** to catch and fix ESLint errors/warnings before committing.
 
 ## Testing Guidelines
-- No formal suite is committed yet; add targeted tests using Bun’s built-in runner (`bun test path/to/file.test.ts`) or a lightweight harness that fits the feature. Store tests beside the code they cover with a `.test.ts` or `.spec.tsx` suffix.
+- No formal suite is committed yet; add targeted tests using Bun's built-in runner (`bun test path/to/file.test.ts`) or a lightweight harness that fits the feature. Store tests beside the code they cover with a `.test.ts` or `.spec.tsx` suffix.
 - Exercise key flows in `bun dev` with seeded data before review. Verify new Prisma migrations and seeds locally and capture regression steps in the PR description.
+- **Run `bun run lint` before committing** to ensure code quality and consistency.
 
 ## Commit & Pull Request Guidelines
 - Follow Conventional Commits as seen in history (`feat:`, `chore:`, `fix:`). Keep summaries under ~72 characters and scope them clearly (`feat: partners add filters`).
 - PRs must describe the problem, outline the solution, link issues, and note schema or env changes. Include screenshots or clips for UI work and state how you validated (dev server, lint, migrations, seeds).
-- Ensure lint passes, translations exist for every locale, and database changes include migrations plus updated seeds before requesting review.
+- **Ensure lint passes** (`bun run lint` shows no errors/warnings), translations exist for every locale, and database changes include migrations plus updated seeds before requesting review.
 
 ## Security & Configuration Tips
 - Manage secrets via `.env.local` and ensure every new variable is mirrored in `lib/env.ts` (`@t3-oss/env-nextjs` enforces parity). Never commit credentials or fallback secrets.

@@ -95,7 +95,7 @@ export async function getSummaryStatistics() {
 
     const result = {
         partner: formatMetric(activePartnerCount, lastYearActivePartnershipCount),
-        mou: formatMetric(activePartnerCount, lastYearActiveMoUCount),
+        mou: formatMetric(activeMoUCount, lastYearActiveMoUCount),
         expiringSoonCount,
         internationalStudentCount,
     }

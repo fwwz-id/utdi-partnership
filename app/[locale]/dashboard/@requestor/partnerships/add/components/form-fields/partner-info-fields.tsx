@@ -73,7 +73,7 @@ const PartnerInfoFields = ({ step }: DefaultFormFieldsProps) => {
         <CardContent>
           <Typography variant="small" className="mb-2">
             Select an existing partner or add a new one on{" "}
-            <Link className="underline" href="/dashboard/partners/add">
+            <Link className="underline decoration-dashed" href="/dashboard/partners/add">
               this page
             </Link>
             .

@@ -154,14 +154,15 @@ const DetailedInfoFields = ({ step }: DefaultFormFieldsProps) => {
               render={({ field, fieldState }) => (
                 <FormItem className="flex-1">
                   <Tooltip>
-                    <TooltipTrigger asChild>
+                    <TooltipTrigger asChild >
                       <FormLabel>Campus Representative Name</FormLabel>
                     </TooltipTrigger>
-                    <TooltipContent>
+                    <TooltipContent side="bottom">
                       Name of the university official representing UTDI in this
                       partnership (not you)
                     </TooltipContent>
                   </Tooltip>
+                  <a href="https://www.utdi.ac.id/site/profile/387/dosen" target="_blank" className="text-xs underline decoration-dashed">List of Campus Representatives</a>
                   <FormControl>
                     <Input
                       {...field}

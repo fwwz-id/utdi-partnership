@@ -34,6 +34,11 @@
 - Manage secrets via `.env.local` and ensure every new variable is mirrored in `lib/env.ts` (`@t3-oss/env-nextjs` enforces parity). Never commit credentials or fallback secrets.
 - Keep server-only modules (`prisma`, `actions`, AWS SDK) out of client components; isolate them with `"use server"` files. Cache expensive lookups with `lib/memcache.ts` and scrub partner data before logging or exporting.
 
+## Email Domain Requirements
+- All user emails must use UTDI domains: `@student.utdi.ac.id` for students or `@utdi.ac.id` for staff/faculty.
+- When seeding test data or creating fixtures, always use these email domains.
+- Authentication via Google OAuth validates against these domains only.
+
 ## Internationalization (i18n) Patterns
 - The project uses `next-intl` for internationalization with English (`en`) and Indonesian (`id`) locales.
 - All translation keys live in `translations/en.json` and `translations/id.json`. Always update both files when adding new user-facing text.

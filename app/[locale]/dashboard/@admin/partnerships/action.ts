@@ -1,0 +1,168 @@
+"use server";
+
+import { prisma } from "@/prisma/client";
+import { Prisma } from "@/prisma/generated/client";
+import { DocumentStatus, PartnershipStatus } from "@/prisma/generated/enums";
+
+export type GetPartnershipsParams = {
+  search?: string;
+  documentStatus?: DocumentStatus;
+  partnershipStatus?: PartnershipStatus;
+  sortBy?: "newest" | "oldest" | "expiring";
+  page?: number;
+  limit?: number;
+};
+
+export async function getPartnerships(params: GetPartnershipsParams = {}) {
+  const {
+    search = "",
+    documentStatus,
+    partnershipStatus,
+    sortBy = "newest",
+    page = 1,
+    limit = 10,
+  } = params;
+
+  const skip = (page - 1) * limit;
+
+  const where: Prisma.PartnershipWhereInput = {
+    deletedAt: null,
+  };
+
+  // Search filter
+  if (search) {
+    where.OR = [
+      { activityName: { contains: search } },
+      { activityFormat: { contains: search } },
+      { document: { description: { contains: search } } },
+    ];
+  }
+
+  // Document status filter
+  if (documentStatus) {
+    where.document = {
+      status: documentStatus,
+    };
+  }
+
+  // Partnership status filter
+  if (partnershipStatus) {
+    where.status = partnershipStatus;
+  }
+
+  // Sorting
+  let orderBy: Prisma.PartnershipOrderByWithRelationInput = {};
+  switch (sortBy) {
+    case "newest":
+      orderBy = { createdAt: "desc" };
+      break;
+    case "oldest":
+      orderBy = { createdAt: "asc" };
+      break;
+    case "expiring":
+      orderBy = { endedAt: "asc" };
+      break;
+  }
+
+  try {
+    const [partnerships, total] = await Promise.all([
+      prisma.partnership.findMany({
+        where,
+        orderBy,
+        skip,
+        take: limit,
+        include: {
+          partner: {
+            select: {
+              id: true,
+              name: true,
+              country: true,
+            },
+          },
+          document: {
+            select: {
+              id: true,
+              type: true,
+              status: true,
+              description: true,
+            },
+          },
+          requestor: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+        },
+      }),
+      prisma.partnership.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(total / limit);
+    const hasNext = page < totalPages;
+    const hasPrev = page > 1;
+
+    return {
+      partnerships,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasNext,
+        hasPrev,
+      },
+    };
+  } catch (error) {
+    console.error("Error fetching partnerships:", error);
+    throw error;
+  }
+}
+
+export async function getPartnershipById(id: string) {
+  try {
+    const partnership = await prisma.partnership.findUnique({
+      where: { id },
+      include: {
+        partner: {
+          select: {
+            id: true,
+            name: true,
+            country: true,
+            category: true,
+          },
+        },
+        document: {
+          select: {
+            id: true,
+            type: true,
+            status: true,
+            description: true,
+          },
+        },
+        requestor: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+        students: {
+          select: {
+            id: true,
+            name: true,
+            studentId: true,
+            program: true,
+            status: true,
+          },
+        },
+      },
+    });
+
+    return partnership;
+  } catch (error) {
+    console.error("Error fetching partnership:", error);
+    throw error;
+  }
+}

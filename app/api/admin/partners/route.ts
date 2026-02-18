@@ -1,14 +1,14 @@
 import { NextRequest } from "next/server";
-import { z4 } from "@/lib/utils";
+import { z } from "zod";
 import { PartnerCategory } from "@/prisma/generated/enums";
 import { getPartners } from "@/app/[locale]/dashboard/@admin/partners/action";
 
-const querySchema = z4.object({
-  search: z4.string().optional(),
-  category: z4.nativeEnum(PartnerCategory).optional(),
-  sortBy: z4.enum(["newest", "oldest"]).default("newest"),
-  page: z4.coerce.number().int().positive().default(1),
-  limit: z4.coerce.number().int().positive().max(100).default(10),
+const querySchema = z.object({
+  search: z.string().optional(),
+  category: z.nativeEnum(PartnerCategory).optional(),
+  sortBy: z.enum(["newest", "oldest"]).default("newest"),
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(100).default(10),
 });
 
 export async function GET(request: NextRequest) {

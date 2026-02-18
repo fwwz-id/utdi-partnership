@@ -441,7 +441,9 @@
       "filter": {
         "search": "Search partnerships...",
         "all_categories": "All Categories",
-        "only_mine": "My Submissions"
+        "only_mine": "My Submissions",
+        "sort_newest": "Newest First",
+        "sort_oldest": "Oldest First"
       },
       "empty": {
         "title": "No partners found",

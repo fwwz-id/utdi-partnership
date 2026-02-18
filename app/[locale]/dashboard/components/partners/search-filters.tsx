@@ -1,4 +1,4 @@
-import { ChevronDownIcon, FunnelIcon, SearchIcon } from "lucide-react";
+import { ChevronDownIcon, FunnelIcon, SearchIcon, ArrowUpDownIcon } from "lucide-react";
 import {
   InputGroup,
   InputGroupAddon,
@@ -85,6 +85,47 @@ export function FilterPartnersByCategory({
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onChange("NGO")}>
           {tc("partner_category.ngo")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+type SortPartnersProps = {
+  value: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+};
+
+export function SortPartners({
+  value,
+  onChange,
+  disabled,
+}: SortPartnersProps) {
+  const t = useTranslations("dashboard.partner.filter");
+
+  const sortLabels: Record<string, string> = {
+    newest: t("sort_newest"),
+    oldest: t("sort_oldest"),
+  };
+
+  const selectedLabel = sortLabels[value] || t("sort_newest");
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" disabled={disabled}>
+          <ArrowUpDownIcon />
+          {selectedLabel}
+          <ChevronDownIcon />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem onClick={() => onChange("newest")}>
+          {t("sort_newest")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onChange("oldest")}>
+          {t("sort_oldest")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -369,7 +369,9 @@
       "filter": {
         "search": "Cari mitra...",
         "all_categories": "Semua Kategori",
-        "only_mine": "Pengajuan Saya"
+        "only_mine": "Pengajuan Saya",
+        "sort_newest": "Terbaru",
+        "sort_oldest": "Terlama"
       },
       "common": {
         "add_partner": "Ajukan Mitra Baru"

@@ -5,6 +5,7 @@ import { UserRole, PartnershipStatus, DocumentStatus, DocumentType } from "@/pri
 export function renderSlotByRole(slots: DashboardLayoutSlots, role: UserRole) {
     switch (role) {
         case UserRole.Admin:
+        case UserRole.Moderator:
             return slots.admin;
         case UserRole.Requestor:
             return slots.requestor;

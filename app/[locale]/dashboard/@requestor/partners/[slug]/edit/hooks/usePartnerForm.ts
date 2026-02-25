@@ -75,7 +75,8 @@ export function usePartnerEditForm(partnerSlug: string, initialValues: PartnerEd
         }
       } catch (err) {
         console.error("Error updating partner:", err);
-        setErrors(["Failed to update partner. Please try again."]);
+        const errorMessage = err instanceof Error ? err.message : "Failed to update partner. Please try again.";
+        setErrors([errorMessage]);
       }
     });
   };

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Form } from "@/components/ui/form";
-import { AlertCircleIcon, BadgeCheckIcon } from "lucide-react";
+import { AlertCircleIcon, BadgeCheckIcon, LockIcon, AlertTriangleIcon } from "lucide-react";
 
 interface PartnerEditFormProps {
   form: any; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -21,21 +21,56 @@ export function PartnerEditForm({
   successMessage,
   children,
 }: PartnerEditFormProps) {
+  const isAuthError = errors.some(err => 
+    err.toLowerCase().includes("unauthorized") || 
+    err.toLowerCase().includes("not authorized")
+  );
+
+  const isNotFoundError = errors.some(err =>
+    err.toLowerCase().includes("not found")
+  );
+
   return (
     <Form {...form}>
       <form className="space-y-2" onSubmit={handleSubmit}>
         {errors.length > 0 && (
           <Alert variant="destructive">
-            <AlertCircleIcon />
-            <AlertTitle>Submission Error</AlertTitle>
-            <AlertDescription>
-              <p>Please check the following fields:</p>
-              <ul className="list-disc list-inside">
-                {errors.map((err, idx) => (
-                  <li key={idx}>{err}</li>
-                ))}
-              </ul>
-            </AlertDescription>
+            {isAuthError ? (
+              <>
+                <LockIcon className="h-4 w-4" />
+                <AlertTitle>Access Denied</AlertTitle>
+                <AlertDescription>
+                  {errors[0]}
+                </AlertDescription>
+              </>
+            ) : isNotFoundError ? (
+              <>
+                <AlertTriangleIcon className="h-4 w-4" />
+                <AlertTitle>Not Found</AlertTitle>
+                <AlertDescription>
+                  {errors[0]}
+                </AlertDescription>
+              </>
+            ) : (
+              <>
+                <AlertCircleIcon className="h-4 w-4" />
+                <AlertTitle>Submission Error</AlertTitle>
+                <AlertDescription>
+                  {errors.length === 1 ? (
+                    <p>{errors[0]}</p>
+                  ) : (
+                    <>
+                      <p>Please check the following fields:</p>
+                      <ul className="list-disc list-inside mt-2">
+                        {errors.map((err, idx) => (
+                          <li key={idx}>{err}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </AlertDescription>
+              </>
+            )}
           </Alert>
         )}
         {successMessage && (

@@ -146,7 +146,8 @@ model Partner {
 }
 
 model Partnership {
-  id String @id @default(uuid(7))
+  id   String @id @default(uuid(7))
+  slug String @unique
 
   /// Proposed date
   createdAt   DateTime  @default(now())

@@ -115,11 +115,10 @@ export async function getPartnerships(params: GetPartnershipsParams = {}) {
   };
 }
 
-export async function getPartnershipById(id: string) {
+export async function getPartnershipById(slug: string) {
   const partnership = await prisma.partnership.findUnique({
     where: {
-      id,
-      deletedAt: null,
+      slug,
     },
     include: {
       partner: {
@@ -169,6 +168,10 @@ export async function getPartnershipById(id: string) {
       },
     },
   });
+
+  if (!partnership || partnership.deletedAt) {
+    return null;
+  }
 
   return partnership;
 }

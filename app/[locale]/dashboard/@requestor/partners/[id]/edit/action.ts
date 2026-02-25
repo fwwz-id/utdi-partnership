@@ -1,0 +1,84 @@
+"use server";
+
+import type { PartnerFormSchema } from "./hooks/usePartnerForm";
+import { prisma } from "@/prisma/client";
+import { getSessionServer } from "@/lib/auth/server";
+
+export async function getPartnerById(id: string) {
+  const partner = await prisma.partner.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      address: true,
+      country: true,
+      category: true,
+      about: true,
+      cpName: true,
+      cpPosition: true,
+      cpEmail: true,
+      cpPhoneNumber: true,
+      website: true,
+      requestorId: true,
+    },
+  });
+
+  return partner;
+}
+
+export async function updatePartner(
+  id: string,
+  input: PartnerFormSchema
+) {
+  const session = await getSessionServer();
+  if (!session || !session.user) {
+    throw new Error("Unauthorized");
+  }
+
+  const partner = await prisma.partner.findUnique({
+    where: { id },
+    select: { requestorId: true },
+  });
+
+  if (!partner) {
+    throw new Error("Partner not found");
+  }
+
+  // Only allow owner or admin/moderator to edit
+  const isOwner = partner.requestorId === session.user.id;
+  const isAdmin = session.user.role === "Admin" || session.user.role === "Moderator";
+
+  if (!isOwner && !isAdmin) {
+    throw new Error("Unauthorized to edit this partner");
+  }
+
+  try {
+    const updated = await prisma.partner.update({
+      where: { id },
+      data: {
+        name: input.name,
+        address: input.address,
+        country: input.country,
+        category: input.category,
+        about: input.about,
+        cpName: input.cpName,
+        cpPosition: input.cpPosition,
+        cpEmail: input.cpEmail,
+        cpPhoneNumber: input.cpPhoneNumber,
+        website: input.website || null,
+        updatedAt: new Date(),
+      },
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+      },
+    });
+
+    return updated;
+  } catch (error) {
+    console.error("Error updating partner:", error);
+    throw error;
+  }
+}

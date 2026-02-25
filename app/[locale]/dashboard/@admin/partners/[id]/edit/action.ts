@@ -1,0 +1,88 @@
+"use server";
+
+import type { PartnerFormSchema } from "./hooks/usePartnerForm";
+import { prisma } from "@/prisma/client";
+import { getSessionServer } from "@/lib/auth/server";
+
+export async function getPartnerById(id: string) {
+  const partner = await prisma.partner.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      slug: true,
+      name: true,
+      address: true,
+      country: true,
+      category: true,
+      about: true,
+      cpName: true,
+      cpPosition: true,
+      cpEmail: true,
+      cpPhoneNumber: true,
+      website: true,
+      requestorId: true,
+      requestStatus: true,
+    },
+  });
+
+  return partner;
+}
+
+export async function updatePartner(
+  id: string,
+  input: PartnerFormSchema & { requestStatus?: string }
+) {
+  const session = await getSessionServer();
+  if (!session || !session.user) {
+    throw new Error("Unauthorized");
+  }
+
+  // Only Admin and Moderator can edit partners
+  if (session.user.role !== "Admin" && session.user.role !== "Moderator") {
+    throw new Error("Unauthorized to edit partners");
+  }
+
+  const partner = await prisma.partner.findUnique({
+    where: { id },
+  });
+
+  if (!partner) {
+    throw new Error("Partner not found");
+  }
+
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const updateData: any = {
+      name: input.name,
+      address: input.address,
+      country: input.country,
+      category: input.category,
+      about: input.about,
+      cpName: input.cpName,
+      cpPosition: input.cpPosition,
+      cpEmail: input.cpEmail,
+      cpPhoneNumber: input.cpPhoneNumber,
+      website: input.website || null,
+      updatedAt: new Date(),
+    };
+
+    if (input.requestStatus) {
+      updateData.requestStatus = input.requestStatus;
+    }
+
+    const updated = await prisma.partner.update({
+      where: { id },
+      data: updateData,
+      select: {
+        id: true,
+        slug: true,
+        name: true,
+      },
+    });
+
+    return updated;
+  } catch (error) {
+    console.error("Error updating partner:", error);
+    throw error;
+  }
+}

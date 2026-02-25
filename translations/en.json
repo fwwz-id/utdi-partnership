@@ -469,6 +469,17 @@
           "title": "Add New Partner",
           "description": "Request new partner institution"
         }
+      },
+      "edit": {
+        "back_to_list": "Back to Partners",
+        "admin": {
+          "title": "Edit Partner",
+          "description": "Manage partner information, contact details, and request status"
+        },
+        "requestor": {
+          "title": "Edit Partner",
+          "description": "Update partner institution information and contact details"
+        }
       }
     },
     "partnership": {

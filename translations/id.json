@@ -397,6 +397,17 @@
           "title": "Ajukan Mitra Baru",
           "description": "Ajukan institusi mitra baru untuk kerjasama."
         }
+      },
+      "edit": {
+        "back_to_list": "Kembali ke Mitra",
+        "admin": {
+          "title": "Edit Mitra",
+          "description": "Kelola informasi mitra, detail kontak, dan status permintaan"
+        },
+        "requestor": {
+          "title": "Edit Mitra",
+          "description": "Perbarui informasi institusi mitra dan detail kontak"
+        }
       }
     },
     "partnership": {

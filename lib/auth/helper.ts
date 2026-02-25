@@ -9,6 +9,7 @@ export const ROLE_ROUTES: Record<string, UserRole[]> = {
     // Dynamic route pattern for partners
     '/:locale/dashboard/partners': ACCESSIBLE_BY.ALL,
     '/:locale/dashboard/partners/add': ACCESSIBLE_BY.REQUESTOR,
+    '/:locale/dashboard/partners/[id]/edit': ACCESSIBLE_BY.WRITE_ROLES,
     // Dynamic route pattern for partnerships
     '/:locale/dashboard/partnerships': ACCESSIBLE_BY.ALL,
     '/:locale/dashboard/partnerships/add': ACCESSIBLE_BY.WRITE_ROLES,

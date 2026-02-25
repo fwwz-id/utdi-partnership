@@ -24,14 +24,14 @@ import { ActivitiesTab } from "../../../components/partnerships/detail/activitie
 import { TimelineTab } from "../../../components/partnerships/detail/timeline-tab";
 
 type Props = {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 };
 
 export default async function RequestorPartnershipDetailsPage({
   params,
 }: Props) {
-  const { id } = await params;
-  const partnership = await getPartnershipById(id);
+  const { slug } = await params;
+  const partnership = await getPartnershipById(slug);
 
   if (!partnership) {
     notFound();

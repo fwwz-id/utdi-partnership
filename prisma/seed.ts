@@ -2,164 +2,213 @@
 
 import { Command } from "@commander-js/extra-typings";
 import c from 'ansi-colors';
+import { faker } from "@faker-js/faker";
 
 import { prisma } from "@/prisma/client";
 import env from "@/lib/env";
 
-import { // PartnerCategory, PartnershipStatus, 
-    UserRole
+import { 
+    PartnerCategory, 
+    PartnershipStatus, 
+    UserRole,
+    DocumentStatus,
+    PartnerRequestStatus
 } from "./generated/enums";
 import UserGenerator from "./generator/user";
 import PartnerGenerator from "./generator/partner";
-// import { generateActivityName, multiplier, wirePartnerships, wireDocuments } from "./generator/helper";
-// import PartnershipGenerator from "./generator/partnership";
+import PartnershipGenerator from "./generator/partnership";
+import DocumentGenerator from "./generator/document";
+import { multiplier, generateActivityName } from "./generator/helper";
 
 async function createUser(email: string, name: string, role: UserRole) {
-    const admin = new UserGenerator({
+    const user = new UserGenerator({
         email,
         name,
         role,
         emailVerified: true
     }).generate();
 
-    return await prisma.user.create({ data: admin })
+    return await prisma.user.create({ data: user })
 }
 
-// async function generateData() {
-//     // const db = prisma;
-//     return prisma.$transaction(async (db) => {
-//         const usersData = {
-//             mod: multiplier(5, () => new UserGenerator({ role: UserRole.Moderator }).generate()),
-//             invew: multiplier(5, () => new UserGenerator({ role: UserRole.InternalViewer }).generate()),
-//             requestor: multiplier(50, () => new UserGenerator({ role: UserRole.Requestor }).generate()),
-//         }
+async function generateData() {
+    return prisma.$transaction(async (db) => {
+        // Create users with different roles
+        await db.user.createMany({
+            data: multiplier(2, () => new UserGenerator({ role: UserRole.Admin }).generate())
+        });
 
-//         const partnersData = {
-//             govt: multiplier(5, () => new PartnerGenerator({ category: PartnerCategory.Goverment }).generate()),
-//             cmpn: multiplier(5, () => new PartnerGenerator({ category: PartnerCategory.Company }).generate()),
-//             ngo: multiplier(5, () => new PartnerGenerator({ category: PartnerCategory.NGO }).generate()),
-//             uni: multiplier(5, () => new PartnerGenerator({ category: PartnerCategory.University }).generate()),
-//         }
+        await db.user.createMany({
+            data: multiplier(3, () => new UserGenerator({ role: UserRole.Moderator }).generate())
+        });
 
-//         const partnershipsData = {
-//             draft: {
-//                 govt: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.govt,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.Goverment), status: PartnershipStatus.Draft }))
-//                 ),
-//                 cmpn: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.cmpn,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.Company), status: PartnershipStatus.Draft }))
-//                 ),
-//                 ngo: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.ngo,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.NGO), status: PartnershipStatus.Draft }))
-//                 ),
-//                 uni: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.uni,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.University), status: PartnershipStatus.Draft }))
-//                 ),
-//             },
+        await db.user.createMany({
+            data: multiplier(3, () => new UserGenerator({ role: UserRole.InternalViewer }).generate())
+        });
 
-//             active: {
-//                 govt: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.govt,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.Goverment), status: PartnershipStatus.Active }))
-//                 ),
-//                 cmpn: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.cmpn,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.Company), status: PartnershipStatus.Active }))
-//                 ),
-//                 ngo: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.ngo,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.NGO), status: PartnershipStatus.Active }))
-//                 ),
-//                 uni: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.uni,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.University), status: PartnershipStatus.Active }))
-//                 ),
-//             },
-//             expiring: {
-//                 govt: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.govt,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.Goverment), status: PartnershipStatus.Expiring }))
-//                 ),
-//                 cmpn: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.cmpn,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.Company), status: PartnershipStatus.Expiring }))
-//                 ),
-//                 ngo: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.ngo,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.NGO), status: PartnershipStatus.Expiring }))
-//                 ),
-//                 uni: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.uni,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.University), status: PartnershipStatus.Expiring }))
-//                 ),
-//             },
-//             expired: {
-//                 govt: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.govt,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.Goverment), status: PartnershipStatus.Expired }))
-//                 ),
-//                 cmpn: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.cmpn,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.Company), status: PartnershipStatus.Expired }))
-//                 ),
-//                 ngo: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.ngo,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.NGO), status: PartnershipStatus.Expired }))
-//                 ),
-//                 uni: wirePartnerships(
-//                     usersData.requestor,
-//                     partnersData.uni,
-//                     multiplier(5, () => new PartnershipGenerator({ activityName: generateActivityName(PartnerCategory.University), status: PartnershipStatus.Expired }))
-//                 ),
-//             },
-//         }
+        await db.user.createMany({
+            data: multiplier(10, () => new UserGenerator({ role: UserRole.Requestor }).generate())
+        });
 
+        // Get the actual users for relationships
+        const allUsers = await db.user.findMany();
+        const requestorUsers = allUsers.filter(u => u.role === UserRole.Requestor);
 
-//         // Flatten all partnerships and wire documents
-//         const allPartnerships = Object.values(partnershipsData).flatMap(status =>
-//             Object.values(status).flat()
-//         );
+        // Create partners with different categories
+        const universityPartners = await Promise.all(
+            multiplier(5, () => {
+                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+                return db.partner.create({
+                    data: new PartnerGenerator({ 
+                        requestor: { connect: { id: requestor.id } },
+                        category: PartnerCategory.University,
+                        requestStatus: faker.helpers.arrayElement([PartnerRequestStatus.Pending, PartnerRequestStatus.Approved])
+                    }).generate()
+                });
+            })
+        );
 
-//         const documentsData = wireDocuments(allPartnerships);
+        const companyPartners = await Promise.all(
+            multiplier(5, () => {
+                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+                return db.partner.create({
+                    data: new PartnerGenerator({ 
+                        requestor: { connect: { id: requestor.id } },
+                        category: PartnerCategory.Company,
+                        requestStatus: faker.helpers.arrayElement([PartnerRequestStatus.Pending, PartnerRequestStatus.Approved, PartnerRequestStatus.Rejected])
+                    }).generate()
+                });
+            })
+        );
 
-//         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-//         const [users, partners] = await Promise.all([
-//             ...Object.values(usersData).map(async (user) => db.user.createMany({ data: user })),
-//             ...Object.values(partnersData).map(async (partner) => db.partner.createMany({ data: partner }))
-//         ])
+        const governmentPartners = await Promise.all(
+            multiplier(3, () => {
+                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+                return db.partner.create({
+                    data: new PartnerGenerator({ 
+                        requestor: { connect: { id: requestor.id } },
+                        category: PartnerCategory.Goverment,
+                        requestStatus: PartnerRequestStatus.Approved
+                    }).generate()
+                });
+            })
+        );
 
-//         const partnerships = await Promise.all(
-//             allPartnerships.map(async partnership => db.partnership.create({ data: partnership }))
-//         )
+        const ngoPartners = await Promise.all(
+            multiplier(4, () => {
+                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+                return db.partner.create({
+                    data: new PartnerGenerator({ 
+                        requestor: { connect: { id: requestor.id } },
+                        category: PartnerCategory.NGO,
+                        requestStatus: PartnerRequestStatus.Approved
+                    }).generate()
+                });
+            })
+        );
 
-//         const documents = await Promise.all(
-//             documentsData.map(document => db.document.create({ data: document }))
-//         )
+        const allPartners = [
+            ...universityPartners,
+            ...companyPartners,
+            ...governmentPartners,
+            ...ngoPartners
+        ];
 
-//         return {
-//             users: usersData, partners: partnersData, partnerships, documents
-//         }
-//     })
-// }
+        // Create partnerships with different statuses
+        const draftPartnerships = await Promise.all(
+            multiplier(8, () => {
+                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+                const partner = allPartners[Math.floor(Math.random() * allPartners.length)];
+                const name = generateActivityName(partner.category);
+                return db.partnership.create({
+                    data: new PartnershipGenerator({
+                        activityName: name,
+                        status: PartnershipStatus.Draft
+                    }).generate({ partnerId: partner.id, requestorId: requestor.id })
+                });
+            })
+        );
+
+        const activePartnerships = await Promise.all(
+            multiplier(10, () => {
+                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+                const partner = allPartners[Math.floor(Math.random() * allPartners.length)];
+                const name = generateActivityName(partner.category);
+                return db.partnership.create({
+                    data: new PartnershipGenerator({
+                        activityName: name,
+                        status: PartnershipStatus.Active
+                    }).generate({ partnerId: partner.id, requestorId: requestor.id })
+                });
+            })
+        );
+
+        const expiringPartnerships = await Promise.all(
+            multiplier(5, () => {
+                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+                const partner = allPartners[Math.floor(Math.random() * allPartners.length)];
+                const name = generateActivityName(partner.category);
+                return db.partnership.create({
+                    data: new PartnershipGenerator({
+                        activityName: name,
+                        status: PartnershipStatus.Expiring
+                    }).generate({ partnerId: partner.id, requestorId: requestor.id })
+                });
+            })
+        );
+
+        const expiredPartnerships = await Promise.all(
+            multiplier(5, () => {
+                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+                const partner = allPartners[Math.floor(Math.random() * allPartners.length)];
+                const name = generateActivityName(partner.category);
+                return db.partnership.create({
+                    data: new PartnershipGenerator({
+                        activityName: name,
+                        status: PartnershipStatus.Expired
+                    }).generate({ partnerId: partner.id, requestorId: requestor.id })
+                });
+            })
+        );
+
+        const allPartnerships = [
+            ...draftPartnerships,
+            ...activePartnerships,
+            ...expiringPartnerships,
+            ...expiredPartnerships
+        ];
+
+        // Create documents for partnerships
+        const documentsData = await Promise.all(
+            allPartnerships.map(async (partnership) => {
+                let docStatus: DocumentStatus = DocumentStatus.Submitted;
+
+                if (partnership.status === PartnershipStatus.Active ||
+                    partnership.status === PartnershipStatus.Expiring ||
+                    partnership.status === PartnershipStatus.Expired) {
+                    docStatus = DocumentStatus.Approved;
+                } else if (partnership.status === PartnershipStatus.Draft) {
+                    docStatus = faker.helpers.arrayElement([DocumentStatus.Submitted, DocumentStatus.Rejected]);
+                }
+
+                return db.document.create({
+                    data: new DocumentGenerator({
+                        status: docStatus
+                    }).generate({
+                        partnershipId: partnership.id
+                    })
+                });
+            })
+        )
+
+        return {
+            users: allUsers.length,
+            partners: allPartners.length,
+            partnerships: allPartnerships.length,
+            documents: documentsData.length
+        }
+    })
+}
 
 async function seed() {
     const program = new Command()
@@ -189,30 +238,30 @@ async function seed() {
             return;
         }
 
+        console.log(c.cyan(`\n🔄 Resetting database...`));
         proc = Bun.spawn(['bunx', 'prisma', 'migrate', 'reset', '-f'], { stdout: 'inherit' });
-        const response = new Response(proc.stdout)
         const isExited = await proc.exited === 0;
 
-        console.log(await response.text())
-
         if (isExited) {
+            console.log(c.cyan(`\n👤 Creating primary user...`));
             const user = await createUser(args.email, args.name, args.role as UserRole);
 
-            const partner = await prisma.partner.create({
-                data: new PartnerGenerator({ requestor: { connect: { id: user.id } } }).generate()
-            });
-
-            //         if (!args.skipSeed) {
-            //             const generated = await generateData()
-            //             console.log('\n');
-            //             console.log(c.green(`Seeding completed! Generated:`))
-            //             console.log(c.green(`- Users: ${Object.values(generated.users).flat().length}`))
-            //             console.log(c.green(`- Partners: ${Object.values(generated.partners).flat().length}`))
-            //             console.log(c.green(`- Partnerships: ${generated.partnerships.length}`))
-            //             console.log(c.green(`- Documents: ${generated.documents.length}`))
-            //         }
-            console.log(c.green(`\nDatabase reset completed! ${args.role} user created with email: ${user.email}`))
-            console.log(c.green(`Sample partner created with name: ${partner.name}`))
+            if (!args.skipSeed) {
+                console.log(c.cyan(`\n📊 Generating seed data...`));
+                const generated = await generateData()
+                
+                console.log('\n');
+                console.log(c.green(`✅ Seeding completed successfully!`))
+                console.log(c.green(`\n📈 Generated:`))
+                console.log(c.green(`   • Users: ${generated.users}`))
+                console.log(c.green(`   • Partners: ${generated.partners}`))
+                console.log(c.green(`   • Partnerships: ${generated.partnerships}`))
+                console.log(c.green(`   • Documents: ${generated.documents}`))
+                console.log(c.green(`\n👤 Primary user: ${user.email} (${user.role})`))
+            } else {
+                console.log(c.green(`\n✅ Database reset completed!`))
+                console.log(c.green(`👤 User created: ${user.email} (${user.role})`))
+            }
         }
     }
 }

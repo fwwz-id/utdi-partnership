@@ -3,21 +3,29 @@ import type { DatabaseSeederGeneratorInterface } from "./types";
 
 import { faker } from "@faker-js/faker";
 import { PartnershipStatus } from "../generated/enums";
+import { slugify } from "@/lib/slugify";
 
 export default class PartnershipGenerator implements DatabaseSeederGeneratorInterface<PartnershipCreateInput> {
     constructor(public data: Partial<PartnershipCreateInput> = {}) { }
 
     generate({ partnerId, requestorId }: { partnerId: string, requestorId: string }): PartnershipCreateInput {
+        const activityName = this.data.activityName || faker.company.catchPhrase();
+        const status = this.data.status || faker.helpers.enumValue(PartnershipStatus);
         const base: PartnershipCreateInput = {
             id: faker.string.uuid(),
-            activityName: faker.company.catchPhrase(),
+            slug: slugify(activityName),
+            activityName,
             activityLocation: faker.location.city(),
             activityFormat: faker.helpers.arrayElement(['Online', 'Hybrid', 'On-site']),
             activityOutput: faker.lorem.sentence(),
-            status: faker.helpers.enumValue(PartnershipStatus),
+            status,
             startedAt: faker.date.past(),
             endedAt: faker.date.future({ years: 2 }),
             activatedAt: faker.datatype.boolean() ? faker.date.recent() : null,
+            campusRepresentativeName: faker.person.fullName(),
+            partnerRepresentativeName: faker.person.fullName(),
+            partnerRepresentativePosition: faker.person.jobTitle(),
+            faculty: faker.helpers.arrayElement(['Engineering', 'Business', 'Medicine', 'Arts', 'Science', 'Law']),
             partner: { connect: { id: partnerId } },
             requestor: { connect: { id: requestorId } },
             document: undefined,
@@ -25,13 +33,13 @@ export default class PartnershipGenerator implements DatabaseSeederGeneratorInte
         }
 
         // adjust dates for certain statuses to feel realistic
-        if (base.status === PartnershipStatus.Active || this.data.status === PartnershipStatus.Active) {
+        if (status === PartnershipStatus.Active) {
             base.activatedAt = faker.date.recent();
             base.endedAt = faker.date.future({ years: 1 });
-        } else if (base.status === PartnershipStatus.Expired || this.data.status === PartnershipStatus.Expired) {
+        } else if (status === PartnershipStatus.Expired) {
             base.activatedAt = faker.date.past({ years: 1 });
             base.endedAt = faker.date.recent();
-        } else if (base.status === PartnershipStatus.Expiring || this.data.status === PartnershipStatus.Expiring) {
+        } else if (status === PartnershipStatus.Expiring) {
             base.activatedAt = faker.date.past({ years: 1 });
             base.endedAt = faker.date.soon({ days: 5 });
         }

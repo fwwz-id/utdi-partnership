@@ -7,6 +7,7 @@ import { DocumentType, PartnershipStatus } from "@/prisma/generated/enums";
 import { createObject } from "@/actions/s3";
 import env from "@/lib/env";
 import { getSessionServer } from "@/lib/auth/server";
+import { slugify } from "@/lib/slugify";
 
 export async function submitNewPartnership(input: PartnershipSubmissionFormSchema) {
     const session = await getSessionServer();
@@ -51,6 +52,7 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
                 size: pdfBuffer.byteLength,
                 partnership: {
                     create: {
+                        slug: slugify(input.activityName),
                         activityName: input.activityName,
                         activityLocation: input.activityLocation,
                         activityFormat: input.activityFormat,

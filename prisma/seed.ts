@@ -32,182 +32,177 @@ async function createUser(email: string, name: string, role: UserRole) {
 }
 
 async function generateData() {
-    return prisma.$transaction(async (db) => {
-        // Create users with different roles
-        await db.user.createMany({
-            data: multiplier(2, () => new UserGenerator({ role: UserRole.Admin }).generate())
-        });
+    // Create users with different roles
+    await prisma.user.createMany({
+        data: multiplier(2, () => new UserGenerator({ role: UserRole.Admin }).generate())
+    });
 
-        await db.user.createMany({
-            data: multiplier(3, () => new UserGenerator({ role: UserRole.Moderator }).generate())
-        });
+    await prisma.user.createMany({
+        data: multiplier(3, () => new UserGenerator({ role: UserRole.Moderator }).generate())
+    });
 
-        await db.user.createMany({
-            data: multiplier(3, () => new UserGenerator({ role: UserRole.InternalViewer }).generate())
-        });
+    await prisma.user.createMany({
+        data: multiplier(3, () => new UserGenerator({ role: UserRole.InternalViewer }).generate())
+    });
 
-        await db.user.createMany({
-            data: multiplier(10, () => new UserGenerator({ role: UserRole.Requestor }).generate())
-        });
+    await prisma.user.createMany({
+        data: multiplier(10, () => new UserGenerator({ role: UserRole.Requestor }).generate())
+    });
 
-        // Get the actual users for relationships
-        const allUsers = await db.user.findMany();
-        const requestorUsers = allUsers.filter(u => u.role === UserRole.Requestor);
+    // Get the actual users for relationships
+    const requestorUsers = await prisma.user.findMany({
+        where: { role: UserRole.Requestor }
+    });
 
-        // Create partners with different categories
-        const universityPartners = await Promise.all(
-            multiplier(5, () => {
-                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
-                return db.partner.create({
-                    data: new PartnerGenerator({ 
-                        requestor: { connect: { id: requestor.id } },
-                        category: PartnerCategory.University,
-                        requestStatus: faker.helpers.arrayElement([PartnerRequestStatus.Pending, PartnerRequestStatus.Approved])
-                    }).generate()
-                });
-            })
-        );
+    // Create partners with different categories
+    const universityPartners = await Promise.all(
+        multiplier(5, () => {
+            const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+            return prisma.partner.create({
+                data: new PartnerGenerator({ 
+                    requestor: { connect: { id: requestor.id } },
+                    category: PartnerCategory.University,
+                    requestStatus: faker.helpers.arrayElement([PartnerRequestStatus.Pending, PartnerRequestStatus.Approved])
+                }).generate()
+            });
+        })
+    );
 
-        const companyPartners = await Promise.all(
-            multiplier(5, () => {
-                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
-                return db.partner.create({
-                    data: new PartnerGenerator({ 
-                        requestor: { connect: { id: requestor.id } },
-                        category: PartnerCategory.Company,
-                        requestStatus: faker.helpers.arrayElement([PartnerRequestStatus.Pending, PartnerRequestStatus.Approved, PartnerRequestStatus.Rejected])
-                    }).generate()
-                });
-            })
-        );
+    const companyPartners = await Promise.all(
+        multiplier(5, () => {
+            const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+            return prisma.partner.create({
+                data: new PartnerGenerator({ 
+                    requestor: { connect: { id: requestor.id } },
+                    category: PartnerCategory.Company,
+                    requestStatus: faker.helpers.arrayElement([PartnerRequestStatus.Pending, PartnerRequestStatus.Approved, PartnerRequestStatus.Rejected])
+                }).generate()
+            });
+        })
+    );
 
-        const governmentPartners = await Promise.all(
-            multiplier(3, () => {
-                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
-                return db.partner.create({
-                    data: new PartnerGenerator({ 
-                        requestor: { connect: { id: requestor.id } },
-                        category: PartnerCategory.Goverment,
-                        requestStatus: PartnerRequestStatus.Approved
-                    }).generate()
-                });
-            })
-        );
+    const governmentPartners = await Promise.all(
+        multiplier(3, () => {
+            const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+            return prisma.partner.create({
+                data: new PartnerGenerator({ 
+                    requestor: { connect: { id: requestor.id } },
+                    category: PartnerCategory.Goverment,
+                    requestStatus: PartnerRequestStatus.Approved
+                }).generate()
+            });
+        })
+    );
 
-        const ngoPartners = await Promise.all(
-            multiplier(4, () => {
-                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
-                return db.partner.create({
-                    data: new PartnerGenerator({ 
-                        requestor: { connect: { id: requestor.id } },
-                        category: PartnerCategory.NGO,
-                        requestStatus: PartnerRequestStatus.Approved
-                    }).generate()
-                });
-            })
-        );
+    const ngoPartners = await Promise.all(
+        multiplier(4, () => {
+            const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+            return prisma.partner.create({
+                data: new PartnerGenerator({ 
+                    requestor: { connect: { id: requestor.id } },
+                    category: PartnerCategory.NGO,
+                    requestStatus: PartnerRequestStatus.Approved
+                }).generate()
+            });
+        })
+    );
 
-        const allPartners = [
-            ...universityPartners,
-            ...companyPartners,
-            ...governmentPartners,
-            ...ngoPartners
-        ];
+    const partners = [
+        ...universityPartners,
+        ...companyPartners,
+        ...governmentPartners,
+        ...ngoPartners
+    ];
 
-        // Create partnerships with different statuses
-        const draftPartnerships = await Promise.all(
-            multiplier(8, () => {
-                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
-                const partner = allPartners[Math.floor(Math.random() * allPartners.length)];
-                const name = generateActivityName(partner.category);
-                return db.partnership.create({
-                    data: new PartnershipGenerator({
-                        activityName: name,
-                        status: PartnershipStatus.Draft
-                    }).generate({ partnerId: partner.id, requestorId: requestor.id })
-                });
-            })
-        );
+    // Create partnerships with different statuses
+    await Promise.all(
+        multiplier(8, () => {
+            const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+            const partner = partners[Math.floor(Math.random() * partners.length)];
+            const name = generateActivityName(partner.category);
+            return prisma.partnership.create({
+                data: new PartnershipGenerator({
+                    activityName: name,
+                    status: PartnershipStatus.Draft
+                }).generate({ partnerId: partner.id, requestorId: requestor.id })
+            });
+        })
+    );
 
-        const activePartnerships = await Promise.all(
-            multiplier(10, () => {
-                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
-                const partner = allPartners[Math.floor(Math.random() * allPartners.length)];
-                const name = generateActivityName(partner.category);
-                return db.partnership.create({
-                    data: new PartnershipGenerator({
-                        activityName: name,
-                        status: PartnershipStatus.Active
-                    }).generate({ partnerId: partner.id, requestorId: requestor.id })
-                });
-            })
-        );
+    await Promise.all(
+        multiplier(10, () => {
+            const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+            const partner = partners[Math.floor(Math.random() * partners.length)];
+            const name = generateActivityName(partner.category);
+            return prisma.partnership.create({
+                data: new PartnershipGenerator({
+                    activityName: name,
+                    status: PartnershipStatus.Active
+                }).generate({ partnerId: partner.id, requestorId: requestor.id })
+            });
+        })
+    );
 
-        const expiringPartnerships = await Promise.all(
-            multiplier(5, () => {
-                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
-                const partner = allPartners[Math.floor(Math.random() * allPartners.length)];
-                const name = generateActivityName(partner.category);
-                return db.partnership.create({
-                    data: new PartnershipGenerator({
-                        activityName: name,
-                        status: PartnershipStatus.Expiring
-                    }).generate({ partnerId: partner.id, requestorId: requestor.id })
-                });
-            })
-        );
+    await Promise.all(
+        multiplier(5, () => {
+            const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+            const partner = partners[Math.floor(Math.random() * partners.length)];
+            const name = generateActivityName(partner.category);
+            return prisma.partnership.create({
+                data: new PartnershipGenerator({
+                    activityName: name,
+                    status: PartnershipStatus.Expiring
+                }).generate({ partnerId: partner.id, requestorId: requestor.id })
+            });
+        })
+    );
 
-        const expiredPartnerships = await Promise.all(
-            multiplier(5, () => {
-                const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
-                const partner = allPartners[Math.floor(Math.random() * allPartners.length)];
-                const name = generateActivityName(partner.category);
-                return db.partnership.create({
-                    data: new PartnershipGenerator({
-                        activityName: name,
-                        status: PartnershipStatus.Expired
-                    }).generate({ partnerId: partner.id, requestorId: requestor.id })
-                });
-            })
-        );
+    await Promise.all(
+        multiplier(5, () => {
+            const requestor = requestorUsers[Math.floor(Math.random() * requestorUsers.length)];
+            const partner = partners[Math.floor(Math.random() * partners.length)];
+            const name = generateActivityName(partner.category);
+            return prisma.partnership.create({
+                data: new PartnershipGenerator({
+                    activityName: name,
+                    status: PartnershipStatus.Expired
+                }).generate({ partnerId: partner.id, requestorId: requestor.id })
+            });
+        })
+    );
 
-        const allPartnerships = [
-            ...draftPartnerships,
-            ...activePartnerships,
-            ...expiringPartnerships,
-            ...expiredPartnerships
-        ];
+    // Re-fetch all partnerships from the database
+    const allPartnerships = await prisma.partnership.findMany();
 
-        // Create documents for partnerships
-        const documentsData = await Promise.all(
-            allPartnerships.map(async (partnership) => {
-                let docStatus: DocumentStatus = DocumentStatus.Submitted;
+    // Create documents for partnerships
+    const documentsData = await Promise.all(
+        allPartnerships.map(async (partnership) => {
+            let docStatus: DocumentStatus = DocumentStatus.Submitted;
 
-                if (partnership.status === PartnershipStatus.Active ||
-                    partnership.status === PartnershipStatus.Expiring ||
-                    partnership.status === PartnershipStatus.Expired) {
-                    docStatus = DocumentStatus.Approved;
-                } else if (partnership.status === PartnershipStatus.Draft) {
-                    docStatus = faker.helpers.arrayElement([DocumentStatus.Submitted, DocumentStatus.Rejected]);
-                }
+            if (partnership.status === PartnershipStatus.Active ||
+                partnership.status === PartnershipStatus.Expiring ||
+                partnership.status === PartnershipStatus.Expired) {
+                docStatus = DocumentStatus.Approved;
+            } else if (partnership.status === PartnershipStatus.Draft) {
+                docStatus = faker.helpers.arrayElement([DocumentStatus.Submitted, DocumentStatus.Rejected]);
+            }
 
-                return db.document.create({
-                    data: new DocumentGenerator({
-                        status: docStatus
-                    }).generate({
-                        partnershipId: partnership.id
-                    })
-                });
-            })
-        )
+            return prisma.document.create({
+                data: new DocumentGenerator({
+                    status: docStatus
+                }).generate({
+                    partnershipId: partnership.id
+                })
+            });
+        })
+    );
 
-        return {
-            users: allUsers.length,
-            partners: allPartners.length,
-            partnerships: allPartnerships.length,
-            documents: documentsData.length
-        }
-    })
+    return {
+        users: requestorUsers.length,
+        partners: partners.length,
+        partnerships: allPartnerships.length,
+        documents: documentsData.length
+    };
 }
 
 async function seed() {

@@ -4,9 +4,9 @@ import type { AdminPartnerEditFormSchema } from "./hooks/usePartnerForm";
 import { prisma } from "@/prisma/client";
 import { getSessionServer } from "@/lib/auth/server";
 
-export async function getPartnerById(id: string) {
+export async function getPartnerById(slug: string) {
   const partner = await prisma.partner.findUnique({
-    where: { slug: id },
+    where: { slug },
     select: {
       id: true,
       slug: true,
@@ -29,7 +29,7 @@ export async function getPartnerById(id: string) {
 }
 
 export async function updatePartner(
-  id: string,
+  slug: string,
   input: AdminPartnerEditFormSchema & { requestStatus?: string }
 ) {
   const session = await getSessionServer();
@@ -43,7 +43,7 @@ export async function updatePartner(
   }
 
   const partner = await prisma.partner.findUnique({
-    where: { id },
+    where: { slug },
   });
 
   if (!partner) {
@@ -71,7 +71,7 @@ export async function updatePartner(
     }
 
     const updated = await prisma.partner.update({
-      where: { id },
+      where: { id: partner.id },
       data: updateData,
       select: {
         id: true,

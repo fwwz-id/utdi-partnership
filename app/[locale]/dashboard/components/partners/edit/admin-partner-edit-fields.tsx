@@ -18,7 +18,7 @@ import {
   PARTNER_CATEGORIES,
   PARTNER_REQUEST_STATUSES,
   usePartnerFormContext,
-} from "@/app/[locale]/dashboard/@admin/partners/[id]/edit/hooks/usePartnerForm";
+} from "@/app/[locale]/dashboard/@admin/partners/[slug]/edit/hooks/usePartnerForm";
 
 type AdminPartnerEditFieldsProps = {
   countries: CountryName[];

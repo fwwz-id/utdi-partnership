@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@uidotdev/usehooks";
-import { PartnerCategory } from "@/prisma/generated/enums";
+import { PartnerCategory, PartnerRequestStatus } from "@/prisma/generated/enums";
 import { fetchPartners } from "../service";
 
 type Partner = {
@@ -13,6 +13,7 @@ type Partner = {
   website: string | null;
   country: string;
   category: PartnerCategory;
+  requestStatus: PartnerRequestStatus;
   partnerships: { id: string }[];
 };
 

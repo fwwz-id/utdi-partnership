@@ -408,6 +408,14 @@
           "title": "Edit Mitra",
           "description": "Perbarui informasi institusi mitra dan detail kontak"
         }
+      },
+      "review": {
+        "title": "Tinjau Permintaan Mitra",
+        "description": "Tinjau dan perbarui status permintaan mitra",
+        "status_label": "Status Permintaan",
+        "cancel": "Batal",
+        "save": "Simpan",
+        "saving": "Menyimpan..."
       }
     },
     "partnership": {

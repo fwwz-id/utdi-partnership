@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { useForm, useFormContext, type SubmitErrorHandler } from "react-hook-form";
 import z4 from "zod/v4";
 
-import { PartnerCategory } from "@/prisma/generated/enums";
+import { PartnerCategory, PartnerRequestStatus } from "@/prisma/generated/enums";
 import { mobilePhoneSchema } from "@/lib/isMobilePhone";
 import { updatePartner } from "../action";
 
@@ -17,9 +17,15 @@ export const PARTNER_CATEGORIES = [
   { value: PartnerCategory.NGO, label: "NGO" },
 ];
 
+export const PARTNER_REQUEST_STATUSES = [
+  { value: PartnerRequestStatus.Pending, label: "Pending" },
+  { value: PartnerRequestStatus.Approved, label: "Approved" },
+  { value: PartnerRequestStatus.Rejected, label: "Rejected" },
+];
+
 export type PartnerCategoryType = (typeof PARTNER_CATEGORIES)[number]["value"];
 
-const partnerEditSchema = z4.object({
+const adminPartnerEditSchema = z4.object({
   name: z4
     .string()
     .min(3, { error: "Institution name must be at least 3 characters long" }),
@@ -43,29 +49,33 @@ const partnerEditSchema = z4.object({
     .email({ error: "Invalid email address" }),
   cpPhoneNumber: mobilePhoneSchema,
   website: z4.string().url({ error: "Invalid URL" }).optional().or(z4.literal("")),
+  requestStatus: z4.nativeEnum(PartnerRequestStatus).optional(),
 });
 
-export type PartnerEditFormSchema = z4.infer<typeof partnerEditSchema>;
+export type AdminPartnerEditFormSchema = z4.infer<typeof adminPartnerEditSchema>;
 
 export const usePartnerFormContext = () =>
-  useFormContext<PartnerEditFormSchema>();
+  useFormContext<AdminPartnerEditFormSchema>();
 
-export function usePartnerEditForm(partnerId: string, initialValues: PartnerEditFormSchema) {
+export function usePartnerEditForm(
+  partnerSlug: string,
+  initialValues: AdminPartnerEditFormSchema
+) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errors, setErrors] = useState<string[]>([]);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const form = useForm<PartnerEditFormSchema>({
-    resolver: zodResolver(partnerEditSchema),
+  const form = useForm<AdminPartnerEditFormSchema>({
+    resolver: zodResolver(adminPartnerEditSchema),
     defaultValues: initialValues,
   });
 
-  const onSubmit = (data: PartnerEditFormSchema) => {
+  const onSubmit = (data: AdminPartnerEditFormSchema) => {
     setErrors([]);
     startTransition(async () => {
       try {
-        const result = await updatePartner(partnerId, data);
+        const result = await updatePartner(partnerSlug, data);
 
         if (result) {
           setSuccessMessage("Partner updated successfully!");
@@ -80,7 +90,7 @@ export function usePartnerEditForm(partnerId: string, initialValues: PartnerEdit
     });
   };
 
-  const onError: SubmitErrorHandler<PartnerEditFormSchema> = (error) => {
+  const onError: SubmitErrorHandler<AdminPartnerEditFormSchema> = (error) => {
     const keys = Object.keys(error);
     setErrors(
       Object.values(error).map(

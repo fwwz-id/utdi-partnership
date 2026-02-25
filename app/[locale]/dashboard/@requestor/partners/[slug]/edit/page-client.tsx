@@ -23,13 +23,13 @@ type PartnerData = {
 };
 
 type PartnerEditPageClientProps = {
-  partnerId: string;
+  partnerSlug: string;
   partner: PartnerData;
   countries: CountryName[];
 };
 
 export function PartnerEditPageClient({
-  partnerId,
+  partnerSlug,
   partner,
   countries,
 }: PartnerEditPageClientProps) {
@@ -47,7 +47,7 @@ export function PartnerEditPageClient({
   };
 
   const { form, handleSubmit, errors, successMessage, isPending } =
-    usePartnerEditForm(partnerId, initialValues);
+    usePartnerEditForm(partnerSlug, initialValues);
 
   return (
     <PartnerEditForm

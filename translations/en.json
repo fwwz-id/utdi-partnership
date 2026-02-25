@@ -480,6 +480,14 @@
           "title": "Edit Partner",
           "description": "Update partner institution information and contact details"
         }
+      },
+      "review": {
+        "title": "Review Partner Request",
+        "description": "Review and update the partner request status",
+        "status_label": "Request Status",
+        "cancel": "Cancel",
+        "save": "Save",
+        "saving": "Saving..."
       }
     },
     "partnership": {

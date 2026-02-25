@@ -55,6 +55,7 @@ export async function getPartners(params: GetPartnersParams = {}) {
         website: true,
         category: true,
         country: true,
+        requestStatus: true,
         partnerships: {
           where: {
             status: "Active",

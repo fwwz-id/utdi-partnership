@@ -10,13 +10,13 @@ import { getPartnerById } from "./action";
 import { PartnerEditPageClient } from "./page-client";
 
 type Props = {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 };
 
 export default async function RequestorPartnerEditPage({ params }: Props) {
-  const { id } = await params;
+  const { slug } = await params;
 
-  const partner = await getPartnerById(id);
+  const partner = await getPartnerById(slug);
   if (!partner) {
     notFound();
   }
@@ -38,7 +38,7 @@ export default async function RequestorPartnerEditPage({ params }: Props) {
         description={t("requestor.description")}
       >
         <PartnerEditPageClient
-          partnerId={id}
+          partnerSlug={slug}
           partner={partner}
           countries={countries}
         />

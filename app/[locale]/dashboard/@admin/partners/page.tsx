@@ -8,7 +8,7 @@ import {
   SearchPartners,
   SortPartners,
 } from "../../components/partners/search-filters";
-import { PartnerList } from "../../components/partners/partner-list";
+import { AdminPartnerList } from "../../components/partners/admin-partner-list";
 import { PartnerListSkeleton } from "../../components/partners/partner-skeleton";
 import { PartnerEmptyState } from "../../components/partners/partner-empty-state";
 import { PartnerPagination } from "../../components/partners/partner-pagination";
@@ -69,7 +69,7 @@ export default function AdminPartnerDashboard() {
 
       {!isPending && hasPartners && (
         <>
-          <PartnerList partners={partners} />
+          <AdminPartnerList partners={partners} />
           <PartnerPagination
             currentPage={pagination.page}
             totalPages={pagination.totalPages}

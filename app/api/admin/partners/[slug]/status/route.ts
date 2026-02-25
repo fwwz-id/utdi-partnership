@@ -5,7 +5,7 @@ import { getSessionServer } from "@/lib/auth/server";
 import { prisma } from "@/prisma/client";
 
 const statusSchema = z.object({
-  status: z.nativeEnum(PartnerRequestStatus),
+  status: z.enum(PartnerRequestStatus),
 });
 
 export async function PATCH(

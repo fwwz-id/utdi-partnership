@@ -5,7 +5,7 @@ import { getPartners } from "@/app/[locale]/dashboard/@admin/partners/action";
 
 const querySchema = z.object({
   search: z.string().optional(),
-  category: z.nativeEnum(PartnerCategory).optional(),
+  category: z.enum(PartnerCategory).optional(),
   sortBy: z.enum(["newest", "oldest"]).default("newest"),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(10),

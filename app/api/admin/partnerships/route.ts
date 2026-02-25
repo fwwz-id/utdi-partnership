@@ -5,8 +5,8 @@ import { getPartnerships } from "@/app/[locale]/dashboard/@admin/partnerships/ac
 
 const querySchema = z.object({
   search: z.string().optional(),
-  documentStatus: z.nativeEnum(DocumentStatus).optional(),
-  partnershipStatus: z.nativeEnum(PartnershipStatus).optional(),
+  documentStatus: z.enum(DocumentStatus).optional(),
+  partnershipStatus: z.enum(PartnershipStatus).optional(),
   sortBy: z.enum(["newest", "oldest", "expiring"]).default("newest"),
   page: z.coerce.number().int().positive().default(1),
   limit: z.coerce.number().int().positive().max(100).default(10),

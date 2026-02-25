@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { CountryName } from "@/lib/services";
 import { PartnerEditForm } from "../../../../components/partners/edit/partner-edit-form";
 import { PartnerEditFields } from "../../../../components/partners/edit/partner-edit-fields";
-import { usePartnerEditForm, type PartnerFormSchema } from "./hooks/usePartnerForm";
+import { usePartnerEditForm, type PartnerEditFormSchema } from "./hooks/usePartnerForm";
 
 type PartnerData = {
   id: string;
@@ -33,11 +33,11 @@ export function PartnerEditPageClient({
   partner,
   countries,
 }: PartnerEditPageClientProps) {
-  const initialValues: PartnerFormSchema = {
+  const initialValues: PartnerEditFormSchema = {
     name: partner.name,
     address: partner.address,
     country: partner.country,
-    category: partner.category as PartnerFormSchema["category"],
+    category: partner.category as PartnerEditFormSchema["category"],
     about: partner.about,
     cpName: partner.cpName,
     cpPosition: partner.cpPosition,

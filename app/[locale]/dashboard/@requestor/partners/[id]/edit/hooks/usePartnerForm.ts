@@ -19,7 +19,7 @@ export const PARTNER_CATEGORIES = [
 
 export type PartnerCategoryType = (typeof PARTNER_CATEGORIES)[number]["value"];
 
-const schema = z4.object({
+const partnerEditSchema = z4.object({
   name: z4
     .string()
     .min(3, { error: "Institution name must be at least 3 characters long" }),
@@ -45,23 +45,23 @@ const schema = z4.object({
   website: z4.string().url({ error: "Invalid URL" }).optional().or(z4.literal("")),
 });
 
-export type PartnerFormSchema = z4.infer<typeof schema>;
+export type PartnerEditFormSchema = z4.infer<typeof partnerEditSchema>;
 
 export const usePartnerFormContext = () =>
-  useFormContext<PartnerFormSchema>();
+  useFormContext<PartnerEditFormSchema>();
 
-export function usePartnerEditForm(partnerId: string, initialValues: PartnerFormSchema) {
+export function usePartnerEditForm(partnerId: string, initialValues: PartnerEditFormSchema) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [errors, setErrors] = useState<string[]>([]);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const form = useForm<PartnerFormSchema>({
-    resolver: zodResolver(schema),
+  const form = useForm<PartnerEditFormSchema>({
+    resolver: zodResolver(partnerEditSchema),
     defaultValues: initialValues,
   });
 
-  const onSubmit = (data: PartnerFormSchema) => {
+  const onSubmit = (data: PartnerEditFormSchema) => {
     setErrors([]);
     startTransition(async () => {
       try {
@@ -80,7 +80,7 @@ export function usePartnerEditForm(partnerId: string, initialValues: PartnerForm
     });
   };
 
-  const onError: SubmitErrorHandler<PartnerFormSchema> = (error) => {
+  const onError: SubmitErrorHandler<PartnerEditFormSchema> = (error) => {
     const keys = Object.keys(error);
     setErrors(
       Object.values(error).map(

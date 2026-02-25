@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { CountryName } from "@/lib/services";
 import { PartnerEditForm } from "../../../../components/partners/edit/partner-edit-form";
 import { AdminPartnerEditFields } from "../../../../components/partners/edit/admin-partner-edit-fields";
-import { usePartnerEditForm, type PartnerFormSchema } from "./hooks/usePartnerForm";
+import { usePartnerEditForm, type AdminPartnerEditFormSchema } from "./hooks/usePartnerForm";
 
 type PartnerData = {
   id: string;
@@ -34,18 +34,18 @@ export function AdminPartnerEditPageClient({
   partner,
   countries,
 }: AdminPartnerEditPageClientProps) {
-  const initialValues: PartnerFormSchema = {
+  const initialValues: AdminPartnerEditFormSchema = {
     name: partner.name,
     address: partner.address,
     country: partner.country,
-    category: partner.category as PartnerFormSchema["category"],
+    category: partner.category as AdminPartnerEditFormSchema["category"],
     about: partner.about,
     cpName: partner.cpName,
     cpPosition: partner.cpPosition,
     cpEmail: partner.cpEmail,
     cpPhoneNumber: partner.cpPhoneNumber,
     website: partner.website || "",
-    requestStatus: partner.requestStatus as PartnerFormSchema["requestStatus"],
+    requestStatus: partner.requestStatus as AdminPartnerEditFormSchema["requestStatus"],
   };
 
   const { form, handleSubmit, errors, successMessage, isPending } =

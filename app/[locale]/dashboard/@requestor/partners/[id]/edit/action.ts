@@ -1,6 +1,6 @@
 "use server";
 
-import type { PartnerFormSchema } from "./hooks/usePartnerForm";
+import type { PartnerEditFormSchema } from "./hooks/usePartnerForm";
 import { prisma } from "@/prisma/client";
 import { getSessionServer } from "@/lib/auth/server";
 
@@ -29,7 +29,7 @@ export async function getPartnerById(id: string) {
 
 export async function updatePartner(
   id: string,
-  input: PartnerFormSchema
+  input: PartnerEditFormSchema
 ) {
   const session = await getSessionServer();
   if (!session || !session.user) {

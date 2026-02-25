@@ -58,7 +58,76 @@
 - Use `ACCESSIBLE_BY` constants in `lib/auth/common.ts` for grouping role permissions (e.g., `ACCESSIBLE_BY.ALL`, `ACCESSIBLE_BY.WRITE_ROLES`).
 - Always check and update `ROLE_ROUTES` in `lib/auth/helper.ts` when adding new protected routes.
 
-## Dashboard Feature Patterns
+## Form Validation & Schema Patterns
+
+All forms must use **Zod v4** for schema validation. This ensures type safety, runtime validation, and consistent error messaging across the application.
+
+### Form Schema Structure
+Create a Zod schema in the corresponding hook file (e.g., `hooks/usePartnerForm.ts`). Follow this pattern:
+
+```typescript
+import z4 from "zod/v4";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+// Define constants for select options
+export const PARTNER_CATEGORIES = [
+  { value: PartnerCategory.Company, label: "Company" },
+  { value: PartnerCategory.University, label: "University" },
+];
+
+// Define the schema
+const partnerFormSchema = z4.object({
+  name: z4.string().min(3, { error: "Name must be at least 3 characters long" }),
+  email: z4.email({ error: "Invalid email address" }),
+  phone: mobilePhoneSchema,
+  website: z4.string().url({ error: "Invalid URL" }).optional().or(z4.literal("")),
+  category: z4.enum(PartnerCategory, { error: "Category must be selected" }),
+});
+
+export type PartnerFormSchema = z4.infer<typeof partnerFormSchema>;
+
+export function usePartnerForm() {
+  const form = useForm<PartnerFormSchema>({
+    resolver: zodResolver(partnerFormSchema),
+    defaultValues: { /* ... */ },
+  });
+
+  const onSubmit = (data: PartnerFormSchema) => {
+    // Submit validated data
+  };
+
+  const onError: SubmitErrorHandler<PartnerFormSchema> = (error) => {
+    // Handle validation errors
+  };
+
+  return { form, handleSubmit: form.handleSubmit(onSubmit, onError), /* ... */ };
+}
+```
+
+### Key Rules
+- **Always export the schema type** using `z4.infer<typeof schema>` (e.g., `PartnerFormSchema`)
+- **Use Zod built-in validators** for common validations: `.email()`, `.url()`, `.min()`, `.max()`, etc.
+- **Custom validators** in `lib/` (e.g., `mobilePhoneSchema`) should be reused across forms
+- **Optional fields** must use `.optional().or(z4.literal(""))` to handle empty strings in forms
+- **Enum fields** should use `z4.enum()` or `z4.nativeEnum()` for type-safe validation
+- **Complex validation** (cross-field checks) use `.refine()` after the object schema
+- **Error messages** must be clear, user-friendly, and localized when needed
+
+### Form Component Patterns
+See `app/[locale]/dashboard/@requestor/partnerships/add/` for complete working examples:
+- `components/partnership-submission-form.tsx` - Reusable form wrapper with alerts
+- `hooks/usePartnershipForm.ts` - Schema definition and form logic
+- `components/form-fields/*.tsx` - Field-specific components using form context
+
+### Example: Partnership Submission Form
+The partnership form demonstrates the complete pattern:
+1. Define schema and type in hook
+2. Use `zodResolver` in `useForm()`
+3. Pass form to wrapper component
+4. Display validation errors with user-friendly messages
+5. Show success/error alerts
+
+Dashboard Feature Patterns
 Dashboard features follow a consistent structure using Next.js parallel routes (`@admin`, `@requestor`):
 
 ### File Structure

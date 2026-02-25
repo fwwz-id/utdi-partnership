@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { CountryName } from "@/lib/services";
 import { PartnerEditForm } from "../../../../components/partners/edit/partner-edit-form";
 import { PartnerEditFields } from "../../../../components/partners/edit/partner-edit-fields";
+import { PartnerUpdateConfirmationDialog } from "../../../../components/partners/edit/partner-update-confirmation-dialog";
 import { usePartnerEditForm, type PartnerEditFormSchema } from "./hooks/usePartnerForm";
 
 type PartnerData = {
@@ -46,22 +47,31 @@ export function PartnerEditPageClient({
     website: partner.website || "",
   };
 
-  const { form, handleSubmit, errors, successMessage, isPending } =
+  const { form, handleSubmit, errors, successMessage, isPending, showConfirmation, handleConfirmUpdate, handleCancelConfirmation } =
     usePartnerEditForm(partnerSlug, initialValues);
 
   return (
-    <PartnerEditForm
-      form={form}
-      handleSubmit={handleSubmit}
-      errors={errors}
-      successMessage={successMessage}
-    >
-      <PartnerEditFields countries={countries} />
-      <div className="flex justify-end gap-2">
-        <Button type="submit" disabled={isPending}>
-          {isPending ? "Updating..." : "Update Partner"}
-        </Button>
-      </div>
-    </PartnerEditForm>
+    <>
+      <PartnerUpdateConfirmationDialog
+        isOpen={showConfirmation}
+        onConfirm={handleConfirmUpdate}
+        onCancel={handleCancelConfirmation}
+        isLoading={isPending}
+        partnerName={partner.name}
+      />
+      <PartnerEditForm
+        form={form}
+        handleSubmit={handleSubmit}
+        errors={errors}
+        successMessage={successMessage}
+      >
+        <PartnerEditFields countries={countries} />
+        <div className="flex justify-end gap-2">
+          <Button type="submit" disabled={isPending}>
+            {isPending ? "Updating..." : "Update Partner"}
+          </Button>
+        </div>
+      </PartnerEditForm>
+    </>
   );
 }

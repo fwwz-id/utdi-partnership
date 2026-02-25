@@ -7,9 +7,11 @@ import {
   Bell,
   ChevronsUpDown,
   LogOut,
+  Globe,
 } from "lucide-react";
 
-import { useRouter } from "@/i18n/navigation";
+import { useRouter, usePathname } from "@/i18n/navigation";
+import { useLocale } from "next-intl";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -31,7 +33,13 @@ import { signOut } from "@/lib/auth/client";
 
 export function NavUser({ user }: { user: Session["user"] }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const locale = useLocale();
   const { isMobile } = useSidebar();
+
+  const switchLanguage = (newLocale: "id" | "en") => {
+    router.push(pathname, { locale: newLocale });
+  };
 
   return (
     <SidebarMenu>
@@ -83,6 +91,27 @@ export function NavUser({ user }: { user: Session["user"] }) {
               <DropdownMenuItem>
                 <Bell />
                 Notifications
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="text-xs font-semibold">
+                <Globe className="inline mr-2 h-4 w-4" />
+                Language
+              </DropdownMenuLabel>
+              <DropdownMenuItem
+                onClick={() => switchLanguage("en")}
+                className={locale === "en" ? "bg-accent" : ""}
+              >
+                <span>English</span>
+                {locale === "en" && <span className="ml-auto">✓</span>}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => switchLanguage("id")}
+                className={locale === "id" ? "bg-accent" : ""}
+              >
+                <span>Bahasa Indonesia</span>
+                {locale === "id" && <span className="ml-auto">✓</span>}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

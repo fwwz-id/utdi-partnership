@@ -7,6 +7,7 @@ import {
 
 type Partnership = {
   id: string;
+  slug: string;
   activityName: string;
   endedAt: Date;
   status: PartnershipStatus;

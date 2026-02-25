@@ -55,6 +55,8 @@ export function usePartnerEditForm(partnerSlug: string, initialValues: PartnerEd
   const [isPending, startTransition] = useTransition();
   const [errors, setErrors] = useState<string[]>([]);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [pendingData, setPendingData] = useState<PartnerEditFormSchema | null>(null);
 
   const form = useForm<PartnerEditFormSchema>({
     resolver: zodResolver(partnerEditSchema),
@@ -63,12 +65,20 @@ export function usePartnerEditForm(partnerSlug: string, initialValues: PartnerEd
 
   const onSubmit = (data: PartnerEditFormSchema) => {
     setErrors([]);
+    setPendingData(data);
+    setShowConfirmation(true);
+  };
+
+  const handleConfirmUpdate = () => {
+    if (!pendingData) return;
+
+    setShowConfirmation(false);
     startTransition(async () => {
       try {
-        const result = await updatePartner(partnerSlug, data);
+        const result = await updatePartner(partnerSlug, pendingData);
 
         if (result) {
-          setSuccessMessage("Partner updated successfully!");
+          setSuccessMessage("Partner updated successfully and pending admin approval!");
           setTimeout(() => {
             router.push("/dashboard/partners");
           }, 2000);
@@ -79,6 +89,11 @@ export function usePartnerEditForm(partnerSlug: string, initialValues: PartnerEd
         setErrors([errorMessage]);
       }
     });
+  };
+
+  const handleCancelConfirmation = () => {
+    setShowConfirmation(false);
+    setPendingData(null);
   };
 
   const onError: SubmitErrorHandler<PartnerEditFormSchema> = (error) => {
@@ -92,5 +107,14 @@ export function usePartnerEditForm(partnerSlug: string, initialValues: PartnerEd
 
   const handleSubmit = form.handleSubmit(onSubmit, onError);
 
-  return { form, handleSubmit, errors, successMessage, isPending };
+  return {
+    form,
+    handleSubmit,
+    errors,
+    successMessage,
+    isPending,
+    showConfirmation,
+    handleConfirmUpdate,
+    handleCancelConfirmation,
+  };
 }

@@ -41,6 +41,7 @@ export function PartnerEditForm({
                 <AlertTitle>Access Denied</AlertTitle>
                 <AlertDescription>
                   {errors[0]}
+                  <br />Please contact the administrator if you believe this is an error.
                 </AlertDescription>
               </>
             ) : isNotFoundError ? (

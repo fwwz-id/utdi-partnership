@@ -12,11 +12,10 @@ import { fetchPartnerships } from "../service";
 
 type Partnership = {
   id: string;
+  slug: string;
   activityName: string;
-  activityFormat: string | null;
-  status: PartnershipStatus;
-  startedAt: Date;
   endedAt: Date;
+  status: PartnershipStatus;
   partner: {
     id: string;
     name: string;

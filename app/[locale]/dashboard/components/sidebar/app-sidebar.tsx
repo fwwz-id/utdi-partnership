@@ -3,6 +3,7 @@ import { GraduationCapIcon } from "lucide-react";
 import React from "react";
 
 import { NavUser } from "@/app/[locale]/dashboard/components/sidebar/nav-user";
+import { VersionDisplay } from "@/app/[locale]/dashboard/components/sidebar/version-display";
 import {
   Sidebar,
   SidebarContent,
@@ -48,6 +49,7 @@ export function AppSidebar({ session, ...props }: AppSidebarProps) {
         <DashboardSidebarContent />
       </SidebarContent>
       <SidebarFooter>
+        <VersionDisplay />
         <NavUser user={session.user} />
       </SidebarFooter>
     </Sidebar>

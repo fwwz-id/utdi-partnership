@@ -1,0 +1,5 @@
+// This file exports the app version
+// The version is manually set here to match package.json
+import pkg from '@/package.json';
+export const APP_VERSION = `${pkg.version || "0.1.0"}-alpha`;
+

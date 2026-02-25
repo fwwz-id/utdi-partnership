@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { PlusIcon } from "lucide-react";
 
 import { PageDescription } from "../../components/common/page-description";
 import {
@@ -14,6 +15,8 @@ import { PartnershipListSkeleton } from "../../components/partnerships/list/part
 import { PartnershipEmptyState } from "../../components/partnerships/list/partnership-empty-state";
 import { PartnershipPagination } from "../../components/partnerships/list/partnership-pagination";
 import { usePartnershipList } from "./hooks/usePartnershipList";
+import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/ui/button";
 
 export default function AdminPartnershipDashboard() {
   const t = useTranslations("dashboard.partnership");
@@ -65,6 +68,12 @@ export default function AdminPartnershipDashboard() {
           onChange={handleSortChange}
           disabled={!hasPartnerships}
         />
+        <Button asChild>
+          <Link href="/dashboard/partnerships/add">
+            <PlusIcon />
+            {t("add.admin.title")}
+          </Link>
+        </Button>
       </div>
 
       {isPending && <PartnershipListSkeleton count={5} />}

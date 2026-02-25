@@ -67,6 +67,7 @@ export async function updatePartner(
         cpEmail: input.cpEmail,
         cpPhoneNumber: input.cpPhoneNumber,
         website: input.website || null,
+        requestStatus: "Pending",
         updatedAt: new Date(),
       },
       select: {

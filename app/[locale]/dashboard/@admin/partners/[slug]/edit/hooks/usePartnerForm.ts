@@ -65,6 +65,8 @@ export function usePartnerEditForm(
   const [isPending, startTransition] = useTransition();
   const [errors, setErrors] = useState<string[]>([]);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [showConfirmation, setShowConfirmation] = useState(false);
+  const [pendingData, setPendingData] = useState<AdminPartnerEditFormSchema | null>(null);
 
   const form = useForm<AdminPartnerEditFormSchema>({
     resolver: zodResolver(adminPartnerEditSchema),
@@ -73,9 +75,17 @@ export function usePartnerEditForm(
 
   const onSubmit = (data: AdminPartnerEditFormSchema) => {
     setErrors([]);
+    setPendingData(data);
+    setShowConfirmation(true);
+  };
+
+  const handleConfirmUpdate = () => {
+    if (!pendingData) return;
+
+    setShowConfirmation(false);
     startTransition(async () => {
       try {
-        const result = await updatePartner(partnerSlug, data);
+        const result = await updatePartner(partnerSlug, pendingData);
 
         if (result) {
           setSuccessMessage("Partner updated successfully!");
@@ -91,6 +101,11 @@ export function usePartnerEditForm(
     });
   };
 
+  const handleCancelConfirmation = () => {
+    setShowConfirmation(false);
+    setPendingData(null);
+  };
+
   const onError: SubmitErrorHandler<AdminPartnerEditFormSchema> = (error) => {
     const keys = Object.keys(error);
     setErrors(
@@ -102,5 +117,14 @@ export function usePartnerEditForm(
 
   const handleSubmit = form.handleSubmit(onSubmit, onError);
 
-  return { form, handleSubmit, errors, successMessage, isPending };
+  return {
+    form,
+    handleSubmit,
+    errors,
+    successMessage,
+    isPending,
+    showConfirmation,
+    handleConfirmUpdate,
+    handleCancelConfirmation,
+  };
 }

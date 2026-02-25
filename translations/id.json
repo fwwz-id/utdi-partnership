@@ -431,7 +431,7 @@
         "document_status": "Status Dokumen"
       },
       "common": {
-        "add_partnership": "Ajukan Kerjasama Baru",
+        "add_partnership": "Tambahkan Kerjasama Baru",
         "view_details": "Lihat Detail",
         "valid_until": "Berlaku hingga",
         "expired_on": "Berakhir pada"
@@ -447,6 +447,16 @@
       "requestor": {
         "title": "Kerjasama",
         "description": "Pengajuan kerjasama saya."
+      },
+      "add": {
+        "admin": {
+          "title": "Tambahkan Kerjasama Baru",
+          "description": "Buat dan kelola catatan kerjasama"
+        },
+        "requestor": {
+          "title": "Ajukan Kerjasama Baru",
+          "description": "Ajukan kerjasama baru untuk ditinjau dan disetujui"
+        }
       },
       "detail": {
         "back_to_list": "Kembali ke Daftar Kerjasama",

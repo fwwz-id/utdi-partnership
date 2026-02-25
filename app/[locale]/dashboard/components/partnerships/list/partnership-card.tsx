@@ -11,6 +11,7 @@ import { getPartnershipStatusKey, getDocumentStatusKey, getDocumentTypeKey } fro
 type PartnershipCardProps = {
   partnership: {
     id: string;
+    slug: string;
     activityName: string;
     endedAt: Date;
     status: PartnershipStatus;
@@ -101,7 +102,7 @@ export function PartnershipCard({ partnership }: PartnershipCardProps) {
         </div>
       </CardContent>
       <CardFooter>
-        <Link href={`/dashboard/partnerships/${partnership.id}`} className="w-full">
+        <Link href={`/dashboard/partnerships/${partnership.slug}`} className="w-full">
           <Button variant="ghost" className="w-full">
             {t("common.view_details")}
           </Button>

@@ -520,6 +520,16 @@
         "title": "Partnerships Overview",
         "description": "View all partnership submissions, status, and actions"
       },
+      "add": {
+        "admin": {
+          "title": "Add New Partnership",
+          "description": "Create and manage partnership records"
+        },
+        "requestor": {
+          "title": "Submit New Partnership",
+          "description": "Submit a new partnership for review and approval"
+        }
+      },
       "detail": {
         "back_to_list": "Back to Partnership List",
         "download_pdf": "Download PDF",

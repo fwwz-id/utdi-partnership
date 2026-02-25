@@ -171,6 +171,6 @@ Old migration 20251231114917_init conflicts. Should I remove it?
 
 ---
 
-**When to use me**: Building dashboard features, adding database models, implementing role-based access, updating translations, refactoring components, writing tests.
+<!-- **When to use me**: Building dashboard features, adding database models, implementing role-based access, updating translations, refactoring components, writing tests.
 
-**When NOT to use me**: Writing documentation (AGENTS.md, README), deployment tasks, environment configuration, design/UX decisions without technical specs.
+**When NOT to use me**: Writing documentation (AGENTS.md, README), deployment tasks, environment configuration, design/UX decisions without technical specs. -->

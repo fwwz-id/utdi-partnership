@@ -71,7 +71,7 @@ export function PartnerCard({
           </Link>
         </Button>
         <Button asChild variant="default" size="sm" className="flex-1">
-          <Link href={`/dashboard/partners/${slug}`} target="_blank">
+          <Link href={`/dashboard/partners/${slug}/edit`}>
             <Edit className="h-4 w-4 mr-2" />
             Edit
           </Link>

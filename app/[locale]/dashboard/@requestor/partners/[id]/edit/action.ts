@@ -6,7 +6,7 @@ import { getSessionServer } from "@/lib/auth/server";
 
 export async function getPartnerById(id: string) {
   const partner = await prisma.partner.findUnique({
-    where: { id },
+    where: { slug: id },
     select: {
       id: true,
       slug: true,

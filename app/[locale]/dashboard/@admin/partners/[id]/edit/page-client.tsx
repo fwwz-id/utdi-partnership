@@ -53,7 +53,7 @@ export function AdminPartnerEditPageClient({
 
   return (
     <PartnerEditForm
-      form={form as any} // eslint-disable-line @typescript-eslint/no-explicit-any
+      form={form}
       handleSubmit={handleSubmit}
       errors={errors}
       successMessage={successMessage}

@@ -69,7 +69,7 @@ export function PartnerList({ partners }: PartnerListProps) {
                     </Link>
                   </Button>
                   <Button asChild variant="default" size="sm">
-                    <Link href={`/dashboard/partners/${partner.slug}`} target="_blank">
+                    <Link href={`/dashboard/partners/${partner.slug}/edit`} target="_blank">
                       <Edit className="h-4 w-4 mr-2" />
                       Edit
                     </Link>

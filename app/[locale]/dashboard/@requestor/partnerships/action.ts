@@ -204,3 +204,45 @@ export async function getPartnershipDetails(slug: string) {
 
   return partnership;
 }
+
+export async function getDocumentAnnotations(documentId: string) {
+  const session = await import("@/lib/auth/server").then(m => m.getSessionServer());
+
+  if (!session?.user || session.user.role !== "Requestor") {
+    throw new Error("Unauthorized");
+  }
+
+  // Verify document exists and user is the requestor
+  const document = await prisma.document.findUnique({
+    where: { id: documentId },
+    include: {
+      partnership: {
+        select: {
+          requestorId: true,
+        },
+      },
+    },
+  });
+
+  if (!document || !document.partnership || document.partnership.requestorId !== session.user.id) {
+    throw new Error("Document not found or unauthorized");
+  }
+
+  const annotations = await prisma.documentAnnotation.findMany({
+    where: { documentId },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
+    orderBy: {
+      createdAt: "asc",
+    },
+  });
+
+  return annotations;
+}

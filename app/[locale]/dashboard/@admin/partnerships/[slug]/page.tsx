@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { getPartnershipDetails } from "../action"
+import { getPartnershipDetails, getDocumentAnnotations } from "../action"
 import { getPartnershipStatusKey, getDocumentStatusKey } from "../../../util"
 import { OverviewTab } from "../../../components/partnerships/detail/overview-tab"
 import { DocumentsTab } from "../../../components/partnerships/detail/documents-tab"
@@ -39,6 +39,43 @@ export default async function AdminPartnershipDetailsPage({ params }: Props) {
     partnership = await getPartnershipDetails(slug)
   } catch {
     notFound()
+  }
+
+  // Fetch annotations if document exists
+  let annotations: Array<{
+    id: string
+    pageNumber: number
+    positionX: number
+    positionY: number
+    width: number
+    height: number
+    type: "highlight" | "comment"
+    content: string
+    createdAt: Date
+    user: {
+      id: string
+      name: string
+      email: string
+    }
+  }> = []
+  if (partnership.document) {
+    try {
+      const fetchedAnnotations = await getDocumentAnnotations(partnership.document.id)
+      annotations = fetchedAnnotations.map((a) => ({
+        id: a.id,
+        pageNumber: a.pageNumber,
+        positionX: a.positionX,
+        positionY: a.positionY,
+        width: a.width,
+        height: a.height,
+        type: a.type as "highlight" | "comment",
+        content: a.content,
+        createdAt: a.createdAt,
+        user: a.user,
+      }))
+    } catch (error) {
+      console.error("Failed to fetch annotations:", error)
+    }
   }
 
   const documentId = partnership.document?.type || "N/A"
@@ -158,7 +195,22 @@ export default async function AdminPartnershipDetailsPage({ params }: Props) {
         </TabsContent>
 
         <TabsContent value="documents">
-          <DocumentsTab />
+          <DocumentsTab
+            document={
+              partnership.document
+                ? {
+                    id: partnership.document.id,
+                    filename: partnership.document.filename,
+                    path: partnership.document.path,
+                    type: partnership.document.type,
+                    status: partnership.document.status,
+                    description: partnership.document.description,
+                  }
+                : undefined
+            }
+            annotations={annotations}
+            isEditable={true}
+          />
         </TabsContent>
 
         <TabsContent value="activities">

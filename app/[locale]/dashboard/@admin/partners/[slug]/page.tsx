@@ -8,7 +8,7 @@ import { getSessionServer } from "@/lib/auth/server"
 import { OverviewTab } from "@/app/[locale]/dashboard/components/partners/detail/overview-tab"
 import { MousTab } from "@/app/[locale]/dashboard/components/partners/detail/mous-tab"
 import { ActivitiesTab } from "@/app/[locale]/dashboard/components/partners/detail/activities-tab"
-import { getPartnerDetails } from "@/app/[locale]/dashboard/partners/[slug]/action"
+import { getPartnerDetails } from "@/app/[locale]/dashboard/@admin/partners/action"
 import { notFound } from "next/navigation"
 import type { Partner, Partnership, Document, User } from "@/prisma/generated/client"
 
@@ -16,31 +16,29 @@ type PartnerDetailPageProps = {
   params: Promise<{ locale: string; slug: string }>
 }
 
-export default async function PartnerDetailPage({
+export default async function AdminPartnerDetailPage({
   params,
 }: PartnerDetailPageProps) {
   const { slug } = await params
   const session = await getSessionServer()
   const t = await getTranslations("dashboard.partner")
 
-  if (!session?.user) {
+  if (!session?.user || !["Admin", "Moderator"].includes(session.user.role)) {
     throw new Error("Unauthorized")
   }
 
-let partnerData: (Partner & {
-  partnerships: (Partnership & { 
-    document: Document | null
+  let partnerData: (Partner & {
+    partnerships: (Partnership & { 
+      document: Document | null
+      requestor: User
+    })[]
     requestor: User
-  })[]
-  requestor: User
-})
-try {
-  partnerData = await getPartnerDetails(slug)
-} catch {
-  notFound()
-}  const isAdmin = ["Admin", "Moderator"].includes(session.user.role)
-  const canEdit =
-    isAdmin || (session.user.id === partnerData.requestorId && isAdmin)
+  })
+  try {
+    partnerData = await getPartnerDetails(slug)
+  } catch {
+    notFound()
+  }
 
   const categoryLabel =
     partnerData.category === "University" ? "University" : "Company"
@@ -73,14 +71,12 @@ try {
           </div>
         </div>
 
-        {canEdit && (
-          <Button asChild className="gap-2">
-            <Link href={`/dashboard/partners/${slug}/edit`}>
-              <PencilIcon className="h-4 w-4" />
-              {t("detail.edit_partner")}
-            </Link>
-          </Button>
-        )}
+        <Button asChild className="gap-2">
+          <Link href={`/dashboard/partners/${slug}/edit`}>
+            <PencilIcon className="h-4 w-4" />
+            {t("detail.edit_partner")}
+          </Link>
+        </Button>
       </div>
 
       {/* Tabs */}
@@ -108,7 +104,7 @@ try {
                 about: partnerData.about,
                 requestStatus: partnerData.requestStatus,
               }}
-              isAdmin={isAdmin}
+              isAdmin={true}
             />
           </TabsContent>
 

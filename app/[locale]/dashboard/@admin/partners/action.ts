@@ -102,3 +102,67 @@ export async function getPartnerById(id: string) {
 
   return partner;
 }
+
+export async function getPartnerDetails(slug: string) {
+  const session = await import("@/lib/auth/server").then(m => m.getSessionServer());
+
+  if (!session?.user) {
+    throw new Error("Unauthorized");
+  }
+
+  const partner = await prisma.partner.findUnique({
+    where: { slug },
+    include: {
+      partnerships: {
+        include: {
+          document: true,
+          requestor: true,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      },
+      requestor: true,
+    },
+  });
+
+  if (!partner) {
+    throw new Error("Partner not found");
+  }
+
+  return partner;
+}
+
+export async function getPartnerActivities(
+  partnerId: string,
+  _page: number = 1,
+  pageSize: number = 10
+) {
+  const session = await import("@/lib/auth/server").then(m => m.getSessionServer());
+
+  if (!session?.user) {
+    throw new Error("Unauthorized");
+  }
+
+  const activities = await prisma.partnership.findMany({
+    where: { partnerId },
+    include: {
+      students: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
+  const total = await prisma.partnership.count({
+    where: { partnerId },
+  });
+
+  return {
+    activities,
+    total,
+    pageSize,
+    totalPages: Math.ceil(total / pageSize),
+  };
+}
+

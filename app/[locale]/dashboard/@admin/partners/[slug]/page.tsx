@@ -56,16 +56,32 @@ export default async function AdminPartnerDetailPage({
           </Button>
 
           <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <Building2Icon className="h-8 w-8 text-muted-foreground" />
-              <div>
+            <div className="flex items-start gap-4">
+              <div className="rounded-lg p-3">
+                <Building2Icon className="h-8 w-8" />
+              </div>
+              <div className="space-y-2">
                 <h1 className="text-3xl font-bold">{partnerData.name}</h1>
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center gap-2">
                   <Badge variant="outline">{categoryLabel}</Badge>
                   <span className="text-sm text-muted-foreground">
                     📍 {partnerData.country}
                   </span>
                 </div>
+              </div>
+              <div className="ml-auto">
+                <Badge
+                  variant="outline"
+                  className={
+                    partnerData.requestStatus === "Approved"
+                      ? "bg-status-success text-status-success-foreground"
+                      : partnerData.requestStatus === "Rejected"
+                        ? "bg-status-error text-status-error-foreground"
+                        : "bg-muted text-muted-foreground"
+                  }
+                >
+                  {partnerData.requestStatus}
+                </Badge>
               </div>
             </div>
           </div>
@@ -102,7 +118,7 @@ export default async function AdminPartnerDetailPage({
                 cpEmail: partnerData.cpEmail,
                 cpPhoneNumber: partnerData.cpPhoneNumber,
                 about: partnerData.about,
-                requestStatus: partnerData.requestStatus,
+                requestStatus: null,
               }}
               isAdmin={true}
             />

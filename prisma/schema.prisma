@@ -178,8 +178,8 @@ model Partnership {
   requestorId String
   requestor   User   @relation(fields: [requestorId], references: [id])
 
-  document Document?
-  students Student[]
+  documents Document[]
+  students  Student[]
 
   @@index([requestorId, partnerId])
   @@index([activityName])
@@ -210,9 +210,9 @@ model Document {
   annotations DocumentAnnotation[]
 
   partnershipId String
-  partnership   Partnership @relation(fields: [partnershipId], references: [id])
+  partnership   Partnership @relation(fields: [partnershipId], references: [id], onDelete: Cascade)
 
-  @@unique([partnershipId])
+  @@index([partnershipId])
   @@index([description])
   @@map("document")
 }

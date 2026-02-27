@@ -223,10 +223,13 @@ model DocumentAnnotation {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  page      Int
-  content   String @db.Text
-  positionX Float
-  positionY Float
+  pageNumber Int
+  content    String @db.Text
+  positionX  Float
+  positionY  Float
+  width      Float
+  height     Float
+  type       String @default("comment") // "highlight" | "comment"
 
   documentId String
   document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
@@ -234,6 +237,8 @@ model DocumentAnnotation {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([documentId])
+  @@index([pageNumber])
   @@map("document_annotations")
 }
 

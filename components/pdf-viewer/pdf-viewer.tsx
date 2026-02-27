@@ -9,10 +9,13 @@ import {
   ZoomOutIcon,
   MaximizeIcon,
   MinusIcon,
+  AlertCircleIcon,
+  RotateCcwIcon,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { cn } from "@/lib/utils"
 
 // Set up PDF.js worker
@@ -65,7 +68,33 @@ export function PDFViewer({
 
   // Handle document load error
   const onDocumentLoadError = useCallback((error: Error) => {
-    setError(`Failed to load PDF: ${error.message}`)
+    const errorMessage =
+      error?.message || "Failed to load PDF document. Please try again."
+
+    // Categorize error
+    if (
+      errorMessage.includes("404") ||
+      errorMessage.includes("not found")
+    ) {
+      setError(
+        "Document not found. The file may have been deleted or is unavailable."
+      )
+    } else if (errorMessage.includes("network")) {
+      setError(
+        "Network error while loading document. Please check your connection."
+      )
+    } else if (
+      errorMessage.includes("corrupt") ||
+      errorMessage.includes("malformed")
+    ) {
+      setError("The PDF file appears to be corrupted. Please upload a new version.")
+    } else if (errorMessage.includes("format") || errorMessage.includes("type")) {
+      setError(
+        "Invalid file format. Please ensure you are uploading a valid PDF file."
+      )
+    } else {
+      setError(errorMessage)
+    }
     setIsLoading(false)
   }, [])
 
@@ -215,9 +244,23 @@ export function PDFViewer({
 
             {/* Document Info */}
             {error && (
-              <div className="text-sm text-status-error bg-status-error/10 px-3 py-2 rounded">
-                {error}
-              </div>
+              <Alert variant="destructive">
+                <AlertCircleIcon className="h-4 w-4" />
+                <AlertTitle>Error Loading Document</AlertTitle>
+                <AlertDescription className="mt-2">{error}</AlertDescription>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="mt-3"
+                  onClick={() => {
+                    setError(null)
+                    setIsLoading(true)
+                  }}
+                >
+                  <RotateCcwIcon className="mr-2 h-4 w-4" />
+                  Retry
+                </Button>
+              </Alert>
             )}
 
             {isLoading && (
@@ -242,8 +285,25 @@ export function PDFViewer({
               <p className="mt-2">Loading PDF document...</p>
             </div>
           ) : error ? (
-            <div className="text-center text-status-error p-8">
-              <p>{error}</p>
+            <div className="text-center space-y-4 py-8">
+              <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-status-error/10">
+                <AlertCircleIcon className="h-6 w-6 text-status-error" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-foreground">Failed to Load Document</h3>
+                <p className="text-sm text-muted-foreground mt-1">{error}</p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setError(null)
+                  setIsLoading(true)
+                }}
+              >
+                <RotateCcwIcon className="mr-2 h-4 w-4" />
+                Try Again
+              </Button>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-4">
@@ -254,7 +314,19 @@ export function PDFViewer({
                 loading={
                   <div className="text-muted-foreground">Loading PDF...</div>
                 }
-                error={<div className="text-status-error">Error loading PDF</div>}
+                error={
+                  <div className="text-center space-y-4 py-8">
+                    <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-status-error/10">
+                      <AlertCircleIcon className="h-6 w-6 text-status-error" />
+                    </div>
+                    <div>
+                      <h3 className="font-semibold text-foreground">Unable to Load PDF</h3>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        The document could not be rendered
+                      </p>
+                    </div>
+                  </div>
+                }
               >
                 <Page
                   pageNumber={currentPage}

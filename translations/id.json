@@ -416,6 +416,15 @@
         "cancel": "Batal",
         "save": "Simpan",
         "saving": "Menyimpan..."
+      },
+      "detail": {
+        "back_to_list": "Kembali ke Mitra",
+        "edit_partner": "Edit Mitra",
+        "tabs": {
+          "overview": "Ringkasan",
+          "mous": "MoU",
+          "activities": "Kegiatan"
+        }
       }
     },
     "partnership": {

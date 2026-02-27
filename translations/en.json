@@ -488,6 +488,15 @@
         "cancel": "Cancel",
         "save": "Save",
         "saving": "Saving..."
+      },
+      "detail": {
+        "back_to_list": "Back to Partners",
+        "edit_partner": "Edit Partner",
+        "tabs": {
+          "overview": "Overview",
+          "mous": "MoUs",
+          "activities": "Activities"
+        }
       }
     },
     "partnership": {

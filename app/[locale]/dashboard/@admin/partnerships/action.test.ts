@@ -29,7 +29,7 @@ describe("Admin Partnerships Actions", () => {
         const hasSearchTerm = result.partnerships.some(
           (p) =>
             p.activityName.includes("University") ||
-            p.document?.description?.includes("University")
+            (p.document?.description?.includes?.("University") ?? false)
         );
         expect(hasSearchTerm).toBe(true);
       }
@@ -113,7 +113,7 @@ describe("Admin Partnerships Actions", () => {
       expect(result.pagination.hasNext).toBeDefined();
       expect(result.pagination.hasPrev).toBeDefined();
 
-      if (result.partnerships.total > 5) {
+      if (result.pagination.total > 5) {
         expect(result.pagination.hasNext).toBe(true);
       }
     });

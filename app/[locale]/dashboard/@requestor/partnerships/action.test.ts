@@ -26,9 +26,7 @@ describe("Requestor Partnerships Actions", () => {
       expect(result.partnerships).toBeDefined()
       if (result.partnerships.length > 0) {
         const hasSearchTerm = result.partnerships.some(
-          (p) =>
-            p.activityName.includes("University") ||
-            p.document?.description?.includes("University")
+          (p) => p.activityName.includes("University")
         )
         expect(hasSearchTerm).toBe(true)
       }

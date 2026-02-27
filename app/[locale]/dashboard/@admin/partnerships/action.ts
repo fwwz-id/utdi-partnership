@@ -171,3 +171,27 @@ export async function getPartnershipById(id: string) {
     throw error;
   }
 }
+
+export async function getPartnershipDetails(slug: string) {
+  const session = await import("@/lib/auth/server").then(m => m.getSessionServer());
+
+  if (!session?.user || !["Admin", "Moderator"].includes(session.user.role)) {
+    throw new Error("Unauthorized");
+  }
+
+  const partnership = await prisma.partnership.findUnique({
+    where: { slug },
+    include: {
+      partner: true,
+      document: true,
+      requestor: true,
+      students: true,
+    },
+  });
+
+  if (!partnership) {
+    throw new Error("Partnership not found");
+  }
+
+  return partnership;
+}

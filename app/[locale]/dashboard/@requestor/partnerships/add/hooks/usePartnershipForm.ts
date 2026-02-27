@@ -80,7 +80,22 @@ const schema = z4
     partnerRepresentativePosition: z4.string().min(3, {
       error: "Partner representative job position name must be at least 3 characters long",
     }),
-    document: z4.file().mime(["application/pdf"]).max(FIVE_MB_IN_BYTES).array(),
+    documents: z4
+      .array(
+        z4.object({
+          type: z4.enum(DOCUMENT_TYPE_DETAILED_KEYS as [DocumentTypeDetailedKeys, ...DocumentTypeDetailedKeys[]]),
+          file: z4.file().mime(["application/pdf"]).max(FIVE_MB_IN_BYTES),
+        })
+      )
+      .min(1, { error: "At least one document is required" })
+      .max(5, { error: "Maximum 5 documents allowed" })
+      .refine(
+        (docs) => {
+          const types = docs.map(d => d.type);
+          return types.length === new Set(types).size;
+        },
+        { error: "Duplicate document types are not allowed" }
+      ),
     notes: z4.string().optional(),
   })
   .refine((data) => data.proposedAt < data.endedAt, {
@@ -124,6 +139,7 @@ export function usePartnershipForm() {
       campusRepresentativeName: "",
       partnerRepresentativeName: "",
       partnerRepresentativePosition: "",
+      documents: [],
     },
   });
 

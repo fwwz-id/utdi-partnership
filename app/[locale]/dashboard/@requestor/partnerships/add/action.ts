@@ -27,63 +27,71 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
             throw new Error("Partner not found");
         }
 
-        const pdf = input.document[0];
-        const pdfBuffer = await pdf.arrayBuffer();
-        const key = `documents/${session.user.id}/${Date.now()}-${input.type}-${pdf.name}`
+        // Upload all documents to S3 and prepare document records
+        const documentRecords = await Promise.all(
+            input.documents.map(async (doc) => {
+                const pdfBuffer = await doc.file.arrayBuffer();
+                const key = `documents/${session.user.id}/${Date.now()}-${doc.type}-${doc.file.name}`;
 
-        console.log("PDF Buffer Size:", pdfBuffer.byteLength);
-        console.log("PDF blob: ", pdf)
-        console.log("Uploading document to S3 with key:", key);
+                console.log("PDF Buffer Size:", pdfBuffer.byteLength);
+                console.log("Uploading document to S3 with key:", key);
 
-        // Upload PDF to S3
-        await createObject({
-            Bucket: env.S3_BUCKET_NAME,
-            Key: key,
-            Body: Buffer.from(pdfBuffer),
-            ContentType: pdf.type
-        });
+                // Upload PDF to S3
+                await createObject({
+                    Bucket: env.S3_BUCKET_NAME,
+                    Key: key,
+                    Body: Buffer.from(pdfBuffer),
+                    ContentType: doc.file.type
+                });
 
-        const document = await prisma.document.create({
+                return {
+                    type: doc.type as DocumentType,
+                    filename: doc.file.name,
+                    mimeType: doc.file.type,
+                    path: key,
+                    size: pdfBuffer.byteLength,
+                };
+            })
+        );
+
+        // Create partnership with all documents
+        const partnership = await prisma.partnership.create({
             data: {
-                type: input.type as DocumentType,
-                filename: pdf.name,
-                mimeType: pdf.type,
-                path: key,
-                size: pdfBuffer.byteLength,
-                partnership: {
-                    create: {
-                        slug: slugify(input.activityName),
-                        activityName: input.activityName,
-                        activityLocation: input.activityLocation,
-                        activityFormat: input.activityFormat,
-                        activityOutput: input.activityOutput,
-                        status: PartnershipStatus.Draft,
-                        startedAt: new Date(input.proposedAt),
-                        endedAt: new Date(input.endedAt),
-                        activatedAt: null,
-                        faculty: input.faculty,
-                        campusRepresentativeName: input.campusRepresentativeName,
-                        partnerRepresentativeName: input.partnerRepresentativeName,
-                        partnerRepresentativePosition: input.partnerRepresentativePosition,
-                        requestor: {
-                            connect: { id: session.user.id }
-                        },
-                        partner: {
-                            connect: { id: partner.id }
-                        }
+                slug: slugify(input.activityName),
+                activityName: input.activityName,
+                activityLocation: input.activityLocation,
+                activityFormat: input.activityFormat,
+                activityOutput: input.activityOutput,
+                status: PartnershipStatus.Draft,
+                startedAt: new Date(input.proposedAt),
+                endedAt: new Date(input.endedAt),
+                activatedAt: null,
+                faculty: input.faculty,
+                campusRepresentativeName: input.campusRepresentativeName,
+                partnerRepresentativeName: input.partnerRepresentativeName,
+                partnerRepresentativePosition: input.partnerRepresentativePosition,
+                requestor: {
+                    connect: { id: session.user.id }
+                },
+                partner: {
+                    connect: { id: partner.id }
+                },
+                documents: {
+                    createMany: {
+                        data: documentRecords
                     }
                 }
-                // url: `/uploads/${pdf.name}`, // In real scenario, upload to cloud storage and get the URL
             },
             select: {
                 id: true,
-                partnership: {
+                slug: true,
+                documents: {
                     select: { id: true }
-                },
+                }
             }
-        })
+        });
 
-        return document;
+        return partnership;
 
     } catch {
 

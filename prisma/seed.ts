@@ -258,6 +258,27 @@ async function seed() {
                 console.log(c.green(`👤 User created: ${user.email} (${user.role})`))
             }
         }
+    } else {
+        // No reset - just create user and optionally seed data
+        console.log(c.cyan(`\n👤 Creating user...`));
+        const user = await createUser(args.email, args.name, args.role as UserRole);
+
+        if (!args.skipSeed) {
+            console.log(c.cyan(`\n📊 Generating seed data...`));
+            const generated = await generateData()
+            
+            console.log('\n');
+            console.log(c.green(`✅ Seeding completed successfully!`))
+            console.log(c.green(`\n📈 Generated:`))
+            console.log(c.green(`   • Users: ${generated.users}`))
+            console.log(c.green(`   • Partners: ${generated.partners}`))
+            console.log(c.green(`   • Partnerships: ${generated.partnerships}`))
+            console.log(c.green(`   • Documents: ${generated.documents}`))
+            console.log(c.green(`\n👤 Primary user: ${user.email} (${user.role})`))
+        } else {
+            console.log(c.green(`\n✅ User created successfully!`))
+            console.log(c.green(`👤 User: ${user.email} (${user.role})`))
+        }
     }
 }
 

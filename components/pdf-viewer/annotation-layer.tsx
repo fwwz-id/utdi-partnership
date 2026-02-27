@@ -28,7 +28,7 @@ export type Annotation = {
 
 export type AnnotationLayerProps = {
   annotations: Annotation[]
-  currentPage: number
+  currentPage?: number
   pageWidth: number
   pageHeight: number
   onAnnotationDelete?: (id: string) => void
@@ -37,7 +37,7 @@ export type AnnotationLayerProps = {
 
 export function AnnotationLayer({
   annotations,
-  currentPage,
+  currentPage = 1,
   pageWidth,
   pageHeight,
   onAnnotationDelete,

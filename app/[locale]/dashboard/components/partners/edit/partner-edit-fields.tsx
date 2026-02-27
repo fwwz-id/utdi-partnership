@@ -3,15 +3,42 @@
 import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 
-import { FieldDescription, FieldGroup, FieldLegend, FieldSet } from "@/components/ui/field";
-import { FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  FieldDescription,
+  FieldGroup,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+} from "@/components/ui/field";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Command, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import {
+  Command,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { CountryName } from "@/lib/services";
 
 import {
@@ -28,13 +55,13 @@ export function PartnerEditFields({ countries }: PartnerEditFieldsProps) {
   const [isCountryOpen, setIsCountryOpen] = useState(false);
 
   return (
-    <FieldSet>
-      <FieldGroup>
+    <div className="space-y-4">
+      <FieldSet>
         <FieldLegend>Basic Information</FieldLegend>
         <FieldDescription>
           Update the partner&apos;s basic information and contact details
         </FieldDescription>
-
+        <FieldGroup>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Institution Name */}
           <FormField
@@ -176,14 +203,17 @@ export function PartnerEditFields({ countries }: PartnerEditFieldsProps) {
             </FormItem>
           )}
         />
-      </FieldGroup>
+        </FieldGroup>
+      </FieldSet>
 
       {/* Contact Person Information */}
-      <FieldGroup>
+      <FieldSeparator className="my-2" />
+      <FieldSet>
         <FieldLegend>Contact Person Information</FieldLegend>
         <FieldDescription>
           Update the main contact person at the partner institution
         </FieldDescription>
+        <FieldGroup>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Contact Name */}
@@ -248,5 +278,6 @@ export function PartnerEditFields({ countries }: PartnerEditFieldsProps) {
         </div>
       </FieldGroup>
     </FieldSet>
+    </div>
   );
 }

@@ -97,7 +97,7 @@ export async function getPartnerDetails(slug: string) {
         include: {
             partnerships: {
                 include: {
-                    document: true,
+                    documents: true,
                     requestor: true,
                 },
                 orderBy: {

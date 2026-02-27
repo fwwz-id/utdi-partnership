@@ -34,14 +34,16 @@ export async function getPartnerships(params: GetPartnershipsParams = {}) {
     where.OR = [
       { activityName: { contains: search } },
       { activityFormat: { contains: search } },
-      { document: { description: { contains: search } } },
+      { documents: { some: { description: { contains: search } } } },
     ];
   }
 
   // Document status filter
   if (documentStatus) {
-    where.document = {
-      status: documentStatus,
+    where.documents = {
+      some: {
+        status: documentStatus,
+      }
     };
   }
 
@@ -84,12 +86,15 @@ export async function getPartnerships(params: GetPartnershipsParams = {}) {
               country: true,
             },
           },
-          document: {
+          documents: {
             select: {
               id: true,
               type: true,
               status: true,
               description: true,
+            },
+            orderBy: {
+              createdAt: "asc",
             },
           },
           requestor: {
@@ -138,12 +143,15 @@ export async function getPartnershipById(id: string) {
             category: true,
           },
         },
-        document: {
+        documents: {
           select: {
             id: true,
             type: true,
             status: true,
             description: true,
+          },
+          orderBy: {
+            createdAt: "asc",
           },
         },
         requestor: {
@@ -183,7 +191,11 @@ export async function getPartnershipDetails(slug: string) {
     where: { slug },
     include: {
       partner: true,
-      document: true,
+      documents: {
+        orderBy: {
+          createdAt: "asc",
+        },
+      },
       requestor: true,
       students: true,
     },

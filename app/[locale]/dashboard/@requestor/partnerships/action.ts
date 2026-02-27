@@ -82,7 +82,7 @@ export async function getPartnerships(params: GetPartnershipsParams = {}) {
             category: true,
           },
         },
-        document: {
+        documents: {
           select: {
             id: true,
             type: true,
@@ -90,6 +90,9 @@ export async function getPartnerships(params: GetPartnershipsParams = {}) {
             filename: true,
             createdAt: true,
             updatedAt: true,
+          },
+          orderBy: {
+            createdAt: "asc",
           },
         },
         requestor: {
@@ -139,7 +142,7 @@ export async function getPartnershipById(slug: string) {
           cpPhoneNumber: true,
         },
       },
-      document: {
+      documents: {
         select: {
           id: true,
           type: true,
@@ -151,6 +154,9 @@ export async function getPartnershipById(slug: string) {
           mimeType: true,
           createdAt: true,
           updatedAt: true,
+        },
+        orderBy: {
+          createdAt: "asc",
         },
       },
       requestor: {
@@ -192,7 +198,11 @@ export async function getPartnershipDetails(slug: string) {
     where: { slug },
     include: {
       partner: true,
-      document: true,
+      documents: {
+        orderBy: {
+          createdAt: "asc",
+        },
+      },
       requestor: true,
       students: true,
     },

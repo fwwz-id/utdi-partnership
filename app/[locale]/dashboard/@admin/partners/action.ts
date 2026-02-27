@@ -91,7 +91,11 @@ export async function getPartnerById(id: string) {
     include: {
       partnerships: {
         include: {
-          document: true,
+          documents: {
+            orderBy: {
+              createdAt: "asc" as const,
+            },
+          },
         },
         orderBy: {
           createdAt: "desc",
@@ -115,7 +119,11 @@ export async function getPartnerDetails(slug: string) {
     include: {
       partnerships: {
         include: {
-          document: true,
+          documents: {
+            orderBy: {
+              createdAt: "asc" as const,
+            },
+          },
           requestor: true,
         },
         orderBy: {

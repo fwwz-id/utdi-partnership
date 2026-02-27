@@ -4,6 +4,8 @@ import type { DefaultFormFieldsProps } from "../partnership-submission-form";
 
 import { memo } from "react";
 import { useAtom } from "jotai";
+import { Plus, Trash2 } from "lucide-react";
+import { useFieldArray } from "react-hook-form";
 
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,6 +25,7 @@ import {
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Dropzone,
   DropzoneContent,
@@ -41,8 +44,19 @@ import { submitting } from "../../atoms";
 
 const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
   const form = useMouSubmissionForm();
-
   const [isLoading] = useAtom(submitting);
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "documents",
+  });
+
+  const handleAddDocument = () => {
+    append({
+      type: "MoU" as DocumentTypeDetailedKeys,
+      file: new File([], ""),
+    });
+  };
 
   return (
     <Card>
@@ -51,60 +65,139 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
           <FieldSet>
             <FieldLegend>Upload Documents</FieldLegend>
             <FieldDescription>
-              Upload the partnership document and any additional notes
+              Upload the partnership documents and any additional notes. You can add up to 5 documents of different types.
             </FieldDescription>
           </FieldSet>
           <FieldGroup>
-            <FormField
-              control={form.control}
-              name="type"
-              render={({ field, fieldState }) => (
-                <FormItem>
-                  <FormLabel>Type of Document</FormLabel>
-                  <FormControl>
-                    <Select required {...field} onValueChange={field.onChange}>
-                      <SelectTrigger className="w-full">
-                        <SelectValue placeholder="Select type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {DOCUMENT_TYPE_DETAILED_KEYS.map((key) => (
-                          <SelectItem key={key} value={key}>
-                            {DOCUMENT_TYPE_DETAILED[key as DocumentTypeDetailedKeys]}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-                  {fieldState.error && (
-                    <FormMessage>{fieldState.error.message}</FormMessage>
-                  )}
-                </FormItem>
+            {/* Documents Array */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <FormLabel className="text-base font-semibold">
+                  Partnership Documents
+                </FormLabel>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAddDocument}
+                  disabled={fields.length >= 5}
+                  className="gap-2"
+                >
+                  <Plus className="h-4 w-4" />
+                  Add Document
+                </Button>
+              </div>
+
+              {duplicateTypes.size > 0 && (
+                <Alert className="border-yellow-200 bg-yellow-50">
+                  <AlertDescription className="text-sm text-yellow-800">
+                    Warning: You are adding multiple documents of the same type. Consider uploading different document types.
+                  </AlertDescription>
+                </Alert>
               )}
-            />
-            <FormField
-              control={form.control}
-              name="document"
-              render={({ field, fieldState }) => (
-                <FormItem>
-                  <FormControl>
-                    <Dropzone
-                      className="hover:bg-primary/5 text-foreground hover:text-foreground"
-                      onDrop={(files) => field.onChange(files)}
-                      accept={{ "application/pdf": [".pdf"] }}
-                      maxSize={FIVE_MB_IN_BYTES}
-                      multiple={false}
-                      src={field.value}
-                    >
-                      <DropzoneContent />
-                      <DropzoneEmptyState />
-                    </Dropzone>
-                  </FormControl>
-                  {fieldState.error && (
-                    <FormMessage>{fieldState.error.message}</FormMessage>
-                  )}
-                </FormItem>
+
+              {fields.length === 0 ? (
+                <Alert className="border-blue-200 bg-blue-50">
+                  <AlertDescription className="text-sm text-blue-800">
+                    Please add at least one document to proceed with your partnership request.
+                  </AlertDescription>
+                </Alert>
+              ) : (
+                fields.map((field, index) => (
+                  <div
+                    key={field.id}
+                    className="flex gap-3 rounded-lg border border-gray-200 bg-gray-50 p-4"
+                  >
+                    <div className="flex-1 space-y-3">
+                      {/* Document Type Select */}
+                      <FormField
+                        control={form.control}
+                        name={`documents.${index}.type`}
+                        render={({ field: selectField, fieldState }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm">
+                              Document Type
+                            </FormLabel>
+                            <Select
+                              value={selectField.value}
+                              onValueChange={selectField.onChange}
+                            >
+                              <FormControl>
+                                <SelectTrigger className="h-9">
+                                  <SelectValue />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {DOCUMENT_TYPE_DETAILED_KEYS.map((type) => (
+                                  <SelectItem key={type} value={type}>
+                                    {DOCUMENT_TYPE_DETAILED[type]}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            {fieldState.error && (
+                              <FormMessage>{fieldState.error.message}</FormMessage>
+                            )}
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* File Upload */}
+                      <FormField
+                        control={form.control}
+                        name={`documents.${index}.file`}
+                        render={({ field: fileField, fieldState }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm">PDF File</FormLabel>
+                            <FormControl>
+                              <Dropzone
+                                className="hover:bg-primary/5 text-foreground hover:text-foreground"
+                                onDrop={(files) => {
+                                  if (files && files.length > 0) {
+                                    fileField.onChange(files[0]);
+                                  }
+                                }}
+                                accept={{ "application/pdf": [".pdf"] }}
+                                maxSize={FIVE_MB_IN_BYTES}
+                                multiple={false}
+                              >
+                                <DropzoneContent />
+                                <DropzoneEmptyState />
+                              </Dropzone>
+                            </FormControl>
+                            {fieldState.error && (
+                              <FormMessage>{fieldState.error.message}</FormMessage>
+                            )}
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    {/* Remove Button */}
+                    <div className="flex items-start pt-8">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => remove(index)}
+                        className="h-9 w-9 text-red-600 hover:bg-red-50 hover:text-red-700"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        <span className="sr-only">Delete document</span>
+                      </Button>
+                    </div>
+                  </div>
+                ))
               )}
-            />
+            </div>
+
+            {form.formState.errors.documents && (
+              <FormMessage className="text-red-600">
+                {form.formState.errors.documents.message}
+              </FormMessage>
+            )}
+
+            {/* Notes Field */}
             <FormField
               control={form.control}
               name="notes"
@@ -141,4 +234,3 @@ export const MemoizedDocumentUploadFields = /*#__PURE__*/ memo(
   DocumentUploadFields
 );
 MemoizedDocumentUploadFields.displayName = "DocumentUploadFields";
-

@@ -127,6 +127,23 @@ The partnership form demonstrates the complete pattern:
 4. Display validation errors with user-friendly messages
 5. Show success/error alerts
 
+## UI Components & Documentation References
+
+### Shadcn/ui Components
+- **Always consult shadcn documentation** when using UI components from `components/ui/`.
+- Reference implementation examples and usage patterns from the official shadcn/ui docs.
+- Check `knowledge/shadcn` file for cached documentation and component patterns.
+- For new components, follow the exact patterns shown in shadcn examples (props, variants, composition).
+- Use the `cn()` utility for conditional classes as demonstrated in shadcn docs.
+
+### Library Documentation
+- **Check `knowledge/` directory first** for library documentation and patterns before implementing features.
+- Current documentation available:
+  - `knowledge/shadcn` - Shadcn/ui component usage and patterns
+  - Additional library docs will be added as the project grows
+- If documentation is missing, implement following official library docs and update `knowledge/` accordingly.
+- Always prefer documented patterns over custom implementations.
+
 Dashboard Feature Patterns
 Dashboard features follow a consistent structure using Next.js parallel routes (`@admin`, `@requestor`):
 

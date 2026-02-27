@@ -112,7 +112,8 @@ export function usePartnershipForm() {
       partnerCPName: "",
       partnerCPContact: "",
       partnerCPPosition: "",
-      partnerWebsite: undefined,
+      // don't use undefined, you'll get error of change an uncontrolled to controlled input.
+      partnerWebsite: "",
       activityName: "",
       activityLocation: "",
       activityFormat: "",

@@ -2,7 +2,7 @@ name: oia-utdi
 
 services:
   web:
-    image: oia.utdi.web
+    image: localhost/oia-utdi-web:latest
     build:
       context: ../
       dockerfile: docker/Containerfile

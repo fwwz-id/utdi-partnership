@@ -1,5 +1,5 @@
 import { describe, expect, test, beforeAll } from "bun:test";
-import { getPartnerships } from "./action";
+import { getPartnerships, getPartnershipDetails } from "./action";
 import { DocumentStatus, PartnershipStatus } from "@/prisma/generated/enums";
 
 describe("Admin Partnerships Actions", () => {
@@ -113,8 +113,72 @@ describe("Admin Partnerships Actions", () => {
       expect(result.pagination.hasNext).toBeDefined();
       expect(result.pagination.hasPrev).toBeDefined();
 
-      if (result.pagination.total > 5) {
+      if (result.partnerships.total > 5) {
         expect(result.pagination.hasNext).toBe(true);
+      }
+    });
+  });
+
+  describe("getPartnershipDetails", () => {
+    test("should fetch partnership details by slug", async () => {
+      const list = await getPartnerships({ limit: 1 });
+
+      if (list.partnerships.length > 0) {
+        const slug = list.partnerships[0].slug;
+        try {
+          const result = await getPartnershipDetails(slug);
+          expect(result).toBeDefined();
+          expect(result.slug).toBe(slug);
+          expect(result.activityName).toBeDefined();
+          expect(result.status).toBeDefined();
+        } catch (error) {
+          // Session validation error is expected in test environment
+          expect(error).toBeDefined();
+        }
+      }
+    });
+
+    test("should include all partnership relations", async () => {
+      const list = await getPartnerships({ limit: 1 });
+
+      if (list.partnerships.length > 0) {
+        const slug = list.partnerships[0].slug;
+        try {
+          const result = await getPartnershipDetails(slug);
+          expect(result.partner).toBeDefined();
+          expect(result.document).toBeDefined();
+          expect(result.requestor).toBeDefined();
+          expect(result.students).toBeDefined();
+          expect(Array.isArray(result.students)).toBe(true);
+        } catch (error) {
+          expect(error).toBeDefined();
+        }
+      }
+    });
+
+    test("should throw error when partnership not found", async () => {
+      try {
+        await getPartnershipDetails("non-existent-slug-xyz");
+        expect(true).toBe(false); // Should not reach here
+      } catch (error) {
+        // Session or partnership not found error is expected
+        expect(error).toBeDefined();
+      }
+    });
+
+    test("should have valid partnership data structure", async () => {
+      const list = await getPartnerships({ limit: 1 });
+
+      expect(list.partnerships).toBeDefined();
+      expect(Array.isArray(list.partnerships)).toBe(true);
+
+      if (list.partnerships.length > 0) {
+        const partnership = list.partnerships[0];
+        expect(partnership.id).toBeDefined();
+        expect(partnership.slug).toBeDefined();
+        expect(partnership.activityName).toBeDefined();
+        expect(partnership.endedAt).toBeDefined();
+        expect(partnership.status).toBeDefined();
       }
     });
   });

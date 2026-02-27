@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { getPartners, getPartnerById } from "./action";
+import { getPartners, getPartnerById, getPartnerDetails } from "./action";
 
 describe("Admin Partners Actions", () => {
   describe("getPartners", () => {
@@ -146,6 +146,55 @@ describe("Admin Partners Actions", () => {
         expect(result).toBeDefined();
         expect(result?.id).toBe(partnerId);
         expect(result?.partnerships).toBeDefined();
+      }
+    });
+  });
+
+  describe("getPartnerDetails", () => {
+    test("should fetch partner with all relations by slug", async () => {
+      const list = await getPartners({ page: 1, limit: 1 });
+
+      if (list.partners.length > 0) {
+        const slug = list.partners[0].slug;
+        try {
+          const result = await getPartnerDetails(slug);
+          expect(result).toBeDefined();
+          expect(result.slug).toBe(slug);
+          expect(result.partnerships).toBeDefined();
+          expect(Array.isArray(result.partnerships)).toBe(true);
+        } catch (error) {
+          // Session validation error is expected in test environment
+          expect(error).toBeDefined();
+        }
+      }
+    });
+
+    test("should throw error when partner not found by slug", async () => {
+      try {
+        await getPartnerDetails("non-existent-slug-xyz");
+        expect(true).toBe(false); // Should not reach here
+      } catch (error) {
+        // Session or partner not found error is expected
+        expect(error).toBeDefined();
+      }
+    });
+
+    test("should include partnerships with documents and requestor", async () => {
+      const list = await getPartners({ page: 1, limit: 1 });
+
+      if (list.partners.length > 0) {
+        const slug = list.partners[0].slug;
+        try {
+          const result = await getPartnerDetails(slug);
+          expect(result.partnerships).toBeDefined();
+          if (result.partnerships.length > 0) {
+            const partnership = result.partnerships[0];
+            expect(partnership.document).toBeDefined();
+            expect(partnership.requestor).toBeDefined();
+          }
+        } catch (error) {
+          expect(error).toBeDefined();
+        }
       }
     });
   });

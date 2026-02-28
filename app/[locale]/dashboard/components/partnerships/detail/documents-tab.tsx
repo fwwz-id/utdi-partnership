@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PDFViewer } from "@/components/pdf-viewer/pdf-viewer"
 import { AnnotationLayer } from "@/components/pdf-viewer/annotation-layer"
-import { ChevronDown, MessageSquare, Highlighter, Plus } from "lucide-react"
+import { ChevronDown, MessageSquare, Highlighter } from "lucide-react"
 import { DocumentSelector, getDefaultDocument } from "./document-selector"
 import { format } from "date-fns"
 import type { Document } from "@/prisma/generated/client"
@@ -113,8 +113,8 @@ export function DocumentsTab({
     <div className="space-y-4 md:space-y-6 w-full">
       {/* Document Selector Card - Only show if multiple documents */}
       {documents.length > 1 && (
-        <Card className="w-full">
-          <CardHeader className="pb-3">
+        <Card className="w-full gap-y-1">
+          <CardHeader>
             <CardTitle className="text-sm">Select Document</CardTitle>
           </CardHeader>
           <CardContent>
@@ -155,14 +155,6 @@ export function DocumentsTab({
               <div className="mt-3 space-y-1 text-xs text-muted-foreground">
                 <p>Uploaded: {format(new Date(selectedDocument.createdAt), "PPp")}</p>
               </div>
-            </div>
-            <div className="flex gap-2 shrink-0">
-              {isEditable && (
-                <Button size="sm" variant="outline" disabled className="gap-2">
-                  <Plus className="h-4 w-4" />
-                  Add Annotation
-                </Button>
-              )}
             </div>
           </div>
         </CardHeader>

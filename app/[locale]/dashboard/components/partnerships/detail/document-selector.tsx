@@ -76,7 +76,7 @@ export function DocumentSelector({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" className="w-full justify-between">
+        <Button variant="outline" className="w-full justify-between border-primary/50 hover:bg-transparent hover:text-foreground hover:border-primary">
           <div className="flex items-center gap-2">
             <FileText className="h-4 w-4" />
             <span className="text-sm font-medium">
@@ -91,7 +91,7 @@ export function DocumentSelector({
           <ChevronDown className="h-4 w-4 opacity-50" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-56">
+      <DropdownMenuContent align="start">
         {documents.map((doc) => (
           <DropdownMenuItem
             key={doc.id}

@@ -12,12 +12,24 @@ import {
 import type { Document } from "@/prisma/generated/client"
 
 // Document type priority for auto-selection
-const DOCUMENT_TYPE_PRIORITY: Record<string, number> = {
+export const DOCUMENT_TYPE_PRIORITY: Record<string, number> = {
   "MoU": 1,
   "MoA": 2,
   "IA": 3,
   "PKS": 4,
   "Supporting": 5,
+}
+
+// Get document with priority (MoU > MoA > IA > PKS > Supporting)
+export const getDefaultDocument = (documents: Document[]) => {
+  if (documents.length === 0) return null
+  
+  return documents.reduce((best, current) => {
+    const bestPriority = DOCUMENT_TYPE_PRIORITY[best.type as string] ?? 999
+    const currentPriority = DOCUMENT_TYPE_PRIORITY[current.type as string] ?? 999
+    
+    return currentPriority < bestPriority ? current : best
+  })
 }
 
 export type DocumentSelectorProps = {
@@ -37,26 +49,9 @@ export function DocumentSelector({
 }: DocumentSelectorProps) {
   const defaultSelectText = translations.selectDocument || "Select Document"
 
-  // Get document with priority (MoU > MoA > IA > PKS > Supporting)
-  const getDefaultDocument = () => {
-    if (documents.length === 0) return null
-    
-    return documents.reduce((best, current) => {
-      const bestPriority = DOCUMENT_TYPE_PRIORITY[best.type as string] ?? 999
-      const currentPriority = DOCUMENT_TYPE_PRIORITY[current.type as string] ?? 999
-      
-      return currentPriority < bestPriority ? current : best
-    })
-  }
-
   const selectedDocument = selectedDocumentId
     ? documents.find((d) => d.id === selectedDocumentId)
-    : getDefaultDocument()
-
-  // Trigger initial selection if not already selected
-  if (selectedDocument && !selectedDocumentId) {
-    onDocumentSelect(selectedDocument.id)
-  }
+    : getDefaultDocument(documents)
 
   if (documents.length === 0) {
     return (

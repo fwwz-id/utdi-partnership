@@ -1,15 +1,15 @@
 "use client"
 
-import { useState, useCallback, useMemo } from "react"
+import { useState, useCallback, useMemo, useEffect } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { PDFViewer } from "@/components/pdf-viewer/pdf-viewer"
 import { AnnotationLayer } from "@/components/pdf-viewer/annotation-layer"
-import { ChevronDown, MessageSquare, Highlighter } from "lucide-react"
-import { DocumentSelector } from "./document-selector"
-import { DocumentListItem } from "./document-list-item"
+import { ChevronDown, MessageSquare, Highlighter, Plus } from "lucide-react"
+import { DocumentSelector, getDefaultDocument } from "./document-selector"
+import { format } from "date-fns"
 import type { Document } from "@/prisma/generated/client"
 
 export type Annotation = {
@@ -42,6 +42,15 @@ export function DocumentsTab({
 }: DocumentsTabProps) {
   const [selectedDocumentId, setSelectedDocumentId] = useState<string>()
   const [expandedAnnotation, setExpandedAnnotation] = useState<string | null>(null)
+
+  // Initialize selected document on mount
+  useEffect(() => {
+    if (documents.length > 0 && !selectedDocumentId) {
+      const defaultDoc = getDefaultDocument(documents)
+      setSelectedDocumentId(defaultDoc.id)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []) // Only run once on mount
 
   // Get selected document or first document
   const selectedDocument = selectedDocumentId
@@ -100,57 +109,64 @@ export function DocumentsTab({
     <div className="space-y-4 md:space-y-6 w-full">
       {/* Document Selector - Only show if multiple documents */}
       {documents.length > 1 && (
-        <Card className="w-full">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm">Select Document</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <DocumentSelector
-              documents={documents}
-              selectedDocumentId={selectedDocumentId}
-              onDocumentSelect={setSelectedDocumentId}
-              translations={{ selectDocument: "Choose a document" }}
-            />
-          </CardContent>
-        </Card>
+        <div>
+          <label className="text-sm font-medium mb-2 block">Select Document</label>
+          <DocumentSelector
+            documents={documents}
+            selectedDocumentId={selectedDocumentId}
+            onDocumentSelect={setSelectedDocumentId}
+            translations={{ selectDocument: "Choose a document" }}
+          />
+        </div>
       )}
 
-      {/* Document Info Card - Mobile Optimized */}
-      <Card className="w-full">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base md:text-lg line-clamp-2 wrap-break-word">
-            {selectedDocument.filename}
-          </CardTitle>
-          <CardDescription className="space-y-2 text-xs md:text-sm">
-            <div className="flex flex-wrap gap-2 items-center">
-              <Badge variant="outline" className="text-xs">
-                {selectedDocument.type}
-              </Badge>
-              <Badge
-                variant={selectedDocument.status === "Approved" ? "default" : "secondary"}
-                className="text-xs"
-              >
-                {selectedDocument.status}
-              </Badge>
-            </div>
-            {selectedDocument.description && (
-              <p className="mt-2">{selectedDocument.description}</p>
-            )}
-          </CardDescription>
-        </CardHeader>
-      </Card>
-
-      {/* PDF Viewer with Annotations - Mobile Responsive */}
+      {/* Document Info + PDF Viewer - Combined Card */}
       <Card className="w-full overflow-hidden">
-        <CardContent className="p-0 relative">
+        <CardHeader className="bg-muted/50 border-b">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 flex-wrap mb-2">
+                <Badge variant="outline" className="text-sm font-semibold">
+                  {selectedDocument.type}
+                </Badge>
+                <Badge
+                  variant={selectedDocument.status === "Approved" ? "default" : "secondary"}
+                  className="text-sm"
+                >
+                  {selectedDocument.status}
+                </Badge>
+              </div>
+              <CardTitle className="text-base line-clamp-2">
+                {selectedDocument.filename}
+              </CardTitle>
+              {selectedDocument.description && (
+                <CardDescription className="mt-2 text-sm">
+                  {selectedDocument.description}
+                </CardDescription>
+              )}
+              <div className="mt-3 space-y-1 text-xs text-muted-foreground">
+                <p>Uploaded: {format(new Date(selectedDocument.createdAt), "PPp")}</p>
+              </div>
+            </div>
+            <div className="flex gap-2 shrink-0">
+              {isEditable && (
+                <Button size="sm" variant="outline" disabled className="gap-2">
+                  <Plus className="h-4 w-4" />
+                  Add Annotation
+                </Button>
+              )}
+            </div>
+          </div>
+        </CardHeader>
+
+        {/* PDF Viewer */}
+        <CardContent className="p-0">
           <div className="relative">
-            {/* PDF Viewer */}
             <div className="w-full overflow-x-auto">
               <PDFViewer
                 documentUrl={selectedDocument.path}
                 isEditable={isEditable}
                 onAnnotationModeChange={(enabled) => {
-                  // Will be implemented in Phase 4
                   console.log("Annotation mode:", enabled)
                 }}
               />
@@ -240,22 +256,6 @@ export function DocumentsTab({
             )}
           </CardContent>
         </Card>
-      )}
-
-      {/* Document List Below Viewer */}
-      {documents.length > 1 && (
-        <div className="space-y-3">
-          <h3 className="text-lg font-semibold">All Documents ({documents.length})</h3>
-          {documents.map((doc) => (
-            <DocumentListItem
-              key={doc.id}
-              document={doc}
-              annotationCount={documentAnnotations[doc.id]?.length || 0}
-              onView={() => setSelectedDocumentId(doc.id)}
-              isSelected={selectedDocumentId === doc.id}
-            />
-          ))}
-        </div>
       )}
     </div>
   )

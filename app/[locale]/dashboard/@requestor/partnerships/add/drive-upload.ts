@@ -1,27 +1,18 @@
 import { DocumentType } from "@/prisma/generated/enums"
-
-type DriveFileMetadata = {
-  id: string
-  name: string
-  mimeType: string
-  size?: string
-}
-
-type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
+import type { drive_v3 } from "@googleapis/drive"
 
 type UploadDrivePdfToS3Params = {
   userId: string
   driveFileUrl: string
   documentType: DocumentType
   bucketName: string
-  fetchImpl?: FetchLike
+  driveClient: drive_v3.Drive
   createObject: (input: {
     Bucket: string
     Key: string
     Body: Buffer
     ContentType: string
   }) => Promise<unknown>
-  getAccessToken: (userId: string) => Promise<string | null>
   now?: () => number
 }
 
@@ -69,9 +60,8 @@ export async function uploadDrivePdfToS3({
   driveFileUrl,
   documentType,
   bucketName,
-  fetchImpl = fetch,
+  driveClient,
   createObject: createObjectImpl,
-  getAccessToken,
   now = Date.now,
 }: UploadDrivePdfToS3Params) {
   const fileId = extractGoogleDriveFileId(driveFileUrl)
@@ -80,55 +70,58 @@ export async function uploadDrivePdfToS3({
     throw new Error("Invalid Google Drive file URL or file ID")
   }
 
-  const accessToken = await getAccessToken(userId)
-
-  if (!accessToken) {
-    throw new Error("Google access token not found")
-  }
-
-  const metadataResponse = await fetchImpl(
-    `https://www.googleapis.com/drive/v3/files/${fileId}?fields=id,name,mimeType,size`,
-    {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
+  // Fetch file metadata using googleapis/drive
+  let metadata: drive_v3.Schema$File
+  try {
+    const response = await driveClient.files.get(
+      {
+        fileId,
+        fields: "id, name, mimeType, size",
       },
-      cache: "no-store",
-    },
-  )
-
-  if (!metadataResponse.ok) {
+      {
+        responseType: "json",
+      }
+    )
+    metadata = response.data
+  } catch {
     throw new Error("Failed to fetch file metadata from Google Drive")
   }
 
-  const metadata = (await metadataResponse.json()) as DriveFileMetadata
+  if (!metadata.name) {
+    throw new Error("File name not found in metadata")
+  }
 
   if (metadata.mimeType !== "application/pdf") {
     throw new Error("Only PDF files are allowed")
   }
 
-  const fileResponse = await fetchImpl(
-    `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,
-    {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
+  // Download file using googleapis/drive
+  let fileBuffer: Buffer
+  try {
+    const response = await driveClient.files.get(
+      {
+        fileId,
+        alt: "media",
       },
-      cache: "no-store",
-    },
-  )
-
-  if (!fileResponse.ok) {
+      {
+        responseType: "arraybuffer",
+      }
+    )
+    fileBuffer = Buffer.isBuffer(response.data)
+      ? response.data
+      : Buffer.from(response.data as ArrayBuffer)
+  } catch {
     throw new Error("Failed to download file from Google Drive")
   }
 
-  const pdfBuffer = await fileResponse.arrayBuffer()
-  const fileSize = Number(metadata.size) || pdfBuffer.byteLength
+  const fileSize = metadata.size ? Number(metadata.size) : fileBuffer.byteLength
   const safeFilename = sanitizeFilename(metadata.name || `${fileId}.pdf`)
   const key = `documents/${userId}/${now()}-${documentType}-${fileId}-${safeFilename}`
 
   await createObjectImpl({
     Bucket: bucketName,
     Key: key,
-    Body: Buffer.from(pdfBuffer),
+    Body: fileBuffer,
     ContentType: "application/pdf",
   })
 

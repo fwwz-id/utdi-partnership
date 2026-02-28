@@ -32,7 +32,6 @@ describe("Google Picker Integration", () => {
 
     // Set global gapi after SDK loads
     const loadPromise = loadGooglePickerSDK({
-      apiKey: "test-key",
       clientId: "test-client",
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       document: mockDocument as any,
@@ -54,7 +53,6 @@ describe("Google Picker Integration", () => {
     mockBuilder.addView = mock(() => mockBuilder)
     mockBuilder.setAppId = mock(() => mockBuilder)
     mockBuilder.setCallback = mock(() => mockBuilder)
-    mockBuilder.setDeveloperKey = mock(() => mockBuilder)
     mockBuilder.build = mock(() => ({
       setVisible: mock(() => {}),
     }))
@@ -76,7 +74,6 @@ describe("Google Picker Integration", () => {
     openGooglePicker({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       gapi: mockGapi as unknown as any,
-      apiKey: "test-key",
       clientId: "test-client",
       onSelected,
     })
@@ -91,7 +88,6 @@ describe("Google Picker Integration", () => {
     mockBuilder.addView = mock(() => mockBuilder)
     mockBuilder.setAppId = mock(() => mockBuilder)
     mockBuilder.setOAuthToken = mock(() => mockBuilder)
-    mockBuilder.setDeveloperKey = mock(() => mockBuilder)
     mockBuilder.setCallback = mock((cb: (data: PickerCallbackData) => void) => {
       pickerCallback = cb
       return mockBuilder
@@ -115,7 +111,6 @@ describe("Google Picker Integration", () => {
     openGooglePicker({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       gapi: mockGapi as unknown as any,
-      apiKey: "test-key",
       clientId: "test-client",
       onSelected,
     })
@@ -150,7 +145,6 @@ describe("Google Picker Integration", () => {
     mockBuilder.addView = mock(() => mockBuilder)
     mockBuilder.setAppId = mock(() => mockBuilder)
     mockBuilder.setOAuthToken = mock(() => mockBuilder)
-    mockBuilder.setDeveloperKey = mock(() => mockBuilder)
     mockBuilder.setCallback = mock((cb: (data: PickerCallbackData) => void) => {
       pickerCallback = cb
       return mockBuilder
@@ -174,7 +168,6 @@ describe("Google Picker Integration", () => {
     openGooglePicker({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       gapi: mockGapi as unknown as any,
-      apiKey: "test-key",
       clientId: "test-client",
       onSelected,
     })

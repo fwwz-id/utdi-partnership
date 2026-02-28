@@ -1,5 +1,6 @@
 "use server";
 
+import { auth, drive } from "@googleapis/drive";
 import { prisma } from "@/prisma/client";
 
 import type { PartnershipSubmissionFormSchema } from "./hooks/usePartnershipForm"
@@ -25,6 +26,19 @@ async function getGoogleAccessTokenByUserId(userId: string) {
     })
 
     return account?.accessToken ?? null
+}
+
+function createDriveClient(accessToken: string) {
+    const authClient = new auth.OAuth2({
+        clientId: env.GOOGLE_CLIENT_ID,
+        clientSecret: env.GOOGLE_CLIENT_SECRET,
+    })
+
+    authClient.setCredentials({
+        access_token: accessToken,
+    })
+
+    return drive({ version: "v3", auth: authClient })
 }
 
 export async function getGoogleAccessToken() {
@@ -80,13 +94,20 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
                 }
 
                 if (doc.driveFileUrl) {
+                    const accessToken = await getGoogleAccessTokenByUserId(session.user.id)
+                    if (!accessToken) {
+                        throw new Error("Google access token not found")
+                    }
+
+                    const driveClient = createDriveClient(accessToken)
+
                     return uploadDrivePdfToS3({
                         userId: session.user.id,
                         driveFileUrl: doc.driveFileUrl,
                         documentType: doc.type as DocumentType,
                         bucketName: env.S3_BUCKET_NAME,
+                        driveClient,
                         createObject,
-                        getAccessToken: getGoogleAccessTokenByUserId,
                     })
                 }
 

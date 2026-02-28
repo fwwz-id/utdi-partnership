@@ -50,7 +50,7 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
   const form = useMouSubmissionForm();
   const [isLoading] = useAtom(submitting);
   const [pickerLoading, setPickerLoading] = useState(false);
-  const [pickerConfig, setPickerConfig] = useState<{ apiKey: string; clientId: string } | null>(null);
+  const [clientId, setClientId] = useState<string | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
 
   useEffect(() => {
@@ -58,7 +58,7 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
     const loadConfig = async () => {
       try {
         const config = await getPickerConfig();
-        setPickerConfig(config);
+        setClientId(config.clientId);
         
         // Get Google access token for current user
         const token = await getGoogleAccessToken();
@@ -71,8 +71,7 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
   }, []);
 
   const { openPicker } = useGooglePicker({
-    apiKey: pickerConfig?.apiKey || "",
-    clientId: pickerConfig?.clientId || "",
+    clientId: clientId || "",
     accessToken: accessToken || "",
   });
 

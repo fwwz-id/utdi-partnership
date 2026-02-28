@@ -36,7 +36,6 @@ type PickerBuilder = {
   addView: (viewId: string) => PickerBuilder
   setAppId: (appId: string) => PickerBuilder
   setOAuthToken: (token: string) => PickerBuilder
-  setDeveloperKey: (key: string) => PickerBuilder
   setCallback: (callback: (data: PickerCallbackData) => void) => PickerBuilder
   build: () => { setVisible: (visible: boolean) => void }
 }
@@ -51,7 +50,6 @@ export async function loadGooglePickerSDK({
     return undefined
   },
 }: {
-  apiKey?: string
   clientId?: string
   document?: DocumentType
   getGapi?: () => Gapi | undefined
@@ -92,13 +90,11 @@ export async function loadGooglePickerSDK({
 
 export function openGooglePicker({
   gapi,
-  apiKey,
   clientId,
   onSelected,
   accessToken,
 }: {
   gapi: Gapi
-  apiKey: string
   clientId: string
   onSelected: (file: GoogleDriveFile) => void
   accessToken?: string
@@ -123,7 +119,6 @@ export function openGooglePicker({
     .addView(gapi.picker.ViewId.DOCS)
     .setAppId(clientId)
     .setCallback(pickerCallback)
-    .setDeveloperKey(apiKey)
 
   if (accessToken) {
     builder.setOAuthToken(accessToken)
@@ -134,18 +129,15 @@ export function openGooglePicker({
 }
 
 export function useGooglePicker({
-  apiKey,
   clientId,
   accessToken,
 }: {
-  apiKey: string
   clientId: string
   accessToken?: string
 }) {
   const openPicker = async (onSelected: (file: GoogleDriveFile) => void) => {
     try {
       const loaded = await loadGooglePickerSDK({
-        apiKey,
         clientId,
       })
 
@@ -161,7 +153,6 @@ export function useGooglePicker({
 
       openGooglePicker({
         gapi,
-        apiKey,
         clientId,
         onSelected,
         accessToken,

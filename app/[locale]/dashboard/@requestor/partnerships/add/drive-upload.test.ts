@@ -34,34 +34,35 @@ describe("uploadDrivePdfToS3", () => {
   test("uploads google drive PDF and returns normalized document record", async () => {
     const createObject = mock(async () => ({ ETag: "mock-etag" }))
 
-    const fetchImpl = mock(async (url: string) => {
-      if (url.includes("fields=id,name,mimeType,size")) {
-        return new Response(
-          JSON.stringify({
-            id: "drive-file-id",
-            name: "MOU-Document.pdf",
-            mimeType: "application/pdf",
-            size: "2048",
-          }),
-          { status: 200 },
-        )
-      }
-
-      return new Response(new Uint8Array([1, 2, 3, 4, 5]), {
-        status: 200,
-        headers: {
-          "Content-Type": "application/pdf",
-        },
-      })
-    })
+    const mockDriveClient = {
+      files: {
+        get: mock(async (params: { fields?: string; alt?: string }) => {
+          if (params.fields?.includes("size")) {
+            // Metadata request
+            return {
+              data: {
+                id: "drive-file-id",
+                name: "MOU-Document.pdf",
+                mimeType: "application/pdf",
+                size: "2048",
+              },
+            }
+          }
+          // File download request
+          return {
+            data: new Uint8Array([1, 2, 3, 4, 5]),
+          }
+        }),
+      },
+    }
 
     const result = await uploadDrivePdfToS3({
       userId: "user-123",
       driveFileUrl: "https://drive.google.com/file/d/drive-file-id/view",
       documentType: DocumentType.MoU,
       bucketName: "test-bucket",
-      getAccessToken: async () => "mock-token",
-      fetchImpl,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      driveClient: mockDriveClient as unknown as any,
       createObject,
       now: () => 1700000000000,
     })
@@ -75,21 +76,20 @@ describe("uploadDrivePdfToS3", () => {
   })
 
   test("throws error when drive file is not PDF", async () => {
-    const fetchImpl = mock(async (url: string) => {
-      if (url.includes("fields=id,name,mimeType,size")) {
-        return new Response(
-          JSON.stringify({
-            id: "drive-file-id",
-            name: "Sheet.xlsx",
-            mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            size: "1234",
-          }),
-          { status: 200 },
-        )
-      }
-
-      return new Response(new Uint8Array([1, 2, 3]), { status: 200 })
-    })
+    const mockDriveClient = {
+      files: {
+        get: mock(async () => {
+          return {
+            data: {
+              id: "drive-file-id",
+              name: "Sheet.xlsx",
+              mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              size: "1234",
+            },
+          }
+        }),
+      },
+    }
 
     await expect(
       uploadDrivePdfToS3({
@@ -97,8 +97,8 @@ describe("uploadDrivePdfToS3", () => {
         driveFileUrl: "https://drive.google.com/file/d/drive-file-id/view",
         documentType: DocumentType.MoU,
         bucketName: "test-bucket",
-        getAccessToken: async () => "mock-token",
-        fetchImpl,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        driveClient: mockDriveClient as unknown as any,
         createObject: async () => ({ ETag: "unused" }),
       }),
     ).rejects.toThrow("Only PDF files are allowed")

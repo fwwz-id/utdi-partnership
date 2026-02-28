@@ -1,132 +1,151 @@
-import { describe, it, expect } from "bun:test"
+import { test, expect } from "bun:test"
+import { renderHook, act } from "@testing-library/react"
+import { usePDFViewer } from "./usePDFViewer"
 
-/**
- * Unit tests for zoom logic calculations
- * These test the mathematical correctness of zoom operations
- * Testing: scale * 1.2 for zoom in, scale / 1.2 for zoom out
- */
-
-describe("Zoom Logic - Mathematical Correctness", () => {
-  it("zoom in should multiply scale by 1.2", () => {
-    let scale = 1
-    scale = scale * 1.2
-    expect(Math.round(scale * 100)).toBe(120)
-  })
-
-  it("zoom out should divide scale by 1.2", () => {
-    let scale = 1.2
-    scale = scale / 1.2
-    expect(Math.round(scale * 100)).toBe(100)
-  })
-
-  it("sequence: in, in, out, out, in should work correctly", () => {
-    let scale = 1
-    expect(Math.round(scale * 100)).toBe(100)
-
-    // Zoom in: 100% * 1.2
-    scale = scale * 1.2
-    expect(Math.round(scale * 100)).toBe(120)
-
-    // Zoom in: 120% * 1.2
-    scale = scale * 1.2
-    expect(Math.round(scale * 100)).toBe(144)
-
-    // Zoom out: 144% / 1.2
-    scale = scale / 1.2
-    expect(Math.round(scale * 100)).toBe(120)
-
-    // Zoom out: 120% / 1.2
-    scale = scale / 1.2
-    expect(Math.round(scale * 100)).toBe(100)
-
-    // Zoom in: 100% * 1.2
-    scale = scale * 1.2
-    expect(Math.round(scale * 100)).toBe(120)
-  })
-
-  it("should NOT produce 235% when doing zoom in then out", () => {
-    let scale = 1
-
-    // Zoom in: 100% -> 120%
-    scale = scale * 1.2
-    expect(Math.round(scale * 100)).toBe(120)
-
-    // Zoom out: 120% -> 100%, NOT 235%
-    scale = scale / 1.2
-    expect(Math.round(scale * 100)).toBe(100)
-
-    // Verify it's definitely not 235%
-    expect(scale).not.toBe(2.35)
-    expect(Math.round(scale * 100)).not.toBe(235)
-  })
-
-  it("should respect min boundary (scale <= 0.98 when minZoom=0.98)", () => {
-    const minZoom = 0.98
-    let scale = 1
-
-    // Zoom out many times
-    for (let i = 0; i < 20; i++) {
-      scale = Math.max(scale / 1.2, minZoom)
-    }
-
-    expect(scale).toBeGreaterThanOrEqual(minZoom)
-    expect(scale).toBe(minZoom)
-  })
-
-  it("should respect max boundary (scale >= 3 when maxZoom=3)", () => {
-    const maxZoom = 3
-    let scale = 1
-
-    // Zoom in many times
-    for (let i = 0; i < 20; i++) {
-      scale = Math.min(scale * 1.2, maxZoom)
-    }
-
-    expect(scale).toBeLessThanOrEqual(maxZoom)
-    expect(scale).toBe(maxZoom)
-  })
-
-  it("fitToWidth should reset to minZoom", () => {
-    const minZoom = 0.98
-    let scale = 3.5 // zoomed in
-
-    scale = minZoom // fitToWidth resets to minZoom
-    expect(scale).toBe(minZoom)
-  })
-
-  it("should calculate minZoom correctly", () => {
-    const containerWidth = 600
-    const PDF_WIDTH = 612
-    const minZoom = containerWidth / PDF_WIDTH
-    
-    expect(Math.round(minZoom * 1000)).toBe(980) // 0.980392...
-  })
-
-  it("should calculate maxZoom correctly", () => {
-    const containerWidth = 600
-    const PDF_WIDTH = 612
-    const fitToWidthScale = containerWidth / PDF_WIDTH
-    const maxZoom = Math.max(3, fitToWidthScale * 3)
-    
-    // With 600px container, maxZoom should be 3 (since 0.98 * 3 < 3)
-    expect(maxZoom).toBe(3)
-  })
-
-  it("zoom operations should accumulate correctly", () => {
-    let scale = 1
-
-    // Zoom in 5 times
-    for (let i = 0; i < 5; i++) {
-      scale = scale * 1.2
-    }
-    const after5In = Math.round(scale * 100)
-    expect(after5In).toBe(Math.round(Math.pow(1.2, 5) * 100)) // 248%
-
-    // Zoom out 3 times
-    for (let i = 0; i < 3; i++) {
-      scale = scale / 1.2
-    }
-    const after3Out = Math.round(scale * 100)
-    expect(after3Out).toBe(Math.round(Math.pow(1.2, 2) * 100)) // 144% (5 - 3 = 2 remaining)
-  })
+test("should initialize with scale 1", () => {
+  const { result } = renderHook(() => usePDFViewer({ containerWidth: 612 }))
+  expect(result.current.scale).toBe(1)
 })
+
+test("should start with zoom out button disabled (at minZoom)", () => {
+  const { result } = renderHook(() => usePDFViewer({ containerWidth: 612 }))
+  expect(result.current.scale).toBeLessThanOrEqual(result.current.minZoom)
+})
+
+test("clicking zoom in should enable zoom out button", () => {
+  const { result } = renderHook(() => usePDFViewer({ containerWidth: 612 }))
+  expect(result.current.scale <= result.current.minZoom).toBe(true)
+
+  act(() => {
+    result.current.zoomIn()
+  })
+
+  expect(result.current.scale > result.current.minZoom).toBe(true)
+})
+
+test("clicking zoom in then zoom out should go back to minZoom", () => {
+  const { result } = renderHook(() => usePDFViewer({ containerWidth: 612 }))
+
+  act(() => {
+    result.current.zoomIn() // 100% -> 120%
+  })
+  expect(Math.round(result.current.scale * 100)).toBe(120)
+
+  act(() => {
+    result.current.zoomOut() // 120% -> 100%
+  })
+  expect(Math.round(result.current.scale * 100)).toBe(100)
+  expect(result.current.scale <= result.current.minZoom).toBe(true)
+})
+
+test("sequence: zoom in, zoom in, zoom out, zoom out should work correctly", () => {
+  const { result } = renderHook(() => usePDFViewer({ containerWidth: 612 }))
+
+  // Start: 100%
+  expect(Math.round(result.current.scale * 100)).toBe(100)
+
+  // Zoom in: 100 * 1.2 = 120%
+  act(() => result.current.zoomIn())
+  expect(Math.round(result.current.scale * 100)).toBe(120)
+  expect(result.current.scale > result.current.minZoom).toBe(true)
+
+  // Zoom in: 120 * 1.2 = 144%
+  act(() => result.current.zoomIn())
+  expect(Math.round(result.current.scale * 100)).toBe(144)
+
+  // Zoom out: 144 / 1.2 = 120%
+  act(() => result.current.zoomOut())
+  expect(Math.round(result.current.scale * 100)).toBe(120)
+  expect(result.current.scale > result.current.minZoom).toBe(true)
+
+  // Zoom out: 120 / 1.2 = 100%
+  act(() => result.current.zoomOut())
+  expect(Math.round(result.current.scale * 100)).toBe(100)
+  expect(result.current.scale <= result.current.minZoom).toBe(true)
+})
+
+test("should NOT go to 235% when doing zoom in then zoom out", () => {
+  const { result } = renderHook(() => usePDFViewer({ containerWidth: 612 }))
+
+  act(() => {
+    result.current.zoomIn() // 100% -> 120%
+  })
+  expect(Math.round(result.current.scale * 100)).toBe(120)
+
+  act(() => {
+    result.current.zoomOut() // 120% -> 100%, NOT 235%
+  })
+  expect(Math.round(result.current.scale * 100)).toBe(100)
+  expect(result.current.scale).not.toBe(2.35)
+})
+
+test("zoom in button should disable at maxZoom", () => {
+  const { result } = renderHook(() => usePDFViewer({ containerWidth: 612 }))
+
+  // Zoom in many times
+  act(() => {
+    for (let i = 0; i < 20; i++) {
+      result.current.zoomIn()
+    }
+  })
+
+  expect(result.current.scale >= result.current.maxZoom).toBe(true)
+})
+
+test("zoom out button should disable at minZoom", () => {
+  const { result } = renderHook(() => usePDFViewer({ containerWidth: 612 }))
+
+  // Zoom in first
+  act(() => {
+    result.current.zoomIn()
+    result.current.zoomIn()
+  })
+
+  // Zoom out many times
+  act(() => {
+    for (let i = 0; i < 20; i++) {
+      result.current.zoomOut()
+    }
+  })
+
+  expect(result.current.scale <= result.current.minZoom).toBe(true)
+})
+
+test("fitToWidth should reset to minZoom", () => {
+  const { result } = renderHook(() => usePDFViewer({ containerWidth: 612 }))
+
+  // Zoom in multiple times
+  act(() => {
+    result.current.zoomIn()
+    result.current.zoomIn()
+    result.current.zoomIn()
+  })
+  expect(result.current.scale).toBeGreaterThan(1.5)
+
+  // Reset to fit to width
+  act(() => {
+    result.current.fitToWidth()
+  })
+  expect(result.current.scale).toBe(result.current.minZoom)
+})
+
+test("minZoom and maxZoom should be stable across renders", () => {
+  const { result } = renderHook(
+    ({ width }) => usePDFViewer({ containerWidth: width }),
+    { initialProps: { width: 612 } }
+  )
+
+  const initialMinZoom = result.current.minZoom
+  const initialMaxZoom = result.current.maxZoom
+
+  // Do some zoom operations
+  act(() => {
+    result.current.zoomIn()
+    result.current.zoomIn()
+  })
+
+  // minZoom and maxZoom should NOT have changed
+  expect(result.current.minZoom).toBe(initialMinZoom)
+  expect(result.current.maxZoom).toBe(initialMaxZoom)
+})
+

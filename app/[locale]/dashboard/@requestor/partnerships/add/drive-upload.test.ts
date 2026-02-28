@@ -1,0 +1,106 @@
+import { describe, expect, mock, test } from "bun:test"
+
+import { DocumentType } from "@/prisma/generated/enums"
+import {
+  extractGoogleDriveFileId,
+  uploadDrivePdfToS3,
+} from "./drive-upload"
+
+describe("extractGoogleDriveFileId", () => {
+  test("extracts id from /file/d/{id} URL", () => {
+    const id = extractGoogleDriveFileId(
+      "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz123456/view?usp=sharing",
+    )
+
+    expect(id).toBe("1AbCdEfGhIjKlMnOpQrStUvWxYz123456")
+  })
+
+  test("extracts id from open?id= URL", () => {
+    const id = extractGoogleDriveFileId(
+      "https://drive.google.com/open?id=1AbCdEfGhIjKlMnOpQrStUvWxYz123456",
+    )
+
+    expect(id).toBe("1AbCdEfGhIjKlMnOpQrStUvWxYz123456")
+  })
+
+  test("accepts raw file id", () => {
+    const id = extractGoogleDriveFileId("1AbCdEfGhIjKlMnOpQrStUvWxYz123456")
+
+    expect(id).toBe("1AbCdEfGhIjKlMnOpQrStUvWxYz123456")
+  })
+})
+
+describe("uploadDrivePdfToS3", () => {
+  test("uploads google drive PDF and returns normalized document record", async () => {
+    const createObject = mock(async () => ({ ETag: "mock-etag" }))
+
+    const fetchImpl = mock(async (url: string) => {
+      if (url.includes("fields=id,name,mimeType,size")) {
+        return new Response(
+          JSON.stringify({
+            id: "drive-file-id",
+            name: "MOU-Document.pdf",
+            mimeType: "application/pdf",
+            size: "2048",
+          }),
+          { status: 200 },
+        )
+      }
+
+      return new Response(new Uint8Array([1, 2, 3, 4, 5]), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/pdf",
+        },
+      })
+    })
+
+    const result = await uploadDrivePdfToS3({
+      userId: "user-123",
+      driveFileUrl: "https://drive.google.com/file/d/drive-file-id/view",
+      documentType: DocumentType.MoU,
+      bucketName: "test-bucket",
+      getAccessToken: async () => "mock-token",
+      fetchImpl,
+      createObject,
+      now: () => 1700000000000,
+    })
+
+    expect(result.type).toBe(DocumentType.MoU)
+    expect(result.filename).toBe("MOU-Document.pdf")
+    expect(result.mimeType).toBe("application/pdf")
+    expect(result.size).toBe(2048)
+    expect(result.path).toContain("documents/user-123/1700000000000-MoU-drive-file-id")
+    expect(createObject).toHaveBeenCalledTimes(1)
+  })
+
+  test("throws error when drive file is not PDF", async () => {
+    const fetchImpl = mock(async (url: string) => {
+      if (url.includes("fields=id,name,mimeType,size")) {
+        return new Response(
+          JSON.stringify({
+            id: "drive-file-id",
+            name: "Sheet.xlsx",
+            mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            size: "1234",
+          }),
+          { status: 200 },
+        )
+      }
+
+      return new Response(new Uint8Array([1, 2, 3]), { status: 200 })
+    })
+
+    await expect(
+      uploadDrivePdfToS3({
+        userId: "user-123",
+        driveFileUrl: "https://drive.google.com/file/d/drive-file-id/view",
+        documentType: DocumentType.MoU,
+        bucketName: "test-bucket",
+        getAccessToken: async () => "mock-token",
+        fetchImpl,
+        createObject: async () => ({ ETag: "unused" }),
+      }),
+    ).rejects.toThrow("Only PDF files are allowed")
+  })
+})

@@ -25,21 +25,7 @@ const createPrismaClient = () => {
         // idleTimeout: 300, // 5 minutes (in seconds, not ms!)
     });
 
-    return new PrismaClient({
-        adapter,
-        log: env.DEBUG ? [
-            { level: 'info', emit: 'stdout' },
-            { level: 'query', emit: 'stdout' },
-            { level: 'error', emit: 'stdout' },
-            { level: 'warn', emit: 'stdout' }
-        ] : [
-            { level: 'error', emit: 'stdout' },
-            { level: 'warn', emit: 'stdout' }
-        ]
-    });
-
-
-    // const client = new PrismaClient({
+    // return new PrismaClient({
     //     adapter,
     //     log: env.DEBUG ? [
     //         { level: 'info', emit: 'stdout' },
@@ -52,47 +38,58 @@ const createPrismaClient = () => {
     //     ]
     // });
 
-    // // Optional: Set up logging handlers
-    // client.$on('info', ev => {
-    //     if (env.DEBUG) {
-    //         console.log(ev.message)
-    //     }
-    // })
+    const client = new PrismaClient({
+        adapter,
+        log: env.DEBUG ? [
+            { level: 'info', emit: 'stdout' },
+            { level: 'query', emit: 'stdout' },
+            { level: 'error', emit: 'stdout' },
+            { level: 'warn', emit: 'stdout' }
+        ] : [
+            { level: 'error', emit: 'stdout' },
+            { level: 'warn', emit: 'stdout' }
+        ]
+    });
 
-    // client.$on('query', ev => {
-    //     if (env.DEBUG) {
-    //         console.log(`[${format(ev.timestamp, 'yyyy/MM/dd HH:mm:ss (OO)')}]\n` +
-    //             `---\n` +
-    //             `${ev.params} ==> ${ev.query}` +
-    //             `---` +
-    //             `[DUR: ${ev.duration}]`)
-    //     }
-    // })
+    // Optional: Set up logging handlers
+    client.$on('info', ev => {
+        if (env.DEBUG) {
+            console.log(ev.message)
+        }
+    })
 
-    // return client;
+    client.$on('query', ev => {
+        if (env.DEBUG) {
+            console.log(`[${format(ev.timestamp, 'yyyy/MM/dd HH:mm:ss (OO)')}]\n` +
+                `---\n` +
+                `${ev.params} ==> ${ev.query}` +
+                `---` +
+                `[DUR: ${ev.duration}]`)
+        }
+    })
 
+    return client;
 };
 
 // Re-use existing client in development to prevent connection exhaustion
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
-if (env.NODE_ENV !== 'production') {
+if (env.NODE_ENV !== 'production' && !globalForPrisma.prisma) {
     globalForPrisma.prisma = prisma;
+} else {
+    // In production, ensure we disconnect the client when the process exits
+    // to prevent hanging connections. In development, we rely on hot reload to keep the client alive.
+    const disconnectPrisma = async () => {
+        try {
+            await prisma.$disconnect();
+            console.log('Prisma client disconnected gracefully.');
+        } catch (error) {
+            console.error('Error disconnecting Prisma client:', error);
+        }
+    };
+
+    process.on('exit', disconnectPrisma);
+    process.on('SIGINT', () => {
+        disconnectPrisma().then(() => process.exit(0));
+    });
 }
-
-// Optional: Set up logging handlers
-prisma.$on('info', ev => {
-    if (env.DEBUG) {
-        console.log(ev.message)
-    }
-})
-
-prisma.$on('query', ev => {
-    if (env.DEBUG) {
-        console.log(`[${format(ev.timestamp, 'yyyy/MM/dd HH:mm:ss (OO)')}]\n` +
-            `---\n` +
-            `${ev.params} ==> ${ev.query}` +
-            `---` +
-            `[DUR: ${ev.duration}]`)
-    }
-})

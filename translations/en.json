@@ -573,6 +573,15 @@
           "submitted": "Document submitted and waiting for admin approval",
           "approved": "Document has been approved by admin",
           "rejected": "Document has been rejected by admin"
+        },
+        "documents_tab": {
+          "title": "Documents",
+          "description": "Click the eye icon to preview a document in fullscreen",
+          "preview": "Preview",
+          "delete": "Delete",
+          "no_documents": "No documents available",
+          "no_documents_uploaded": "No document has been uploaded for this partnership yet.",
+          "loading": "Loading document..."
         }
       }
     },

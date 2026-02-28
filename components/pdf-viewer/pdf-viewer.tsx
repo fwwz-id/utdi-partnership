@@ -231,8 +231,7 @@ export function PDFViewer({
       <Card
         ref={viewer.containerRef}
         className={cn(
-          "overflow-auto bg-muted/50 flex flex-col items-center",
-          viewer.isLoading ? "justify-center min-h-96" : "",
+          "bg-muted/50 relative",
           viewer.isPanMode && viewer.canPan ? "cursor-grab active:cursor-grabbing" : "",
         )}
         onMouseDown={viewer.handlePanStart}
@@ -243,7 +242,7 @@ export function PDFViewer({
         onTouchMove={viewer.handlePanMove}
         onTouchEnd={viewer.handlePanEnd}
       >
-        <CardContent className="p-5 flex justify-center w-full">
+        <CardContent className="p-5 h-full overflow-hidden flex justify-center items-start w-full max-w-screen">
           {viewer.error ? (
             <div className="text-center space-y-4 py-8">
               <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-status-error/10">
@@ -265,14 +264,7 @@ export function PDFViewer({
               </Button>
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-4">
-              {viewer.isLoading && (
-                <div className="text-center text-muted-foreground py-8">
-                  <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-                  <p className="mt-2">Loading PDF document...</p>
-                </div>
-              )}
-
+            <div className="w-full h-full overflow-auto flex flex-col gap-y-6 justify-start items-center scrollbar-none">
               <Document
                 file={documentUrl}
                 onLoadSuccess={viewer.onDocumentLoadSuccess}
@@ -298,12 +290,15 @@ export function PDFViewer({
                 }
               >
                 {!viewer.isLoading && viewer.numPages && (
-                  <Page
-                    pageNumber={viewer.currentPage}
-                    scale={viewer.scale}
-                    renderTextLayer={true}
-                    renderAnnotationLayer={false}
-                  />
+                  <div style={{ width: "100%", display: "flex", justifyContent: "center" }}>
+                    <Page
+                      pageNumber={viewer.currentPage}
+                      scale={viewer.scale}
+                      renderTextLayer={true}
+                      renderAnnotationLayer={false}
+
+                    />
+                  </div>
                 )}
               </Document>
 

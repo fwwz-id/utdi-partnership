@@ -22,6 +22,7 @@ import { OverviewTab } from "../../../components/partnerships/detail/overview-ta
 import { DocumentsTab } from "../../../components/partnerships/detail/documents-tab"
 import { ActivitiesTab } from "../../../components/partnerships/detail/activities-tab"
 import { TimelineTab } from "../../../components/partnerships/detail/timeline-tab"
+import { getSessionServer } from "@/lib/auth/server"
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -31,6 +32,11 @@ export default async function RequestorPartnershipDetailsPage({
   params,
 }: Props) {
   const { slug } = await params;
+  
+  // Get user session
+  const session = await getSessionServer();
+  const userRole = session?.user?.role;
+  
   const partnership = await getPartnershipDetails(slug);
 
   if (!partnership) {
@@ -93,68 +99,67 @@ export default async function RequestorPartnershipDetailsPage({
   const documentId = firstDocument?.type || "N/A";
 
   return (
-    <div className="flex flex-1 flex-col gap-6">
+    <div className="flex flex-1 flex-col gap-4 md:gap-6">
       {/* Header */}
-      <div className="flex flex-col space-y-2 gap-4">
-        <div className="order-2 flex flex-col xl:flex-row gap-4 xl:items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold">Partnership Details</h1>
-            <p className="text-muted-foreground">
-              Document: {documentId}/{firstDocument?.id.slice(0, 8) || "N/A"}
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline">
-              <DownloadIcon className="mr-2 h-4 w-4" />
-              {t("download_pdf")}
-            </Button>
-            <Button>
-              <PencilIcon className="mr-2 h-4 w-4" />
-              {t("edit_partnership")}
-            </Button>
-          </div>
-        </div>
-
-        <Button className="order-1 max-w-fit" variant="ghost" asChild>
+      <div className="flex flex-col gap-4">
+        <Button className="max-w-fit" variant="ghost" asChild>
           <Link href="/dashboard/partnerships">
             <ArrowLeftIcon className="mr-2 h-4 w-4" />
             {t("back_to_list")}
           </Link>
         </Button>
+
+        <div className="flex flex-col gap-4">
+          <div>
+            <h1 className="text-2xl md:text-3xl font-bold">Partnership Details</h1>
+            <p className="text-sm text-muted-foreground">
+              Document: {documentId}/{firstDocument?.id.slice(0, 8) || "N/A"}
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <Button variant="outline" className="w-full sm:w-auto">
+              <DownloadIcon className="mr-2 h-4 w-4" />
+              {t("download_pdf")}
+            </Button>
+            <Button className="w-full sm:w-auto">
+              <PencilIcon className="mr-2 h-4 w-4" />
+              {t("edit_partnership")}
+            </Button>
+          </div>
+        </div>
       </div>
 
       {/* Partnership Header Card */}
       <Card>
-        <CardContent>
-          <div className="flex items-start justify-between">
-            <div className="flex items-start gap-4">
-              <div className="rounded-lg p-3">
-                <FileTextIcon className="h-8 w-8" />
+        <CardContent className="p-4 md:p-6">
+          <div className="flex flex-col gap-4">
+            <div className="flex items-start gap-3 md:gap-4">
+              <div className="rounded-lg p-2 md:p-3 bg-muted shrink-0">
+                <FileTextIcon className="h-6 w-6 md:h-8 md:w-8" />
               </div>
-              <div className="space-y-2">
-                <h2 className="text-2xl font-semibold">
+              <div className="flex-1 min-w-0 space-y-2">
+                <h2 className="text-xl md:text-2xl font-semibold leading-tight">
                   {partnership.activityName}
                 </h2>
-                <div className="flex flex-col xl:flex-row xl:items-center gap-4 text-sm">
+                <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
                   <div className="flex items-center gap-1">
-                    <BuildingIcon className="h-4 w-4" />
-                    <span>{partnership.partner.name}</span>
+                    <BuildingIcon className="h-4 w-4 shrink-0" />
+                    <span className="truncate">{partnership.partner.name}</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <MapPinIcon className="h-4 w-4" />
+                    <MapPinIcon className="h-4 w-4 shrink-0" />
                     <span>{partnership.partner.country}</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <CalendarIcon className="h-4 w-4" />
-                    <span>
-                      {format(new Date(partnership.startedAt), "PPP")} -{" "}
-                      {format(new Date(partnership.endedAt), "PPP")}
+                    <CalendarIcon className="h-4 w-4 shrink-0" />
+                    <span className="text-xs md:text-sm">
+                      {format(new Date(partnership.startedAt), "PP")} - {format(new Date(partnership.endedAt), "PP")}
                     </span>
                   </div>
                 </div>
               </div>
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-wrap gap-2">
               <Badge
                 variant="outline"
                 className={
@@ -190,7 +195,7 @@ export default async function RequestorPartnershipDetailsPage({
 
       {/* Tabs */}
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList>
+        <TabsList className="w-full justify-start overflow-x-auto">
           <TabsTrigger value="overview">{t("tabs.overview")}</TabsTrigger>
           <TabsTrigger value="documents">{t("tabs.documents")}</TabsTrigger>
           <TabsTrigger value="activities">
@@ -209,9 +214,8 @@ export default async function RequestorPartnershipDetailsPage({
         <TabsContent value="documents">
           <DocumentsTab
             documents={partnership.documents}
-            documentAnnotations={documentAnnotations}
             presignedUrls={presignedUrls}
-            isEditable={false}
+            userRole={userRole}
           />
         </TabsContent>
 

@@ -501,6 +501,15 @@
           "submitted": "Dokumen diajukan dan menunggu persetujuan admin",
           "approved": "Dokumen telah disetujui oleh admin",
           "rejected": "Dokumen telah ditolak oleh admin"
+        },
+        "documents_tab": {
+          "title": "Dokumen",
+          "description": "Klik ikon mata untuk melihat dokumen dalam layar penuh",
+          "preview": "Lihat",
+          "delete": "Hapus",
+          "no_documents": "Tidak ada dokumen tersedia",
+          "no_documents_uploaded": "Belum ada dokumen yang diunggah untuk kemitraan ini.",
+          "loading": "Memuat dokumen..."
         }
       }
     },

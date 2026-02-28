@@ -92,6 +92,7 @@ const schema = z4
               message: "File size must be less than 5MB",
             })
             .optional(),
+          driveFileUrl: z4.string().optional().or(z4.literal("")),
         })
       )
       .min(1, { error: "At least one document is required" })
@@ -108,10 +109,12 @@ const schema = z4
       )
       .refine(
         (docs) => {
-          return docs.every(doc => doc.file instanceof File);
+          return docs.every(
+            (doc) => doc.file instanceof File || Boolean(doc.driveFileUrl?.trim())
+          );
         },
         { 
-          message: "All documents must have a file uploaded",
+          message: "All documents must have a file uploaded or a Google Drive URL/ID",
           path: ["root"],
         }
       ),

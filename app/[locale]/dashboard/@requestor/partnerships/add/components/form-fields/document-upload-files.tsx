@@ -23,6 +23,7 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -55,6 +56,7 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
     append({
       type: "MoU" as DocumentTypeDetailedKeys,
       file: undefined,
+      driveFileUrl: "",
     });
   };
 
@@ -159,6 +161,31 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
                                 <DropzoneEmptyState />
                               </Dropzone>
                             </FormControl>
+                            {fieldState.error && (
+                              <FormMessage>{fieldState.error.message}</FormMessage>
+                            )}
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name={`documents.${index}.driveFileUrl`}
+                        render={({ field: driveField, fieldState }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm">
+                              Google Drive URL or File ID
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                {...driveField}
+                                value={driveField.value ?? ""}
+                                placeholder="https://drive.google.com/file/d/... or file ID"
+                              />
+                            </FormControl>
+                            <FieldDescription>
+                              Optional if you already uploaded a PDF above.
+                            </FieldDescription>
                             {fieldState.error && (
                               <FormMessage>{fieldState.error.message}</FormMessage>
                             )}

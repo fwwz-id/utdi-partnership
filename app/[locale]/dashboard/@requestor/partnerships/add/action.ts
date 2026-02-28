@@ -8,6 +8,24 @@ import { createObject } from "@/actions/s3";
 import env from "@/lib/env";
 import { getSessionServer } from "@/lib/auth/server";
 import { slugify } from "@/lib/slugify";
+import { uploadDrivePdfToS3 } from "./drive-upload";
+
+async function getGoogleAccessTokenByUserId(userId: string) {
+    const account = await prisma.account.findFirst({
+        where: {
+            userId,
+            providerId: "google",
+        },
+        orderBy: {
+            updatedAt: "desc",
+        },
+        select: {
+            accessToken: true,
+        },
+    })
+
+    return account?.accessToken ?? null
+}
 
 export async function submitNewPartnership(input: PartnershipSubmissionFormSchema) {
     const session = await getSessionServer();
@@ -30,31 +48,41 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
         // Upload all documents to S3 and prepare document records
         const documentRecords = await Promise.all(
             input.documents.map(async (doc) => {
-                if (!doc.file) {
-                    throw new Error("Document file is required");
+                if (doc.file) {
+                    const pdfBuffer = await doc.file.arrayBuffer();
+                    const key = `documents/${session.user.id}/${Date.now()}-${doc.type}-${doc.file.name}`;
+
+                    console.log("PDF Buffer Size:", pdfBuffer.byteLength);
+                    console.log("Uploading document to S3 with key:", key);
+
+                    await createObject({
+                        Bucket: env.S3_BUCKET_NAME,
+                        Key: key,
+                        Body: Buffer.from(pdfBuffer),
+                        ContentType: doc.file.type
+                    });
+
+                    return {
+                        type: doc.type as DocumentType,
+                        filename: doc.file.name,
+                        mimeType: doc.file.type,
+                        path: key,
+                        size: pdfBuffer.byteLength,
+                    };
                 }
 
-                const pdfBuffer = await doc.file.arrayBuffer();
-                const key = `documents/${session.user.id}/${Date.now()}-${doc.type}-${doc.file.name}`;
+                if (doc.driveFileUrl) {
+                    return uploadDrivePdfToS3({
+                        userId: session.user.id,
+                        driveFileUrl: doc.driveFileUrl,
+                        documentType: doc.type as DocumentType,
+                        bucketName: env.S3_BUCKET_NAME,
+                        createObject,
+                        getAccessToken: getGoogleAccessTokenByUserId,
+                    })
+                }
 
-                console.log("PDF Buffer Size:", pdfBuffer.byteLength);
-                console.log("Uploading document to S3 with key:", key);
-
-                // Upload PDF to S3
-                await createObject({
-                    Bucket: env.S3_BUCKET_NAME,
-                    Key: key,
-                    Body: Buffer.from(pdfBuffer),
-                    ContentType: doc.file.type
-                });
-
-                return {
-                    type: doc.type as DocumentType,
-                    filename: doc.file.name,
-                    mimeType: doc.file.type,
-                    path: key,
-                    size: pdfBuffer.byteLength,
-                };
+                throw new Error("Document file or Google Drive URL is required")
             })
         );
 

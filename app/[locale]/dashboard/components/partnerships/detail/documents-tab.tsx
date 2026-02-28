@@ -159,7 +159,7 @@ export function DocumentsTab({
             {/* Annotation Layer Overlay */}
             <div className="relative pointer-events-none hidden md:block">
               <AnnotationLayer
-                annotations={annotations}
+                annotations={selectedAnnotations}
                 pageWidth={600}
                 pageHeight={800}
                 onAnnotationDelete={handleAnnotationDelete}

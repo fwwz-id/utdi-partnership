@@ -61,6 +61,13 @@ export function PDFViewer({
     console.log("PDFViewer received URL:", documentUrl);
   }, [documentUrl]);
 
+  // Debug: Log zoom changes
+  useEffect(() => {
+    console.log(
+      `Zoom: ${Math.round(viewer.scale * 100)}% (min: ${Math.round(viewer.minZoom * 100)}%, max: ${Math.round(viewer.maxZoom * 100)}%)`
+    );
+  }, [viewer.scale, viewer.minZoom, viewer.maxZoom]);
+
   // Update container width on mount and resize
   useEffect(() => {
     const updateWidth = () => {
@@ -125,7 +132,7 @@ export function PDFViewer({
                   variant="outline"
                   size="sm"
                   onClick={viewer.zoomOut}
-                  disabled={viewer.scale < viewer.minZoom}
+                  disabled={viewer.scale <= viewer.minZoom}
                   aria-label="Zoom out"
                 >
                   <MinusIcon className="h-4 w-4" />

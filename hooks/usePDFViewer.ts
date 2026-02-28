@@ -67,14 +67,23 @@ export function usePDFViewer({ containerWidth }: UsePDFViewerProps) {
     setCurrentPage((prev) => (numPages ? Math.min(prev + 1, numPages) : prev))
   }, [numPages])
 
-  // Zoom handlers - now respects container width
+  // Zoom handlers - multiply/divide for proper scaling
+  // Dependencies removed to prevent stale closures with changing minZoom/maxZoom
   const zoomIn = useCallback(() => {
-    setScale((prev) => Math.min(prev + 0.25, maxZoom))
-  }, [maxZoom])
+    setScale((prev) => {
+      const newScale = prev * 1.2
+      // Clamp to maxZoom at the time of zoom (not at definition time)
+      return Math.min(newScale, Math.max(3, fitToWidthScale * 3))
+    })
+  }, [fitToWidthScale])
 
   const zoomOut = useCallback(() => {
-    setScale((prev) => Math.max(prev - 0.25, minZoom))
-  }, [minZoom])
+    setScale((prev) => {
+      const newScale = prev / 1.2
+      // Clamp to minZoom at the time of zoom (not at definition time)
+      return Math.max(newScale, fitToWidthScale)
+    })
+  }, [fitToWidthScale])
 
   const fitToPage = useCallback(() => {
     setScale(minZoom)

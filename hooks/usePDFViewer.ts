@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react"
+import { useState, useCallback, useRef, useMemo } from "react"
 
 type UsePDFViewerProps = {
   containerWidth: number
@@ -18,12 +18,18 @@ export function usePDFViewer({ containerWidth }: UsePDFViewerProps) {
   // Standard PDF width (A4)
   const PDF_WIDTH = 612
 
-  // Calculate fit-to-width scale
-  const fitToWidthScale = containerWidth > 0 ? containerWidth / PDF_WIDTH : 1
+  // Calculate fit-to-width scale - memoize to prevent recalculation
+  const fitToWidthScale = useMemo(
+    () => (containerWidth > 0 ? containerWidth / PDF_WIDTH : 1),
+    [containerWidth]
+  )
 
-  // Min and max zoom based on container
-  const minZoom = fitToWidthScale
-  const maxZoom = Math.max(3, fitToWidthScale * 3)
+  // Min and max zoom based on container - memoize to keep stable
+  const minZoom = useMemo(() => fitToWidthScale, [fitToWidthScale])
+  const maxZoom = useMemo(
+    () => Math.max(3, fitToWidthScale * 3),
+    [fitToWidthScale]
+  )
 
   // Check if panning is available
   const canPan = scale > fitToWidthScale * 1.05
@@ -68,20 +74,21 @@ export function usePDFViewer({ containerWidth }: UsePDFViewerProps) {
   }, [numPages])
 
   // Zoom handlers - multiply/divide for proper scaling
-  // Dependencies removed to prevent stale closures with changing minZoom/maxZoom
   const zoomIn = useCallback(() => {
     setScale((prev) => {
-      const newScale = prev * 1.2
-      // Clamp to maxZoom at the time of zoom (not at definition time)
-      return Math.min(newScale, Math.max(3, fitToWidthScale * 3))
+      // Get current calculated bounds - don't rely on closure
+      const current = prev * 1.2
+      const maxBound = Math.max(3, fitToWidthScale * 3)
+      return Math.min(current, maxBound)
     })
   }, [fitToWidthScale])
 
   const zoomOut = useCallback(() => {
     setScale((prev) => {
-      const newScale = prev / 1.2
-      // Clamp to minZoom at the time of zoom (not at definition time)
-      return Math.max(newScale, fitToWidthScale)
+      // Get current calculated bounds - don't rely on closure
+      const current = prev / 1.2
+      const minBound = fitToWidthScale
+      return Math.max(current, minBound)
     })
   }, [fitToWidthScale])
 

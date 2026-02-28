@@ -59,7 +59,6 @@ export function PDFViewer({
   // Pan mode state
   const [isPanning, setIsPanning] = useState(false);
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
-  const pdfContainerRef = useRef<HTMLDivElement>(null);
 
   // Debug: Log the document URL
   useEffect(() => {
@@ -138,32 +137,31 @@ export function PDFViewer({
     setCurrentPage((prev) => (numPages ? Math.min(prev + 1, numPages) : prev));
   }, [numPages]);
 
+  // Calculate fit-to-width scale based on container
+  const fitToWidthScale = containerWidth > 0 ? containerWidth / 612 : 1;
+  const maxZoom = Math.max(2, fitToWidthScale * 2); // At least 2x or 2x fit-to-width
+
   // Zoom handlers
   const zoomIn = useCallback(() => {
-    setScale((prev) => Math.min(prev + 0.25, 2));
-  }, []);
+    setScale((prev) => Math.min(prev + 0.25, maxZoom));
+  }, [maxZoom]);
 
   const zoomOut = useCallback(() => {
-    setScale((prev) => Math.max(prev - 0.25, 0.5));
-  }, []);
+    setScale((prev) => Math.max(prev - 0.25, fitToWidthScale));
+  }, [fitToWidthScale]);
 
   const fitToPage = useCallback(() => {
-    if (containerWidth > 0) {
-      setScale(containerWidth / 612); // Standard PDF width
-    }
-  }, [containerWidth]);
+    setScale(fitToWidthScale);
+  }, [fitToWidthScale]);
 
   const fitToWidth = useCallback(() => {
-    if (containerWidth > 0) {
-      setScale(containerWidth / 612);
-    }
-  }, [containerWidth]);
+    setScale(fitToWidthScale);
+  }, [fitToWidthScale]);
 
   // Check if panning is needed (when zoomed beyond fit-to-width)
-  const fitToWidthScale = containerWidth > 0 ? containerWidth / 612 : 1;
   const canPan = scale > fitToWidthScale * 1.05; // Small buffer
 
-  // Pan mode handlers
+  // Pan mode handlers - work on the scrollable Card container
   const handlePanStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
     if (!canPan) return;
 
@@ -172,10 +170,11 @@ export function PDFViewer({
 
     setIsPanning(true);
     setPanStart({ x: clientX, y: clientY });
+    e.preventDefault();
   }, [canPan]);
 
   const handlePanMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
-    if (!isPanning || !pdfContainerRef.current) return;
+    if (!isPanning || !containerRef.current) return;
 
     const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
     const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
@@ -183,12 +182,13 @@ export function PDFViewer({
     const deltaX = clientX - panStart.x;
     const deltaY = clientY - panStart.y;
 
-    // Scroll the container
-    pdfContainerRef.current.scrollLeft -= deltaX;
-    pdfContainerRef.current.scrollTop -= deltaY;
+    // Scroll the Card container (the actual scrollable element)
+    containerRef.current.scrollLeft -= deltaX;
+    containerRef.current.scrollTop -= deltaY;
 
     // Update pan start for smooth continuous panning
     setPanStart({ x: clientX, y: clientY });
+    e.preventDefault();
   }, [isPanning, panStart]);
 
   const handlePanEnd = useCallback(() => {
@@ -268,7 +268,7 @@ export function PDFViewer({
                   variant="outline"
                   size="sm"
                   onClick={zoomIn}
-                  disabled={scale >= 2}
+                  disabled={scale >= maxZoom}
                   aria-label="Zoom in"
                 >
                   <ZoomInIcon className="h-4 w-4" />
@@ -346,18 +346,15 @@ export function PDFViewer({
           isLoading ? "flex items-center justify-center min-h-96" : "",
           canPan ? "cursor-grab active:cursor-grabbing" : "",
         )}
+        onMouseDown={handlePanStart}
+        onMouseMove={handlePanMove}
+        onMouseUp={handlePanEnd}
+        onMouseLeave={handlePanEnd}
+        onTouchStart={handlePanStart}
+        onTouchMove={handlePanMove}
+        onTouchEnd={handlePanEnd}
       >
-        <CardContent 
-          ref={pdfContainerRef}
-          className="p-5"
-          onMouseDown={handlePanStart}
-          onMouseMove={handlePanMove}
-          onMouseUp={handlePanEnd}
-          onMouseLeave={handlePanEnd}
-          onTouchStart={handlePanStart}
-          onTouchMove={handlePanMove}
-          onTouchEnd={handlePanEnd}
-        >
+        <CardContent className="p-5">
           {error ? (
             <div className="text-center space-y-4 py-8">
               <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-status-error/10">

@@ -2,10 +2,11 @@
 
 import type { DefaultFormFieldsProps } from "../partnership-submission-form";
 
-import { memo } from "react";
+import { memo, useState } from "react";
 import { useAtom } from "jotai";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, FolderOpen } from "lucide-react";
 import { useFieldArray } from "react-hook-form";
+import { useSession } from "@/lib/auth/client";
 
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -40,12 +41,21 @@ import {
   useMouSubmissionForm,
   type DocumentTypeDetailedKeys,
 } from "../../hooks/usePartnershipForm";
+import { useGooglePicker } from "../../use-google-picker";
 
 import { submitting } from "../../atoms";
 
 const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
   const form = useMouSubmissionForm();
   const [isLoading] = useAtom(submitting);
+  const session = useSession();
+  const [pickerLoading, setPickerLoading] = useState(false);
+
+  const { openPicker } = useGooglePicker({
+    apiKey: process.env.NEXT_PUBLIC_GOOGLE_API_KEY || "",
+    clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "",
+    accessToken: session?.data?.session?.token || "",
+  });
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -58,6 +68,20 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
       file: undefined,
       driveFileUrl: "",
     });
+  };
+
+  const handlePickFromDrive = async (index: number) => {
+    setPickerLoading(true);
+    try {
+      await openPicker((file) => {
+        // Set the Drive file ID to the form field
+        form.setValue(`documents.${index}.driveFileUrl`, file.id);
+        setPickerLoading(false);
+      });
+    } catch (error) {
+      console.error("Error picking from Drive:", error);
+      setPickerLoading(false);
+    }
   };
 
   return (
@@ -174,17 +198,31 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
                         render={({ field: driveField, fieldState }) => (
                           <FormItem>
                             <FormLabel className="text-sm">
-                              Google Drive URL or File ID
+                              Google Drive File
                             </FormLabel>
-                            <FormControl>
-                              <Input
-                                {...driveField}
-                                value={driveField.value ?? ""}
-                                placeholder="https://drive.google.com/file/d/... or file ID"
-                              />
-                            </FormControl>
+                            <div className="flex gap-2">
+                              <FormControl className="flex-1">
+                                <Input
+                                  {...driveField}
+                                  value={driveField.value ?? ""}
+                                  placeholder="File ID or URL will appear here"
+                                  readOnly
+                                />
+                              </FormControl>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handlePickFromDrive(index)}
+                                disabled={pickerLoading || isLoading}
+                                className="gap-2 whitespace-nowrap"
+                              >
+                                <FolderOpen className="h-4 w-4" />
+                                Pick from Drive
+                              </Button>
+                            </div>
                             <FieldDescription>
-                              Optional if you already uploaded a PDF above.
+                              Click the button to select a PDF from your Google Drive.
                             </FieldDescription>
                             {fieldState.error && (
                               <FormMessage>{fieldState.error.message}</FormMessage>

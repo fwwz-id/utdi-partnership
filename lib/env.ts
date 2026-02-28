@@ -25,6 +25,10 @@ const env = createEnv({
 
         NODE_ENV: z4.enum(['development', 'production', 'testing'])
     },
+    client: {
+        NEXT_PUBLIC_GOOGLE_API_KEY: z4.string(),
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: z4.string(),
+    },
     runtimeEnv: {
         DEBUG: process.env.DEBUG,
 
@@ -45,7 +49,9 @@ const env = createEnv({
         S3_BUCKET_NAME: process.env.S3_BUCKET_NAME,
         S3_ENDPOINT_URL: process.env.S3_ENDPOINT_URL,
 
-        NODE_ENV: process.env.NODE_ENV || 'development'
+        NODE_ENV: process.env.NODE_ENV || 'development',
+        NEXT_PUBLIC_GOOGLE_API_KEY: process.env.NEXT_PUBLIC_GOOGLE_API_KEY,
+        NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
     },
     skipValidation: process.env.SKIP_ENV_VALIDATION !== undefined,
 })

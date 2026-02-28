@@ -33,12 +33,14 @@ export type DocumentsTabProps = {
   documents: Document[]
   documentAnnotations?: Record<string, Annotation[]>
   isEditable?: boolean
+  presignedUrls?: Record<string, string> // Map of document ID to presigned URL
 }
 
 export function DocumentsTab({
   documents,
   documentAnnotations = {},
   isEditable = false,
+  presignedUrls = {},
 }: DocumentsTabProps) {
   const [selectedDocumentId, setSelectedDocumentId] = useState<string>()
   const [expandedAnnotation, setExpandedAnnotation] = useState<string | null>(null)
@@ -47,7 +49,9 @@ export function DocumentsTab({
   useEffect(() => {
     if (documents.length > 0 && !selectedDocumentId) {
       const defaultDoc = getDefaultDocument(documents)
-      setSelectedDocumentId(defaultDoc.id)
+      if (defaultDoc) {
+        setSelectedDocumentId(defaultDoc.id)
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // Only run once on mount
@@ -107,17 +111,21 @@ export function DocumentsTab({
 
   return (
     <div className="space-y-4 md:space-y-6 w-full">
-      {/* Document Selector - Only show if multiple documents */}
+      {/* Document Selector Card - Only show if multiple documents */}
       {documents.length > 1 && (
-        <div>
-          <label className="text-sm font-medium mb-2 block">Select Document</label>
-          <DocumentSelector
-            documents={documents}
-            selectedDocumentId={selectedDocumentId}
-            onDocumentSelect={setSelectedDocumentId}
-            translations={{ selectDocument: "Choose a document" }}
-          />
-        </div>
+        <Card className="w-full">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm">Select Document</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <DocumentSelector
+              documents={documents}
+              selectedDocumentId={selectedDocumentId}
+              onDocumentSelect={setSelectedDocumentId}
+              translations={{ selectDocument: "Choose a document" }}
+            />
+          </CardContent>
+        </Card>
       )}
 
       {/* Document Info + PDF Viewer - Combined Card */}
@@ -163,25 +171,35 @@ export function DocumentsTab({
         <CardContent className="p-0">
           <div className="relative">
             <div className="w-full overflow-x-auto">
-              <PDFViewer
-                documentUrl={selectedDocument.path}
-                isEditable={isEditable}
-                onAnnotationModeChange={(enabled) => {
-                  console.log("Annotation mode:", enabled)
-                }}
-              />
+              {selectedDocument && presignedUrls[selectedDocument.id] ? (
+                <PDFViewer
+                  documentUrl={presignedUrls[selectedDocument.id]}
+                  isEditable={isEditable}
+                  onAnnotationModeChange={(enabled) => {
+                    console.log("Annotation mode:", enabled)
+                  }}
+                />
+              ) : (
+                <div className="w-full h-96 flex items-center justify-center bg-muted">
+                  <Alert>
+                    <AlertDescription>Loading document...</AlertDescription>
+                  </Alert>
+                </div>
+              )}
             </div>
 
             {/* Annotation Layer Overlay */}
-            <div className="relative pointer-events-none hidden md:block">
-              <AnnotationLayer
-                annotations={selectedAnnotations}
-                pageWidth={600}
-                pageHeight={800}
-                onAnnotationDelete={handleAnnotationDelete}
-                isEditable={isEditable}
-              />
-            </div>
+            {selectedDocument && presignedUrls[selectedDocument.id] && (
+              <div className="relative pointer-events-none hidden md:block">
+                <AnnotationLayer
+                  annotations={selectedAnnotations}
+                  pageWidth={600}
+                  pageHeight={800}
+                  onAnnotationDelete={handleAnnotationDelete}
+                  isEditable={isEditable}
+                />
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>

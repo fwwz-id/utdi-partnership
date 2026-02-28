@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { getPartnershipDetails, getDocumentAnnotations } from "../action"
+import { getPartnershipDetails, getDocumentAnnotations, getDocumentPresignedUrls } from "../action"
 import { getPartnershipStatusKey, getDocumentStatusKey } from "../../../util"
 import { OverviewTab } from "../../../components/partnerships/detail/overview-tab"
 import { DocumentsTab } from "../../../components/partnerships/detail/documents-tab"
@@ -81,6 +81,11 @@ export default async function AdminPartnershipDetailsPage({ params }: Props) {
       documentAnnotations[doc.id] = []
     }
   }
+
+  // Fetch presigned URLs for all documents
+  const presignedUrls = await getDocumentPresignedUrls(
+    partnership.documents.map((doc) => doc.id),
+  )
 
   const firstDocument = partnership.documents[0]
 
@@ -204,6 +209,7 @@ export default async function AdminPartnershipDetailsPage({ params }: Props) {
           <DocumentsTab
             documents={partnership.documents}
             documentAnnotations={documentAnnotations}
+            presignedUrls={presignedUrls}
             isEditable={true}
           />
         </TabsContent>

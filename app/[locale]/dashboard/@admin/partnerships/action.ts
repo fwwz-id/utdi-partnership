@@ -208,6 +208,7 @@ export async function getPartnershipDetails(slug: string) {
   return partnership;
 }
 
+
 export async function getDocumentAnnotations(documentId: string) {
   const session = await import("@/lib/auth/server").then(m => m.getSessionServer());
 
@@ -241,4 +242,37 @@ export async function getDocumentAnnotations(documentId: string) {
   });
 
   return annotations;
+}
+
+export async function getDocumentPresignedUrls(
+  documentIds: string[],
+): Promise<Record<string, string>> {
+  const session = await import("@/lib/auth/server").then(m => m.getSessionServer());
+
+  if (!session?.user || !["Admin", "Moderator"].includes(session.user.role)) {
+    throw new Error("Unauthorized");
+  }
+
+  const { getPresignedUrl } = await import("@/actions/s3");
+
+  const presignedUrls: Record<string, string> = {};
+
+  for (const docId of documentIds) {
+    try {
+      const document = await prisma.document.findUnique({
+        where: { id: docId },
+        select: { path: true },
+      });
+
+      if (document && document.path) {
+        const url = await getPresignedUrl(document.path);
+        presignedUrls[docId] = url;
+      }
+    } catch (error) {
+      console.error(`Failed to generate presigned URL for document ${docId}:`, error);
+      // Continue with other documents if one fails
+    }
+  }
+
+  return presignedUrls;
 }

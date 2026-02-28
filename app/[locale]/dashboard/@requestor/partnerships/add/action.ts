@@ -27,6 +27,14 @@ async function getGoogleAccessTokenByUserId(userId: string) {
     return account?.accessToken ?? null
 }
 
+export async function getGoogleAccessToken() {
+    const session = await getSessionServer()
+    if (!session?.user?.id) {
+        throw new Error("No user session")
+    }
+    return getGoogleAccessTokenByUserId(session.user.id)
+}
+
 export async function submitNewPartnership(input: PartnershipSubmissionFormSchema) {
     const session = await getSessionServer();
 

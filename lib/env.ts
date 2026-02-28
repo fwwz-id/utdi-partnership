@@ -27,7 +27,6 @@ const env = createEnv({
     },
     client: {
         NEXT_PUBLIC_GOOGLE_API_KEY: z4.string(),
-        NEXT_PUBLIC_GOOGLE_CLIENT_ID: z4.string(),
     },
     runtimeEnv: {
         DEBUG: process.env.DEBUG,
@@ -51,7 +50,6 @@ const env = createEnv({
 
         NODE_ENV: process.env.NODE_ENV || 'development',
         NEXT_PUBLIC_GOOGLE_API_KEY: process.env.NEXT_PUBLIC_GOOGLE_API_KEY,
-        NEXT_PUBLIC_GOOGLE_CLIENT_ID: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID,
     },
     skipValidation: process.env.SKIP_ENV_VALIDATION !== undefined,
 })

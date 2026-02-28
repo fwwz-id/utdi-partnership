@@ -2,11 +2,10 @@
 
 import type { DefaultFormFieldsProps } from "../partnership-submission-form";
 
-import { memo, useState } from "react";
+import { memo, useState, useEffect } from "react";
 import { useAtom } from "jotai";
 import { Plus, Trash2, FolderOpen } from "lucide-react";
 import { useFieldArray } from "react-hook-form";
-import { useSession } from "@/lib/auth/client";
 
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -42,19 +41,39 @@ import {
   type DocumentTypeDetailedKeys,
 } from "../../hooks/usePartnershipForm";
 import { useGooglePicker } from "../../use-google-picker";
+import { getPickerConfig } from "../../get-picker-config";
+import { getGoogleAccessToken } from "../../action";
 
 import { submitting } from "../../atoms";
 
 const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
   const form = useMouSubmissionForm();
   const [isLoading] = useAtom(submitting);
-  const session = useSession();
   const [pickerLoading, setPickerLoading] = useState(false);
+  const [pickerConfig, setPickerConfig] = useState<{ apiKey: string; clientId: string } | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Load picker config and access token on mount
+    const loadConfig = async () => {
+      try {
+        const config = await getPickerConfig();
+        setPickerConfig(config);
+        
+        // Get Google access token for current user
+        const token = await getGoogleAccessToken();
+        setAccessToken(token);
+      } catch (error) {
+        console.error("Failed to load picker config:", error);
+      }
+    };
+    loadConfig();
+  }, []);
 
   const { openPicker } = useGooglePicker({
-    apiKey: process.env.NEXT_PUBLIC_GOOGLE_API_KEY || "",
-    clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || "",
-    accessToken: session?.data?.session?.token || "",
+    apiKey: pickerConfig?.apiKey || "",
+    clientId: pickerConfig?.clientId || "",
+    accessToken: accessToken || "",
   });
 
   const { fields, append, remove } = useFieldArray({

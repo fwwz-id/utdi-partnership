@@ -1,40 +1,46 @@
-"use client"
+"use client";
 
-import { useState, useCallback, useMemo, useEffect } from "react"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { PDFViewer } from "@/components/pdf-viewer/pdf-viewer"
-import { AnnotationLayer } from "@/components/pdf-viewer/annotation-layer"
-import { ChevronDown, MessageSquare, Highlighter } from "lucide-react"
-import { DocumentSelector, getDefaultDocument } from "./document-selector"
-import { format } from "date-fns"
-import type { Document } from "@/prisma/generated/client"
+import { useState, useCallback, useMemo, useEffect } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { PDFViewer } from "@/components/pdf-viewer/pdf-viewer";
+import { AnnotationLayer } from "@/components/pdf-viewer/annotation-layer";
+import { ChevronDown, MessageSquare, Highlighter } from "lucide-react";
+import { DocumentSelector, getDefaultDocument } from "./document-selector";
+import { format } from "date-fns";
+import type { Document } from "@/prisma/generated/client";
 
 export type Annotation = {
-  id: string
-  pageNumber: number
-  positionX: number
-  positionY: number
-  width: number
-  height: number
-  type: "highlight" | "comment"
-  content: string
-  createdAt: Date
+  id: string;
+  pageNumber: number;
+  positionX: number;
+  positionY: number;
+  width: number;
+  height: number;
+  type: "highlight" | "comment";
+  content: string;
+  createdAt: Date;
   user: {
-    id: string
-    name: string
-    email: string
-  }
-}
+    id: string;
+    name: string;
+    email: string;
+  };
+};
 
 export type DocumentsTabProps = {
-  documents: Document[]
-  documentAnnotations?: Record<string, Annotation[]>
-  isEditable?: boolean
-  presignedUrls?: Record<string, string> // Map of document ID to presigned URL
-}
+  documents: Document[];
+  documentAnnotations?: Record<string, Annotation[]>;
+  isEditable?: boolean;
+  presignedUrls?: Record<string, string>; // Map of document ID to presigned URL
+};
 
 export function DocumentsTab({
   documents,
@@ -42,30 +48,33 @@ export function DocumentsTab({
   isEditable = false,
   presignedUrls = {},
 }: DocumentsTabProps) {
-  const [selectedDocumentId, setSelectedDocumentId] = useState<string>()
-  const [expandedAnnotation, setExpandedAnnotation] = useState<string | null>(null)
+  const [selectedDocumentId, setSelectedDocumentId] = useState<string>();
+  const [expandedAnnotation, setExpandedAnnotation] = useState<string | null>(
+    null,
+  );
 
   // Initialize selected document on mount
   useEffect(() => {
     if (documents.length > 0 && !selectedDocumentId) {
-      const defaultDoc = getDefaultDocument(documents)
+      const defaultDoc = getDefaultDocument(documents);
       if (defaultDoc) {
-        setSelectedDocumentId(defaultDoc.id)
+        setSelectedDocumentId(defaultDoc.id);
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []) // Only run once on mount
+  }, []); // Only run once on mount
 
   // Get selected document or first document
   const selectedDocument = selectedDocumentId
     ? documents.find((d) => d.id === selectedDocumentId)
-    : documents[0]
+    : documents[0];
 
   // Get annotations for selected document
   const selectedAnnotations = useMemo(
-    () => (selectedDocument ? documentAnnotations[selectedDocument.id] || [] : []),
+    () =>
+      selectedDocument ? documentAnnotations[selectedDocument.id] || [] : [],
     [selectedDocument, documentAnnotations],
-  )
+  );
 
   // Group annotations by type for mobile display
   const annotationsByType = useMemo(
@@ -74,12 +83,12 @@ export function DocumentsTab({
       highlights: selectedAnnotations.filter((a) => a.type === "highlight"),
     }),
     [selectedAnnotations],
-  )
+  );
 
   const handleAnnotationDelete = useCallback((id: string) => {
     // Will be implemented in Phase 4
-    console.log("Delete annotation:", id)
-  }, [])
+    console.log("Delete annotation:", id);
+  }, []);
 
   if (!documents || documents.length === 0) {
     return (
@@ -92,7 +101,7 @@ export function DocumentsTab({
           </Alert>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   if (!selectedDocument) {
@@ -106,7 +115,7 @@ export function DocumentsTab({
           </Alert>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
@@ -130,37 +139,41 @@ export function DocumentsTab({
 
       {/* Document Info + PDF Viewer - Combined Card */}
       <Card className="w-full overflow-hidden">
-        <CardHeader className="bg-muted/50 border-b">
+        <CardHeader>
           <div className="flex items-start justify-between gap-4">
-            <div className="flex-1">
-              <div className="flex items-center gap-2 flex-wrap mb-2">
-                <Badge variant="outline" className="text-sm font-semibold">
-                  {selectedDocument.type}
-                </Badge>
-                <Badge
-                  variant={selectedDocument.status === "Approved" ? "default" : "secondary"}
-                  className="text-sm"
-                >
-                  {selectedDocument.status}
-                </Badge>
-              </div>
-              <CardTitle className="text-base line-clamp-2">
-                {selectedDocument.filename}
-              </CardTitle>
-              {selectedDocument.description && (
-                <CardDescription className="mt-2 text-sm">
-                  {selectedDocument.description}
-                </CardDescription>
-              )}
-              <div className="mt-3 space-y-1 text-xs text-muted-foreground">
-                <p>Uploaded: {format(new Date(selectedDocument.createdAt), "PPp")}</p>
-              </div>
+            <div className="flex items-center gap-2 flex-wrap mb-2">
+              <Badge variant="outline" className="text-sm font-semibold">
+                {selectedDocument.type}
+              </Badge>
+              <Badge
+                variant={
+                  selectedDocument.status === "Approved"
+                    ? "default"
+                    : "secondary"
+                }
+                className="text-sm"
+              >
+                {selectedDocument.status}
+              </Badge>
+            </div>
+            <CardTitle className="text-base line-clamp-2">
+              {selectedDocument.filename}
+            </CardTitle>
+            {selectedDocument.description && (
+              <CardDescription className="mt-2 text-sm">
+                {selectedDocument.description}
+              </CardDescription>
+            )}
+            <div className="text-xs text-muted-foreground">
+              <p>
+                Uploaded: {format(new Date(selectedDocument.createdAt), "PPp")}
+              </p>
             </div>
           </div>
         </CardHeader>
 
         {/* PDF Viewer */}
-        <CardContent className="p-0">
+        <CardContent>
           <div className="relative">
             <div className="w-full overflow-x-auto">
               {selectedDocument && presignedUrls[selectedDocument.id] ? (
@@ -168,7 +181,7 @@ export function DocumentsTab({
                   documentUrl={presignedUrls[selectedDocument.id]}
                   isEditable={isEditable}
                   onAnnotationModeChange={(enabled) => {
-                    console.log("Annotation mode:", enabled)
+                    console.log("Annotation mode:", enabled);
                   }}
                 />
               ) : (
@@ -201,7 +214,8 @@ export function DocumentsTab({
         <Card className="w-full">
           <CardHeader className="pb-3">
             <CardTitle className="text-base md:text-lg">
-              Annotations <Badge variant="secondary">{selectedAnnotations.length}</Badge>
+              Annotations{" "}
+              <Badge variant="secondary">{selectedAnnotations.length}</Badge>
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -268,7 +282,7 @@ export function DocumentsTab({
         </Card>
       )}
     </div>
-  )
+  );
 }
 
 /**
@@ -282,11 +296,11 @@ function AnnotationCard({
   isEditable,
   onDelete,
 }: {
-  annotation: Annotation
-  isExpanded: boolean
-  onToggle: () => void
-  isEditable: boolean
-  onDelete: (id: string) => void
+  annotation: Annotation;
+  isExpanded: boolean;
+  onToggle: () => void;
+  isEditable: boolean;
+  onDelete: (id: string) => void;
 }) {
   return (
     <div className="border rounded-lg overflow-hidden hover:bg-muted/50 transition-colors">
@@ -303,7 +317,9 @@ function AnnotationCard({
               {new Date(annotation.createdAt).toLocaleDateString()}
             </span>
           </div>
-          <p className={`text-sm leading-relaxed ${isExpanded ? "" : "line-clamp-2"}`}>
+          <p
+            className={`text-sm leading-relaxed ${isExpanded ? "" : "line-clamp-2"}`}
+          >
             {annotation.content}
           </p>
           <div className="text-xs text-muted-foreground mt-2">
@@ -334,5 +350,5 @@ function AnnotationCard({
         </div>
       )}
     </div>
-  )
+  );
 }

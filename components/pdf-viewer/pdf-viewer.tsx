@@ -55,6 +55,11 @@ export function PDFViewer({
   const [error, setError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
+  
+  // Pan mode state
+  const [isPanning, setIsPanning] = useState(false);
+  const [panStart, setPanStart] = useState({ x: 0, y: 0 });
+  const pdfContainerRef = useRef<HTMLDivElement>(null);
 
   // Debug: Log the document URL
   useEffect(() => {
@@ -153,6 +158,42 @@ export function PDFViewer({
       setScale(containerWidth / 612);
     }
   }, [containerWidth]);
+
+  // Check if panning is needed (when zoomed beyond fit-to-width)
+  const fitToWidthScale = containerWidth > 0 ? containerWidth / 612 : 1;
+  const canPan = scale > fitToWidthScale * 1.05; // Small buffer
+
+  // Pan mode handlers
+  const handlePanStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    if (!canPan) return;
+
+    const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
+    const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
+
+    setIsPanning(true);
+    setPanStart({ x: clientX, y: clientY });
+  }, [canPan]);
+
+  const handlePanMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    if (!isPanning || !pdfContainerRef.current) return;
+
+    const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
+    const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
+
+    const deltaX = clientX - panStart.x;
+    const deltaY = clientY - panStart.y;
+
+    // Scroll the container
+    pdfContainerRef.current.scrollLeft -= deltaX;
+    pdfContainerRef.current.scrollTop -= deltaY;
+
+    // Update pan start for smooth continuous panning
+    setPanStart({ x: clientX, y: clientY });
+  }, [isPanning, panStart]);
+
+  const handlePanEnd = useCallback(() => {
+    setIsPanning(false);
+  }, []);
 
   // Handle page number input
   const handlePageInputChange = (value: string) => {
@@ -303,9 +344,20 @@ export function PDFViewer({
         className={cn(
           "overflow-auto bg-muted/50",
           isLoading ? "flex items-center justify-center min-h-96" : "",
+          canPan ? "cursor-grab active:cursor-grabbing" : "",
         )}
       >
-        <CardContent className="p-5">
+        <CardContent 
+          ref={pdfContainerRef}
+          className="p-5"
+          onMouseDown={handlePanStart}
+          onMouseMove={handlePanMove}
+          onMouseUp={handlePanEnd}
+          onMouseLeave={handlePanEnd}
+          onTouchStart={handlePanStart}
+          onTouchMove={handlePanMove}
+          onTouchEnd={handlePanEnd}
+        >
           {error ? (
             <div className="text-center space-y-4 py-8">
               <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-status-error/10">

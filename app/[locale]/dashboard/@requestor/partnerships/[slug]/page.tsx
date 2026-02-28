@@ -18,11 +18,10 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { getPartnershipDetails, getDocumentAnnotations } from "../action"
 import { getPartnershipStatusKey, getDocumentStatusKey } from "../../../util"
-import { getDocumentUrl } from "@/lib/s3-utils"
-import { OverviewTab } from "../../../components/partnerships/detail/overview-tab";
-import { DocumentsTab } from "../../../components/partnerships/detail/documents-tab";
-import { ActivitiesTab } from "../../../components/partnerships/detail/activities-tab";
-import { TimelineTab } from "../../../components/partnerships/detail/timeline-tab";
+import { OverviewTab } from "../../../components/partnerships/detail/overview-tab"
+import { DocumentsTab } from "../../../components/partnerships/detail/documents-tab"
+import { ActivitiesTab } from "../../../components/partnerships/detail/activities-tab"
+import { TimelineTab } from "../../../components/partnerships/detail/timeline-tab"
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -38,8 +37,8 @@ export default async function RequestorPartnershipDetailsPage({
     notFound();
   }
 
-  // Fetch annotations if document exists
-  let annotations: Array<{
+  // Fetch annotations for all documents
+  type AnnotationType = {
     id: string
     pageNumber: number
     positionX: number
@@ -54,12 +53,14 @@ export default async function RequestorPartnershipDetailsPage({
       name: string
       email: string
     }
-  }> = []
-  const firstDocument = partnership.documents[0];
-  if (firstDocument) {
+  }
+
+  const documentAnnotations: Record<string, AnnotationType[]> = {}
+
+  for (const doc of partnership.documents) {
     try {
-      const fetchedAnnotations = await getDocumentAnnotations(firstDocument.id);
-      annotations = fetchedAnnotations.map((a) => ({
+      const fetchedAnnotations = await getDocumentAnnotations(doc.id)
+      documentAnnotations[doc.id] = fetchedAnnotations.map((a) => ({
         id: a.id,
         pageNumber: a.pageNumber,
         positionX: a.positionX,
@@ -70,11 +71,14 @@ export default async function RequestorPartnershipDetailsPage({
         content: a.content,
         createdAt: a.createdAt,
         user: a.user,
-      }));
+      }))
     } catch (error) {
-      console.error("Failed to fetch annotations:", error);
+      console.error(`Failed to fetch annotations for document ${doc.id}:`, error)
+      documentAnnotations[doc.id] = []
     }
   }
+
+  const firstDocument = partnership.documents[0]
 
   const t = await getTranslations("dashboard.partnership.detail");
   const tps = await getTranslations("partnership.status");
@@ -199,19 +203,8 @@ export default async function RequestorPartnershipDetailsPage({
 
         <TabsContent value="documents">
           <DocumentsTab
-            document={
-              firstDocument
-                ? {
-                    id: firstDocument.id,
-                    filename: firstDocument.filename,
-                    path: await getDocumentUrl(firstDocument.path),
-                    type: firstDocument.type,
-                    status: firstDocument.status,
-                    description: firstDocument.description,
-                  }
-                : undefined
-            }
-            annotations={annotations}
+            documents={partnership.documents}
+            documentAnnotations={documentAnnotations}
             isEditable={false}
           />
         </TabsContent>

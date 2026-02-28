@@ -8,35 +8,59 @@ import { Button } from "@/components/ui/button"
 import { PDFViewer } from "@/components/pdf-viewer/pdf-viewer"
 import { AnnotationLayer } from "@/components/pdf-viewer/annotation-layer"
 import { ChevronDown, MessageSquare, Highlighter } from "lucide-react"
-import type { Annotation } from "@/components/pdf-viewer/annotation-layer"
+import { DocumentSelector } from "./document-selector"
+import { DocumentListItem } from "./document-list-item"
+import type { Document } from "@/prisma/generated/client"
+
+export type Annotation = {
+  id: string
+  pageNumber: number
+  positionX: number
+  positionY: number
+  width: number
+  height: number
+  type: "highlight" | "comment"
+  content: string
+  createdAt: Date
+  user: {
+    id: string
+    name: string
+    email: string
+  }
+}
 
 export type DocumentsTabProps = {
-  document?: {
-    id: string
-    filename: string
-    path: string
-    type: string
-    status: string
-    description?: string | null
-  }
-  annotations?: Annotation[]
+  documents: Document[]
+  documentAnnotations?: Record<string, Annotation[]>
   isEditable?: boolean
 }
 
 export function DocumentsTab({
-  document,
-  annotations = [],
+  documents,
+  documentAnnotations = {},
   isEditable = false,
 }: DocumentsTabProps) {
+  const [selectedDocumentId, setSelectedDocumentId] = useState<string>()
   const [expandedAnnotation, setExpandedAnnotation] = useState<string | null>(null)
+
+  // Get selected document or first document
+  const selectedDocument = selectedDocumentId
+    ? documents.find((d) => d.id === selectedDocumentId)
+    : documents[0]
+
+  // Get annotations for selected document
+  const selectedAnnotations = useMemo(
+    () => (selectedDocument ? documentAnnotations[selectedDocument.id] || [] : []),
+    [selectedDocument, documentAnnotations],
+  )
 
   // Group annotations by type for mobile display
   const annotationsByType = useMemo(
     () => ({
-      comments: annotations.filter((a) => a.type === "comment"),
-      highlights: annotations.filter((a) => a.type === "highlight"),
+      comments: selectedAnnotations.filter((a) => a.type === "comment"),
+      highlights: selectedAnnotations.filter((a) => a.type === "highlight"),
     }),
-    [annotations],
+    [selectedAnnotations],
   )
 
   const handleAnnotationDelete = useCallback((id: string) => {
@@ -44,7 +68,7 @@ export function DocumentsTab({
     console.log("Delete annotation:", id)
   }, [])
 
-  if (!document) {
+  if (!documents || documents.length === 0) {
     return (
       <Card>
         <CardContent className="pt-6">
@@ -58,40 +82,72 @@ export function DocumentsTab({
     )
   }
 
+  if (!selectedDocument) {
+    return (
+      <Card>
+        <CardContent className="pt-6">
+          <Alert>
+            <AlertDescription>
+              Unable to load document. Please try again later.
+            </AlertDescription>
+          </Alert>
+        </CardContent>
+      </Card>
+    )
+  }
+
   return (
     <div className="space-y-4 md:space-y-6 w-full">
+      {/* Document Selector - Only show if multiple documents */}
+      {documents.length > 1 && (
+        <Card className="w-full">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm">Select Document</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <DocumentSelector
+              documents={documents}
+              selectedDocumentId={selectedDocumentId}
+              onDocumentSelect={setSelectedDocumentId}
+              translations={{ selectDocument: "Choose a document" }}
+            />
+          </CardContent>
+        </Card>
+      )}
+
       {/* Document Info Card - Mobile Optimized */}
       <Card className="w-full">
         <CardHeader className="pb-3">
           <CardTitle className="text-base md:text-lg line-clamp-2 wrap-break-word">
-            {document.filename}
+            {selectedDocument.filename}
           </CardTitle>
           <CardDescription className="space-y-2 text-xs md:text-sm">
             <div className="flex flex-wrap gap-2 items-center">
               <Badge variant="outline" className="text-xs">
-                {document.type}
+                {selectedDocument.type}
               </Badge>
               <Badge
-                variant={document.status === "APPROVED" ? "default" : "secondary"}
+                variant={selectedDocument.status === "Approved" ? "default" : "secondary"}
                 className="text-xs"
               >
-                {document.status}
+                {selectedDocument.status}
               </Badge>
             </div>
-            {document.description && (
-              <p className="mt-2">{document.description}</p>
+            {selectedDocument.description && (
+              <p className="mt-2">{selectedDocument.description}</p>
             )}
           </CardDescription>
         </CardHeader>
       </Card>
 
       {/* PDF Viewer with Annotations - Mobile Responsive */}
+      <Card className="w-full overflow-hidden">
         <CardContent className="p-0 relative">
           <div className="relative">
             {/* PDF Viewer */}
             <div className="w-full overflow-x-auto">
               <PDFViewer
-                documentUrl={document.path}
+                documentUrl={selectedDocument.path}
                 isEditable={isEditable}
                 onAnnotationModeChange={(enabled) => {
                   // Will be implemented in Phase 4
@@ -112,13 +168,14 @@ export function DocumentsTab({
             </div>
           </div>
         </CardContent>
+      </Card>
 
       {/* Annotations List - Mobile Optimized */}
-      {annotations.length > 0 && (
+      {selectedAnnotations.length > 0 && (
         <Card className="w-full">
           <CardHeader className="pb-3">
             <CardTitle className="text-base md:text-lg">
-              Annotations <Badge variant="secondary">{annotations.length}</Badge>
+              Annotations <Badge variant="secondary">{selectedAnnotations.length}</Badge>
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -183,6 +240,22 @@ export function DocumentsTab({
             )}
           </CardContent>
         </Card>
+      )}
+
+      {/* Document List Below Viewer */}
+      {documents.length > 1 && (
+        <div className="space-y-3">
+          <h3 className="text-lg font-semibold">All Documents ({documents.length})</h3>
+          {documents.map((doc) => (
+            <DocumentListItem
+              key={doc.id}
+              document={doc}
+              annotationCount={documentAnnotations[doc.id]?.length || 0}
+              onView={() => setSelectedDocumentId(doc.id)}
+              isSelected={selectedDocumentId === doc.id}
+            />
+          ))}
+        </div>
       )}
     </div>
   )

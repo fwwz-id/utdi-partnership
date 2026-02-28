@@ -24,14 +24,16 @@ export function usePDFViewer({ containerWidth }: UsePDFViewerProps) {
     [containerWidth]
   )
 
-  // Min and max zoom based on container - memoize to keep stable
-  const minZoom = useMemo(() => fitToWidthScale, [fitToWidthScale])
+  // Min and max zoom - memoize to keep stable
+  // minZoom is fixed at 0.5 (50%) - zoom out disabled below this
+  // maxZoom is 3x or 3x fit-to-width, whichever is larger
+  const minZoom = useMemo(() => 0.5, [])
   const maxZoom = useMemo(
     () => Math.max(3, fitToWidthScale * 3),
     [fitToWidthScale]
   )
 
-  // Check if panning is available
+  // Check if panning is available - when zoomed above fit-to-width
   const canPan = scale > fitToWidthScale * 1.05
 
   // Document handlers
@@ -87,18 +89,20 @@ export function usePDFViewer({ containerWidth }: UsePDFViewerProps) {
     setScale((prev) => {
       // Get current calculated bounds - don't rely on closure
       const current = prev / 1.2
-      const minBound = fitToWidthScale
-      return Math.max(current, minBound)
+      // minZoom is fixed at 0.5 (50%)
+      return Math.max(current, 0.5)
     })
-  }, [fitToWidthScale])
+  }, [])
 
   const fitToPage = useCallback(() => {
-    setScale(minZoom)
-  }, [minZoom])
+    // Fit to page width
+    setScale(fitToWidthScale)
+  }, [fitToWidthScale])
 
   const fitToWidth = useCallback(() => {
-    setScale(minZoom)
-  }, [minZoom])
+    // Fit to container width
+    setScale(fitToWidthScale)
+  }, [fitToWidthScale])
 
   // Pan mode handlers
   const handlePanStart = useCallback(

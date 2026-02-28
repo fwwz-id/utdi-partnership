@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+/* eslint-disable react-hooks/refs */
+
+import { useEffect, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import {
   ChevronLeftIcon,
@@ -11,12 +13,14 @@ import {
   MinusIcon,
   AlertCircleIcon,
   RotateCcwIcon,
+  HandIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
+import { usePDFViewer } from "@/hooks/usePDFViewer";
 
 // Import react-pdf styles for annotations and text layer
 import "react-pdf/dist/Page/AnnotationLayer.css"
@@ -48,17 +52,10 @@ export function PDFViewer({
   isEditable = false,
   onAnnotationModeChange,
 }: PDFViewerProps) {
-  const [numPages, setNumPages] = useState<number | null>(null);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [scale, setScale] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
-  
-  // Pan mode state
-  const [isPanning, setIsPanning] = useState(false);
-  const [panStart, setPanStart] = useState({ x: 0, y: 0 });
+
+  // Use custom hook for all PDF logic
+  const viewer = usePDFViewer({ containerWidth });
 
   // Debug: Log the document URL
   useEffect(() => {
@@ -68,140 +65,15 @@ export function PDFViewer({
   // Update container width on mount and resize
   useEffect(() => {
     const updateWidth = () => {
-      if (containerRef.current) {
-        setContainerWidth(containerRef.current.clientWidth - 40); // Subtract padding
+      if (viewer.containerRef.current) {
+        setContainerWidth(viewer.containerRef.current.clientWidth - 40); // Subtract padding
       }
     };
 
     updateWidth();
     window.addEventListener("resize", updateWidth);
     return () => window.removeEventListener("resize", updateWidth);
-  }, []);
-
-  // Handle document load success
-  const onDocumentLoadSuccess = useCallback(
-    ({ numPages: nextNumPages }: { numPages: number }) => {
-      console.log("PDF loaded successfully, pages:", nextNumPages);
-      setNumPages(nextNumPages);
-      setCurrentPage(1);
-      setIsLoading(false);
-      setError(null);
-    },
-    [],
-  );
-
-  // Handle document load error
-  const onDocumentLoadError = useCallback((error: Error) => {
-    console.error("PDF load error:", error);
-    console.error("Error message:", error?.message);
-    console.error("Error stack:", error?.stack);
-
-    const errorMessage =
-      error?.message || "Failed to load PDF document. Please try again.";
-
-    // Categorize error
-    if (errorMessage.includes("404") || errorMessage.includes("not found")) {
-      setError(
-        "Document not found. The file may have been deleted or is unavailable.",
-      );
-    } else if (errorMessage.includes("network")) {
-      setError(
-        "Network error while loading document. Please check your connection.",
-      );
-    } else if (
-      errorMessage.includes("corrupt") ||
-      errorMessage.includes("malformed")
-    ) {
-      setError(
-        "The PDF file appears to be corrupted. Please upload a new version.",
-      );
-    } else if (
-      errorMessage.includes("format") ||
-      errorMessage.includes("type")
-    ) {
-      setError(
-        "Invalid file format. Please ensure you are uploading a valid PDF file.",
-      );
-    } else {
-      setError(errorMessage);
-    }
-    setIsLoading(false);
-  }, []);
-
-  // Navigation handlers
-  const goToPreviousPage = useCallback(() => {
-    setCurrentPage((prev) => Math.max(prev - 1, 1));
-  }, []);
-
-  const goToNextPage = useCallback(() => {
-    setCurrentPage((prev) => (numPages ? Math.min(prev + 1, numPages) : prev));
-  }, [numPages]);
-
-  // Calculate fit-to-width scale based on container
-  const fitToWidthScale = containerWidth > 0 ? containerWidth / 612 : 1;
-  const maxZoom = Math.max(2, fitToWidthScale * 2); // At least 2x or 2x fit-to-width
-
-  // Zoom handlers
-  const zoomIn = useCallback(() => {
-    setScale((prev) => Math.min(prev + 0.25, maxZoom));
-  }, [maxZoom]);
-
-  const zoomOut = useCallback(() => {
-    setScale((prev) => Math.max(prev - 0.25, fitToWidthScale));
-  }, [fitToWidthScale]);
-
-  const fitToPage = useCallback(() => {
-    setScale(fitToWidthScale);
-  }, [fitToWidthScale]);
-
-  const fitToWidth = useCallback(() => {
-    setScale(fitToWidthScale);
-  }, [fitToWidthScale]);
-
-  // Check if panning is needed (when zoomed beyond fit-to-width)
-  const canPan = scale > fitToWidthScale * 1.05; // Small buffer
-
-  // Pan mode handlers - work on the scrollable Card container
-  const handlePanStart = useCallback((e: React.MouseEvent | React.TouchEvent) => {
-    if (!canPan) return;
-
-    const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
-    const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
-
-    setIsPanning(true);
-    setPanStart({ x: clientX, y: clientY });
-    e.preventDefault();
-  }, [canPan]);
-
-  const handlePanMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
-    if (!isPanning || !containerRef.current) return;
-
-    const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
-    const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
-
-    const deltaX = clientX - panStart.x;
-    const deltaY = clientY - panStart.y;
-
-    // Scroll the Card container (the actual scrollable element)
-    containerRef.current.scrollLeft -= deltaX;
-    containerRef.current.scrollTop -= deltaY;
-
-    // Update pan start for smooth continuous panning
-    setPanStart({ x: clientX, y: clientY });
-    e.preventDefault();
-  }, [isPanning, panStart]);
-
-  const handlePanEnd = useCallback(() => {
-    setIsPanning(false);
-  }, []);
-
-  // Handle page number input
-  const handlePageInputChange = (value: string) => {
-    const pageNum = parseInt(value, 10);
-    if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= (numPages || 1)) {
-      setCurrentPage(pageNum);
-    }
-  };
+  }, [viewer.containerRef]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -216,8 +88,8 @@ export function PDFViewer({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={goToPreviousPage}
-                  disabled={currentPage === 1}
+                  onClick={viewer.goToPreviousPage}
+                  disabled={viewer.currentPage === 1}
                   aria-label="Previous page"
                 >
                   <ChevronLeftIcon className="h-4 w-4" />
@@ -228,20 +100,20 @@ export function PDFViewer({
                   <Input
                     type="number"
                     min="1"
-                    max={numPages || 1}
-                    value={currentPage}
-                    onChange={(e) => handlePageInputChange(e.target.value)}
+                    max={viewer.numPages || 1}
+                    value={viewer.currentPage}
+                    onChange={(e) => viewer.handlePageInputChange(e.target.value)}
                     className="w-12 h-8"
-                    disabled={isLoading}
+                    disabled={viewer.isLoading}
                   />
-                  <span className="text-sm">of {numPages || "..."}</span>
+                  <span className="text-sm">of {viewer.numPages || "..."}</span>
                 </div>
 
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={goToNextPage}
-                  disabled={!numPages || currentPage === numPages}
+                  onClick={viewer.goToNextPage}
+                  disabled={!viewer.numPages || viewer.currentPage === viewer.numPages}
                   aria-label="Next page"
                 >
                   <ChevronRightIcon className="h-4 w-4" />
@@ -253,22 +125,22 @@ export function PDFViewer({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={zoomOut}
-                  disabled={scale <= 0.5}
+                  onClick={viewer.zoomOut}
+                  disabled={viewer.scale <= viewer.minZoom}
                   aria-label="Zoom out"
                 >
                   <MinusIcon className="h-4 w-4" />
                 </Button>
 
                 <span className="text-sm w-12 text-center">
-                  {Math.round(scale * 100)}%
+                  {Math.round(viewer.scale * 100)}%
                 </span>
 
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={zoomIn}
-                  disabled={scale >= maxZoom}
+                  onClick={viewer.zoomIn}
+                  disabled={viewer.scale >= viewer.maxZoom}
                   aria-label="Zoom in"
                 >
                   <ZoomInIcon className="h-4 w-4" />
@@ -279,7 +151,7 @@ export function PDFViewer({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={fitToPage}
+                  onClick={viewer.fitToPage}
                   title="Fit to page"
                   aria-label="Fit to page"
                 >
@@ -289,12 +161,28 @@ export function PDFViewer({
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={fitToWidth}
+                  onClick={viewer.fitToWidth}
                   title="Fit to width"
                   aria-label="Fit to width"
                 >
                   <ZoomOutIcon className="h-4 w-4" />
                 </Button>
+
+                {/* Pan Mode Toggle */}
+                {viewer.canPan && (
+                  <>
+                    <div className="h-6 w-px bg-border" />
+                    <Button
+                      variant={viewer.isPanMode ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => viewer.setIsPanMode(!viewer.isPanMode)}
+                      title={viewer.isPanMode ? "Disable pan mode" : "Enable pan mode"}
+                      aria-label="Toggle pan mode"
+                    >
+                      <HandIcon className="h-4 w-4" />
+                    </Button>
+                  </>
+                )}
               </div>
 
               {/* Annotation Toggle (if editable) */}
@@ -309,27 +197,22 @@ export function PDFViewer({
               )}
             </div>
 
-            {/* Document Info */}
-            {error && (
+            {/* Error Display */}
+            {viewer.error && (
               <>
                 <Alert variant="destructive">
                   <AlertCircleIcon className="h-4 w-4" />
                   <AlertTitle>Error Loading Document</AlertTitle>
-                  <AlertDescription className="mt-2">{error}</AlertDescription>
+                  <AlertDescription className="mt-2">{viewer.error}</AlertDescription>
                 </Alert>
-                <Button
-                  onClick={() => {
-                    setError(null);
-                    setIsLoading(true);
-                  }}
-                >
+                <Button onClick={viewer.clearError}>
                   <RotateCcwIcon className="mr-2 h-4 w-4" />
                   Retry
                 </Button>
               </>
             )}
 
-            {isLoading && (
+            {viewer.isLoading && (
               <div className="text-sm text-muted-foreground">
                 Loading PDF...
               </div>
@@ -340,22 +223,22 @@ export function PDFViewer({
 
       {/* PDF Container */}
       <Card
-        ref={containerRef}
+        ref={viewer.containerRef}
         className={cn(
           "overflow-auto bg-muted/50",
-          isLoading ? "flex items-center justify-center min-h-96" : "",
-          canPan ? "cursor-grab active:cursor-grabbing" : "",
+          viewer.isLoading ? "flex items-center justify-center min-h-96" : "",
+          viewer.isPanMode && viewer.canPan ? "cursor-grab active:cursor-grabbing" : "",
         )}
-        onMouseDown={handlePanStart}
-        onMouseMove={handlePanMove}
-        onMouseUp={handlePanEnd}
-        onMouseLeave={handlePanEnd}
-        onTouchStart={handlePanStart}
-        onTouchMove={handlePanMove}
-        onTouchEnd={handlePanEnd}
+        onMouseDown={viewer.handlePanStart}
+        onMouseMove={viewer.handlePanMove}
+        onMouseUp={viewer.handlePanEnd}
+        onMouseLeave={viewer.handlePanEnd}
+        onTouchStart={viewer.handlePanStart}
+        onTouchMove={viewer.handlePanMove}
+        onTouchEnd={viewer.handlePanEnd}
       >
         <CardContent className="p-5">
-          {error ? (
+          {viewer.error ? (
             <div className="text-center space-y-4 py-8">
               <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-status-error/10">
                 <AlertCircleIcon className="h-6 w-6 text-status-error" />
@@ -364,15 +247,12 @@ export function PDFViewer({
                 <h3 className="font-semibold text-foreground">
                   Failed to Load Document
                 </h3>
-                <p className="text-sm text-muted-foreground mt-1">{error}</p>
+                <p className="text-sm text-muted-foreground mt-1">{viewer.error}</p>
               </div>
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => {
-                  setError(null);
-                  setIsLoading(true);
-                }}
+                onClick={viewer.clearError}
               >
                 <RotateCcwIcon className="mr-2 h-4 w-4" />
                 Try Again
@@ -380,7 +260,7 @@ export function PDFViewer({
             </div>
           ) : (
             <div className="flex flex-col items-center gap-4">
-              {isLoading && (
+              {viewer.isLoading && (
                 <div className="text-center text-muted-foreground py-8">
                   <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
                   <p className="mt-2">Loading PDF document...</p>
@@ -389,8 +269,8 @@ export function PDFViewer({
 
               <Document
                 file={documentUrl}
-                onLoadSuccess={onDocumentLoadSuccess}
-                onLoadError={onDocumentLoadError}
+                onLoadSuccess={viewer.onDocumentLoadSuccess}
+                onLoadError={viewer.onDocumentLoadError}
                 options={pdfOptions}
                 loading={
                   <div className="text-muted-foreground">Initializing...</div>
@@ -411,10 +291,10 @@ export function PDFViewer({
                   </div>
                 }
               >
-                {!isLoading && numPages && (
+                {!viewer.isLoading && viewer.numPages && (
                   <Page
-                    pageNumber={currentPage}
-                    scale={scale}
+                    pageNumber={viewer.currentPage}
+                    scale={viewer.scale}
                     width={containerWidth}
                     renderTextLayer={true}
                     renderAnnotationLayer={false}
@@ -423,9 +303,9 @@ export function PDFViewer({
               </Document>
 
               {/* Page indicator at bottom */}
-              {!isLoading && numPages && (
+              {!viewer.isLoading && viewer.numPages && (
                 <div className="text-xs text-muted-foreground">
-                  Page {currentPage} of {numPages}
+                  Page {viewer.currentPage} of {viewer.numPages}
                 </div>
               )}
             </div>

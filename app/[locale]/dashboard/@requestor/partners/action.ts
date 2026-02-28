@@ -117,7 +117,6 @@ export async function getPartnerDetails(slug: string) {
 
 export async function getPartnerActivities(
     partnerId: string,
-    _page: number = 1,
     pageSize: number = 10
 ) {
     const session = await import("@/lib/auth/server").then(m => m.getSessionServer());

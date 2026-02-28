@@ -301,7 +301,6 @@ export function PDFViewer({
                   <Page
                     pageNumber={viewer.currentPage}
                     scale={viewer.scale}
-                    width={containerWidth}
                     renderTextLayer={true}
                     renderAnnotationLayer={false}
                   />

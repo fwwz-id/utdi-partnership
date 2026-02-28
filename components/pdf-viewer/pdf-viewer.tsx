@@ -8,7 +8,6 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
   ZoomInIcon,
-  ZoomOutIcon,
   MaximizeIcon,
   MinusIcon,
   AlertCircleIcon,
@@ -126,7 +125,7 @@ export function PDFViewer({
                   variant="outline"
                   size="sm"
                   onClick={viewer.zoomOut}
-                  disabled={viewer.scale <= viewer.minZoom}
+                  disabled={viewer.scale < viewer.minZoom}
                   aria-label="Zoom out"
                 >
                   <MinusIcon className="h-4 w-4" />
@@ -165,7 +164,7 @@ export function PDFViewer({
                   title="Fit to width"
                   aria-label="Fit to width"
                 >
-                  <ZoomOutIcon className="h-4 w-4" />
+                  <RotateCcwIcon className="h-4 w-4" />
                 </Button>
 
                 {/* Pan Mode Toggle */}
@@ -225,8 +224,8 @@ export function PDFViewer({
       <Card
         ref={viewer.containerRef}
         className={cn(
-          "overflow-auto bg-muted/50",
-          viewer.isLoading ? "flex items-center justify-center min-h-96" : "",
+          "overflow-auto bg-muted/50 flex flex-col items-center",
+          viewer.isLoading ? "justify-center min-h-96" : "",
           viewer.isPanMode && viewer.canPan ? "cursor-grab active:cursor-grabbing" : "",
         )}
         onMouseDown={viewer.handlePanStart}
@@ -237,7 +236,7 @@ export function PDFViewer({
         onTouchMove={viewer.handlePanMove}
         onTouchEnd={viewer.handlePanEnd}
       >
-        <CardContent className="p-5">
+        <CardContent className="p-5 flex justify-center w-full">
           {viewer.error ? (
             <div className="text-center space-y-4 py-8">
               <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-status-error/10">

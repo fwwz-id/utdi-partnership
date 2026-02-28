@@ -39,8 +39,11 @@ describe("Requestor Partnerships Actions", () => {
 
       expect(result.partnerships).toBeDefined()
       result.partnerships.forEach((partnership) => {
-        if (partnership.document) {
-          expect(partnership.document.status).toBe(DocumentStatus.Approved)
+        if (partnership.documents && partnership.documents.length > 0) {
+          const hasApprovedDoc = partnership.documents.some(
+            (doc) => doc.status === DocumentStatus.Approved
+          )
+          expect(hasApprovedDoc).toBe(true)
         }
       })
     })
@@ -89,7 +92,8 @@ describe("Requestor Partnerships Actions", () => {
         try {
           const result = await getPartnershipDetails(slug)
           expect(result.partner).toBeDefined()
-          expect(result.document).toBeDefined()
+          expect(result.documents).toBeDefined()
+          expect(Array.isArray(result.documents)).toBe(true)
           expect(result.requestor).toBeDefined()
           expect(result.students).toBeDefined()
           expect(Array.isArray(result.students)).toBe(true)

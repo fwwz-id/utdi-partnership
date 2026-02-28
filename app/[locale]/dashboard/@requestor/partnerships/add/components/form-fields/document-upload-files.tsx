@@ -54,7 +54,7 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
   const handleAddDocument = () => {
     append({
       type: "MoU" as DocumentTypeDetailedKeys,
-      file: new File([], ""),
+      file: undefined,
     });
   };
 
@@ -87,14 +87,6 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
                   Add Document
                 </Button>
               </div>
-
-              {duplicateTypes.size > 0 && (
-                <Alert className="border-yellow-200 bg-yellow-50">
-                  <AlertDescription className="text-sm text-yellow-800">
-                    Warning: You are adding multiple documents of the same type. Consider uploading different document types.
-                  </AlertDescription>
-                </Alert>
-              )}
 
               {fields.length === 0 ? (
                 <Alert className="border-blue-200 bg-blue-50">
@@ -151,6 +143,7 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
                             <FormLabel className="text-sm">PDF File</FormLabel>
                             <FormControl>
                               <Dropzone
+                                key={fileField.value instanceof File ? fileField.value.name : "empty"}
                                 className="hover:bg-primary/5 text-foreground hover:text-foreground"
                                 onDrop={(files) => {
                                   if (files && files.length > 0) {
@@ -160,6 +153,7 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
                                 accept={{ "application/pdf": [".pdf"] }}
                                 maxSize={FIVE_MB_IN_BYTES}
                                 multiple={false}
+                                src={fileField.value instanceof File ? [fileField.value] : undefined}
                               >
                                 <DropzoneContent />
                                 <DropzoneEmptyState />

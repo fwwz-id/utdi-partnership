@@ -63,7 +63,7 @@ export function DocumentsTab({
       {/* Document Info Card - Mobile Optimized */}
       <Card className="w-full">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base md:text-lg line-clamp-2 break-words">
+          <CardTitle className="text-base md:text-lg line-clamp-2 wrap-break-word">
             {document.filename}
           </CardTitle>
           <CardDescription className="space-y-2 text-xs md:text-sm">
@@ -86,7 +86,6 @@ export function DocumentsTab({
       </Card>
 
       {/* PDF Viewer with Annotations - Mobile Responsive */}
-      <Card className="overflow-hidden w-full">
         <CardContent className="p-0 relative">
           <div className="relative">
             {/* PDF Viewer */}
@@ -113,7 +112,6 @@ export function DocumentsTab({
             </div>
           </div>
         </CardContent>
-      </Card>
 
       {/* Annotations List - Mobile Optimized */}
       {annotations.length > 0 && (
@@ -233,7 +231,7 @@ function AnnotationCard({
           </div>
         </div>
         <ChevronDown
-          className={`w-4 h-4 text-muted-foreground flex-shrink-0 transition-transform ${
+          className={`w-4 h-4 text-muted-foreground shrink-0 transition-transform ${
             isExpanded ? "rotate-180" : ""
           }`}
         />

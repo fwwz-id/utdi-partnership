@@ -30,6 +30,10 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
         // Upload all documents to S3 and prepare document records
         const documentRecords = await Promise.all(
             input.documents.map(async (doc) => {
+                if (!doc.file) {
+                    throw new Error("Document file is required");
+                }
+
                 const pdfBuffer = await doc.file.arrayBuffer();
                 const key = `documents/${session.user.id}/${Date.now()}-${doc.type}-${doc.file.name}`;
 

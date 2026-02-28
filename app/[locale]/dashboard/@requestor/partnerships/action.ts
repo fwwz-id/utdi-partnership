@@ -36,14 +36,16 @@ export async function getPartnerships(params: GetPartnershipsParams = {}) {
     where.OR = [
       { activityName: { contains: search } },
       { activityFormat: { contains: search } },
-      { document: { description: { contains: search } } },
+      { documents: { some: { description: { contains: search } } } },
     ];
   }
 
   // Document status filter
   if (documentStatus) {
-    where.document = {
-      status: documentStatus,
+    where.documents = {
+      some: {
+        status: documentStatus,
+      },
     };
   }
 

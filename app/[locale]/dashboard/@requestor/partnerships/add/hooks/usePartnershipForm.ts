@@ -84,7 +84,14 @@ const schema = z4
       .array(
         z4.object({
           type: z4.enum(DOCUMENT_TYPE_DETAILED_KEYS as [DocumentTypeDetailedKeys, ...DocumentTypeDetailedKeys[]]),
-          file: z4.file().mime(["application/pdf"]).max(FIVE_MB_IN_BYTES),
+          file: z4.instanceof(File)
+            .refine((file) => file.type === "application/pdf", {
+              message: "File must be a PDF",
+            })
+            .refine((file) => file.size <= FIVE_MB_IN_BYTES, {
+              message: "File size must be less than 5MB",
+            })
+            .optional(),
         })
       )
       .min(1, { error: "At least one document is required" })
@@ -94,7 +101,19 @@ const schema = z4
           const types = docs.map(d => d.type);
           return types.length === new Set(types).size;
         },
-        { error: "Duplicate document types are not allowed" }
+        { 
+          message: "Each document must have a unique type. You cannot add multiple documents of the same type.",
+          path: ["root"],
+        }
+      )
+      .refine(
+        (docs) => {
+          return docs.every(doc => doc.file instanceof File);
+        },
+        { 
+          message: "All documents must have a file uploaded",
+          path: ["root"],
+        }
       ),
     notes: z4.string().optional(),
   })
@@ -160,12 +179,17 @@ export function usePartnershipForm() {
   const onError: SubmitErrorHandler<PartnershipSubmissionFormSchema> = (
     error
   ) => {
-    const keys = Object.keys(error);
-    setErrors(
-      Object.values(error).map(
-        (err) => `${keys[Object.values(error).indexOf(err)]} : ${err.message}`
-      )
-    );
+    const errorMessages: string[] = [];
+    
+    Object.entries(error).forEach(([key, err]) => {
+      if (key === "documents" && err.root) {
+        errorMessages.push(err.root.message || "Document validation error");
+      } else if (err.message) {
+        errorMessages.push(`${key}: ${err.message}`);
+      }
+    });
+    
+    setErrors(errorMessages);
   };
 
   const handleSubmit = form.handleSubmit(onSubmit, onError);

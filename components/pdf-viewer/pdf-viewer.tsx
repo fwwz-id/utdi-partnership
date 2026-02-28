@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
-import { useState, useCallback, useRef, useEffect } from "react"
-import { Document, Page, pdfjs } from "react-pdf"
+import { useState, useCallback, useRef, useEffect } from "react";
+import { Document, Page, pdfjs } from "react-pdf";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -11,130 +11,156 @@ import {
   MinusIcon,
   AlertCircleIcon,
   RotateCcwIcon,
-} from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Card, CardContent } from "@/components/ui/card"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { cn } from "@/lib/utils"
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { cn } from "@/lib/utils";
 
-// Set up PDF.js worker
+// Import react-pdf styles for annotations and text layer
+import "react-pdf/dist/Page/AnnotationLayer.css"
+import "react-pdf/dist/Page/TextLayer.css"
+
+// Set up PDF.js worker - use local worker file for better performance
 if (typeof window !== "undefined") {
-  pdfjs.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.js`
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+    'pdfjs-dist/build/pdf.worker.min.mjs',
+    import.meta.url,
+  ).toString();
+}
+
+// PDF.js options - defined outside component to prevent recreation
+const pdfOptions = {
+  cMapUrl: `https://unpkg.com/pdfjs-dist@${pdfjs.version}/cmaps/`,
+  cMapPacked: true,
+  standardFontDataUrl: `https://unpkg.com/pdfjs-dist@${pdfjs.version}/standard_fonts/`,
 }
 
 type PDFViewerProps = {
-  documentUrl: string
-  isEditable?: boolean
-  onAnnotationModeChange?: (enabled: boolean) => void
-}
+  documentUrl: string;
+  isEditable?: boolean;
+  onAnnotationModeChange?: (enabled: boolean) => void;
+};
 
 export function PDFViewer({
   documentUrl,
   isEditable = false,
   onAnnotationModeChange,
 }: PDFViewerProps) {
-  const [numPages, setNumPages] = useState<number | null>(null)
-  const [currentPage, setCurrentPage] = useState(1)
-  const [scale, setScale] = useState(1)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
-  const [containerWidth, setContainerWidth] = useState(0)
+  const [numPages, setNumPages] = useState<number | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [scale, setScale] = useState(1);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState(0);
+
+  // Debug: Log the document URL
+  useEffect(() => {
+    console.log("PDFViewer received URL:", documentUrl);
+  }, [documentUrl]);
 
   // Update container width on mount and resize
   useEffect(() => {
     const updateWidth = () => {
       if (containerRef.current) {
-        setContainerWidth(containerRef.current.clientWidth - 40) // Subtract padding
+        setContainerWidth(containerRef.current.clientWidth - 40); // Subtract padding
       }
-    }
+    };
 
-    updateWidth()
-    window.addEventListener("resize", updateWidth)
-    return () => window.removeEventListener("resize", updateWidth)
-  }, [])
+    updateWidth();
+    window.addEventListener("resize", updateWidth);
+    return () => window.removeEventListener("resize", updateWidth);
+  }, []);
 
   // Handle document load success
   const onDocumentLoadSuccess = useCallback(
     ({ numPages: nextNumPages }: { numPages: number }) => {
-      setNumPages(nextNumPages)
-      setCurrentPage(1)
-      setIsLoading(false)
-      setError(null)
+      console.log("PDF loaded successfully, pages:", nextNumPages);
+      setNumPages(nextNumPages);
+      setCurrentPage(1);
+      setIsLoading(false);
+      setError(null);
     },
-    []
-  )
+    [],
+  );
 
   // Handle document load error
   const onDocumentLoadError = useCallback((error: Error) => {
+    console.error("PDF load error:", error);
+    console.error("Error message:", error?.message);
+    console.error("Error stack:", error?.stack);
+
     const errorMessage =
-      error?.message || "Failed to load PDF document. Please try again."
+      error?.message || "Failed to load PDF document. Please try again.";
 
     // Categorize error
-    if (
-      errorMessage.includes("404") ||
-      errorMessage.includes("not found")
-    ) {
+    if (errorMessage.includes("404") || errorMessage.includes("not found")) {
       setError(
-        "Document not found. The file may have been deleted or is unavailable."
-      )
+        "Document not found. The file may have been deleted or is unavailable.",
+      );
     } else if (errorMessage.includes("network")) {
       setError(
-        "Network error while loading document. Please check your connection."
-      )
+        "Network error while loading document. Please check your connection.",
+      );
     } else if (
       errorMessage.includes("corrupt") ||
       errorMessage.includes("malformed")
     ) {
-      setError("The PDF file appears to be corrupted. Please upload a new version.")
-    } else if (errorMessage.includes("format") || errorMessage.includes("type")) {
       setError(
-        "Invalid file format. Please ensure you are uploading a valid PDF file."
-      )
+        "The PDF file appears to be corrupted. Please upload a new version.",
+      );
+    } else if (
+      errorMessage.includes("format") ||
+      errorMessage.includes("type")
+    ) {
+      setError(
+        "Invalid file format. Please ensure you are uploading a valid PDF file.",
+      );
     } else {
-      setError(errorMessage)
+      setError(errorMessage);
     }
-    setIsLoading(false)
-  }, [])
+    setIsLoading(false);
+  }, []);
 
   // Navigation handlers
   const goToPreviousPage = useCallback(() => {
-    setCurrentPage((prev) => Math.max(prev - 1, 1))
-  }, [])
+    setCurrentPage((prev) => Math.max(prev - 1, 1));
+  }, []);
 
   const goToNextPage = useCallback(() => {
-    setCurrentPage((prev) => (numPages ? Math.min(prev + 1, numPages) : prev))
-  }, [numPages])
+    setCurrentPage((prev) => (numPages ? Math.min(prev + 1, numPages) : prev));
+  }, [numPages]);
 
   // Zoom handlers
   const zoomIn = useCallback(() => {
-    setScale((prev) => Math.min(prev + 0.25, 2))
-  }, [])
+    setScale((prev) => Math.min(prev + 0.25, 2));
+  }, []);
 
   const zoomOut = useCallback(() => {
-    setScale((prev) => Math.max(prev - 0.25, 0.5))
-  }, [])
+    setScale((prev) => Math.max(prev - 0.25, 0.5));
+  }, []);
 
   const fitToPage = useCallback(() => {
     if (containerWidth > 0) {
-      setScale(containerWidth / 612) // Standard PDF width
+      setScale(containerWidth / 612); // Standard PDF width
     }
-  }, [containerWidth])
+  }, [containerWidth]);
 
   const fitToWidth = useCallback(() => {
     if (containerWidth > 0) {
-      setScale(containerWidth / 612)
+      setScale(containerWidth / 612);
     }
-  }, [containerWidth])
+  }, [containerWidth]);
 
   // Handle page number input
   const handlePageInputChange = (value: string) => {
-    const pageNum = parseInt(value, 10)
+    const pageNum = parseInt(value, 10);
     if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= (numPages || 1)) {
-      setCurrentPage(pageNum)
+      setCurrentPage(pageNum);
     }
-  }
+  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -244,27 +270,28 @@ export function PDFViewer({
 
             {/* Document Info */}
             {error && (
-              <Alert variant="destructive">
-                <AlertCircleIcon className="h-4 w-4" />
-                <AlertTitle>Error Loading Document</AlertTitle>
-                <AlertDescription className="mt-2">{error}</AlertDescription>
+              <>
+                <Alert variant="destructive">
+                  <AlertCircleIcon className="h-4 w-4" />
+                  <AlertTitle>Error Loading Document</AlertTitle>
+                  <AlertDescription className="mt-2">{error}</AlertDescription>
+                </Alert>
                 <Button
-                  size="sm"
-                  variant="outline"
-                  className="mt-3"
                   onClick={() => {
-                    setError(null)
-                    setIsLoading(true)
+                    setError(null);
+                    setIsLoading(true);
                   }}
                 >
                   <RotateCcwIcon className="mr-2 h-4 w-4" />
                   Retry
                 </Button>
-              </Alert>
+              </>
             )}
 
             {isLoading && (
-              <div className="text-sm text-muted-foreground">Loading PDF...</div>
+              <div className="text-sm text-muted-foreground">
+                Loading PDF...
+              </div>
             )}
           </div>
         </CardContent>
@@ -275,30 +302,27 @@ export function PDFViewer({
         ref={containerRef}
         className={cn(
           "overflow-auto bg-muted/50",
-          isLoading ? "flex items-center justify-center min-h-96" : ""
+          isLoading ? "flex items-center justify-center min-h-96" : "",
         )}
       >
         <CardContent className="p-5">
-          {isLoading ? (
-            <div className="text-center text-muted-foreground">
-              <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-              <p className="mt-2">Loading PDF document...</p>
-            </div>
-          ) : error ? (
+          {error ? (
             <div className="text-center space-y-4 py-8">
               <div className="inline-flex items-center justify-center h-12 w-12 rounded-full bg-status-error/10">
                 <AlertCircleIcon className="h-6 w-6 text-status-error" />
               </div>
               <div>
-                <h3 className="font-semibold text-foreground">Failed to Load Document</h3>
+                <h3 className="font-semibold text-foreground">
+                  Failed to Load Document
+                </h3>
                 <p className="text-sm text-muted-foreground mt-1">{error}</p>
               </div>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => {
-                  setError(null)
-                  setIsLoading(true)
+                  setError(null);
+                  setIsLoading(true);
                 }}
               >
                 <RotateCcwIcon className="mr-2 h-4 w-4" />
@@ -307,12 +331,20 @@ export function PDFViewer({
             </div>
           ) : (
             <div className="flex flex-col items-center gap-4">
+              {isLoading && (
+                <div className="text-center text-muted-foreground py-8">
+                  <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                  <p className="mt-2">Loading PDF document...</p>
+                </div>
+              )}
+
               <Document
                 file={documentUrl}
                 onLoadSuccess={onDocumentLoadSuccess}
                 onLoadError={onDocumentLoadError}
+                options={pdfOptions}
                 loading={
-                  <div className="text-muted-foreground">Loading PDF...</div>
+                  <div className="text-muted-foreground">Initializing...</div>
                 }
                 error={
                   <div className="text-center space-y-4 py-8">
@@ -320,7 +352,9 @@ export function PDFViewer({
                       <AlertCircleIcon className="h-6 w-6 text-status-error" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-foreground">Unable to Load PDF</h3>
+                      <h3 className="font-semibold text-foreground">
+                        Unable to Load PDF
+                      </h3>
                       <p className="text-sm text-muted-foreground mt-1">
                         The document could not be rendered
                       </p>
@@ -328,17 +362,19 @@ export function PDFViewer({
                   </div>
                 }
               >
-                <Page
-                  pageNumber={currentPage}
-                  scale={scale}
-                  width={containerWidth}
-                  renderTextLayer={true}
-                  renderAnnotationLayer={false}
-                />
+                {!isLoading && numPages && (
+                  <Page
+                    pageNumber={currentPage}
+                    scale={scale}
+                    width={containerWidth}
+                    renderTextLayer={true}
+                    renderAnnotationLayer={false}
+                  />
+                )}
               </Document>
 
               {/* Page indicator at bottom */}
-              {numPages && (
+              {!isLoading && numPages && (
                 <div className="text-xs text-muted-foreground">
                   Page {currentPage} of {numPages}
                 </div>
@@ -348,7 +384,5 @@ export function PDFViewer({
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
-
-export default PDFViewer

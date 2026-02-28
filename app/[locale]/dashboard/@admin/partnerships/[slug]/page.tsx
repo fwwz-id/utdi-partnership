@@ -18,6 +18,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { getPartnershipDetails, getDocumentAnnotations } from "../action"
 import { getPartnershipStatusKey, getDocumentStatusKey } from "../../../util"
+import { getDocumentUrl } from "@/lib/s3-utils"
 import { OverviewTab } from "../../../components/partnerships/detail/overview-tab"
 import { DocumentsTab } from "../../../components/partnerships/detail/documents-tab"
 import { ActivitiesTab } from "../../../components/partnerships/detail/activities-tab"
@@ -58,9 +59,10 @@ export default async function AdminPartnershipDetailsPage({ params }: Props) {
       email: string
     }
   }> = []
-  if (partnership.document) {
+  const firstDocument = partnership.documents[0];
+  if (firstDocument) {
     try {
-      const fetchedAnnotations = await getDocumentAnnotations(partnership.document.id)
+      const fetchedAnnotations = await getDocumentAnnotations(firstDocument.id)
       annotations = fetchedAnnotations.map((a) => ({
         id: a.id,
         pageNumber: a.pageNumber,
@@ -78,7 +80,7 @@ export default async function AdminPartnershipDetailsPage({ params }: Props) {
     }
   }
 
-  const documentId = partnership.document?.type || "N/A"
+  const documentId = firstDocument?.type || "N/A"
 
   return (
     <div className="flex flex-1 flex-col gap-6">
@@ -88,7 +90,7 @@ export default async function AdminPartnershipDetailsPage({ params }: Props) {
           <div>
             <h1 className="text-3xl font-bold">Partnership Details</h1>
             <p className="text-muted-foreground">
-              Document: {documentId}/{partnership.document?.id.slice(0, 8) || "N/A"}
+              Document: {documentId}/{firstDocument?.id.slice(0, 8) || "N/A"}
             </p>
           </div>
           <div className="flex gap-2">
@@ -157,18 +159,18 @@ export default async function AdminPartnershipDetailsPage({ params }: Props) {
               >
                 {tps(getPartnershipStatusKey(partnership.status))}
               </Badge>
-              {partnership.document && (
+              {firstDocument && (
                 <Badge
                   variant="outline"
                   className={
-                    partnership.document.status === "Submitted"
+                    firstDocument.status === "Submitted"
                       ? "bg-muted text-muted-foreground"
-                      : partnership.document.status === "Approved"
+                      : firstDocument.status === "Approved"
                         ? "bg-status-success text-status-success-foreground"
                         : "bg-status-error text-status-error-foreground"
                   }
                 >
-                  {tds(getDocumentStatusKey(partnership.document.status))}
+                  {tds(getDocumentStatusKey(firstDocument.status))}
                 </Badge>
               )}
             </div>
@@ -197,14 +199,14 @@ export default async function AdminPartnershipDetailsPage({ params }: Props) {
         <TabsContent value="documents">
           <DocumentsTab
             document={
-              partnership.document
+              firstDocument
                 ? {
-                    id: partnership.document.id,
-                    filename: partnership.document.filename,
-                    path: partnership.document.path,
-                    type: partnership.document.type,
-                    status: partnership.document.status,
-                    description: partnership.document.description,
+                    id: firstDocument.id,
+                    filename: firstDocument.filename,
+                    path: await getDocumentUrl(firstDocument.path),
+                    type: firstDocument.type,
+                    status: firstDocument.status,
+                    description: firstDocument.description,
                   }
                 : undefined
             }

@@ -1,4 +1,5 @@
-import { S3Client, CreateBucketCommand, HeadBucketCommand, PutObjectCommand, type PutObjectCommandInput } from "@aws-sdk/client-s3";
+import { S3Client, CreateBucketCommand, HeadBucketCommand, PutObjectCommand, GetObjectCommand, type PutObjectCommandInput } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { NodeHttpHandler } from "@smithy/node-http-handler"
 
 import env from "@/lib/env";
@@ -41,4 +42,24 @@ export async function createObject(input: PutObjectCommandInput) {
 
     console.log(`Successfully create object`)
     return upload
+}
+
+/**
+ * Generate a presigned URL for accessing an S3 object
+ * @param key - S3 object key (e.g., "documents/uuid/filename.pdf")
+ * @param expiresIn - URL expiration time in seconds (default: 1 hour)
+ * @returns Presigned URL
+ */
+export async function getPresignedUrl(key: string, expiresIn = 3600) {
+    console.log("[getPresignedUrl] Input key:", key)
+    console.log("[getPresignedUrl] Bucket:", env.S3_BUCKET_NAME)
+    console.log("[getPresignedUrl] Endpoint:", env.S3_ENDPOINT_URL)
+    
+    const command = new GetObjectCommand({
+        Bucket: env.S3_BUCKET_NAME,
+        Key: key
+    })
+
+    const url = await getSignedUrl(s3, command, { expiresIn })
+    return url
 }

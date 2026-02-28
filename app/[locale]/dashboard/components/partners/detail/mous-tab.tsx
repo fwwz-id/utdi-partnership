@@ -10,12 +10,12 @@ import type { Partnership } from "@/prisma/generated/client"
 
 type MousTabProps = {
   partnerships: (Partnership & {
-    document: {
+    documents: {
       id: string
       filename: string
       path: string
       type: string
-    } | null
+    }[]
   })[]
 }
 
@@ -93,7 +93,7 @@ export function MousTab({ partnerships }: MousTabProps) {
                   </div>
                 </div>
 
-                <div className="flex gap-2 ml-4 flex-shrink-0">
+                <div className="flex gap-2 ml-4 shrink-0">
                   <Button
                     variant="ghost"
                     size="sm"

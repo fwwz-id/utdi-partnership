@@ -189,7 +189,8 @@ describe("Admin Partners Actions", () => {
           expect(result.partnerships).toBeDefined();
           if (result.partnerships.length > 0) {
             const partnership = result.partnerships[0];
-            expect(partnership.document).toBeDefined();
+            expect(partnership.documents).toBeDefined();
+            expect(Array.isArray(partnership.documents)).toBe(true);
             expect(partnership.requestor).toBeDefined();
           }
         } catch (error) {

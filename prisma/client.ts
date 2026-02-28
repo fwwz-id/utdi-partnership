@@ -5,10 +5,10 @@ import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
 import env from "../lib/env";
 
-
-declare global {
-    var prisma: PrismaClient<"info" | "query" | "error">
-}
+// Prevent multiple instances in development (hot reload)
+const globalForPrisma = globalThis as unknown as {
+    prisma: ReturnType<typeof createPrismaClient> | undefined
+};
 
 const createPrismaClient = () => {
     const adapter = new PrismaMariaDb({
@@ -18,24 +18,69 @@ const createPrismaClient = () => {
         database: env.DATABASE_NAME,
         port: env.DATABASE_PORT,
         connectionLimit: 5,
-        // connectTimeout: 60000,
-        // acquireTimeout: 30000
+        // Match Prisma v6 defaults + tune for Next.js dev server
+        // connectionLimit: 10,
+        // connectTimeout: 5_000,
+        // acquireTimeout: 10_000,
+        // idleTimeout: 300, // 5 minutes (in seconds, not ms!)
     });
 
     return new PrismaClient({
         adapter,
-        log: [
+        log: env.DEBUG ? [
             { level: 'info', emit: 'stdout' },
             { level: 'query', emit: 'stdout' },
-            { level: 'error', emit: 'stdout' }
+            { level: 'error', emit: 'stdout' },
+            { level: 'warn', emit: 'stdout' }
+        ] : [
+            { level: 'error', emit: 'stdout' },
+            { level: 'warn', emit: 'stdout' }
         ]
     });
+
+
+    // const client = new PrismaClient({
+    //     adapter,
+    //     log: env.DEBUG ? [
+    //         { level: 'info', emit: 'stdout' },
+    //         { level: 'query', emit: 'stdout' },
+    //         { level: 'error', emit: 'stdout' },
+    //         { level: 'warn', emit: 'stdout' }
+    //     ] : [
+    //         { level: 'error', emit: 'stdout' },
+    //         { level: 'warn', emit: 'stdout' }
+    //     ]
+    // });
+
+    // // Optional: Set up logging handlers
+    // client.$on('info', ev => {
+    //     if (env.DEBUG) {
+    //         console.log(ev.message)
+    //     }
+    // })
+
+    // client.$on('query', ev => {
+    //     if (env.DEBUG) {
+    //         console.log(`[${format(ev.timestamp, 'yyyy/MM/dd HH:mm:ss (OO)')}]\n` +
+    //             `---\n` +
+    //             `${ev.params} ==> ${ev.query}` +
+    //             `---` +
+    //             `[DUR: ${ev.duration}]`)
+    //     }
+    // })
+
+    // return client;
+
 };
 
-const prisma = global.prisma || createPrismaClient();
+// Re-use existing client in development to prevent connection exhaustion
+export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
-if (env.NODE_ENV !== 'production') global.prisma = prisma;
+if (env.NODE_ENV !== 'production') {
+    globalForPrisma.prisma = prisma;
+}
 
+// Optional: Set up logging handlers
 prisma.$on('info', ev => {
     if (env.DEBUG) {
         console.log(ev.message)
@@ -51,5 +96,3 @@ prisma.$on('query', ev => {
             `[DUR: ${ev.duration}]`)
     }
 })
-
-export { prisma };

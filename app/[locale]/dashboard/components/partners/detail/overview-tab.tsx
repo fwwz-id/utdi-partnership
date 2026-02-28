@@ -35,7 +35,7 @@ export function OverviewTab({ partner, isAdmin }: OverviewTabProps) {
           <CardContent className="space-y-4">
             {partner.address && (
               <div className="flex gap-3">
-                <MapPinIcon className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-1" />
+                <MapPinIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-1" />
                 <div>
                   <p className="text-sm text-muted-foreground">Address</p>
                   <p className="text-sm font-medium">{partner.address}</p>
@@ -45,7 +45,7 @@ export function OverviewTab({ partner, isAdmin }: OverviewTabProps) {
 
             {partner.website && (
               <div className="flex gap-3">
-                <GlobeIcon className="h-5 w-5 text-muted-foreground flex-shrink-0 mt-1" />
+                <GlobeIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-1" />
                 <div>
                   <p className="text-sm text-muted-foreground">Website</p>
                   <a
@@ -82,7 +82,7 @@ export function OverviewTab({ partner, isAdmin }: OverviewTabProps) {
 
             {partner.cpEmail && (
               <div className="flex gap-2 items-start">
-                <MailIcon className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                <MailIcon className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                 <a
                   href={`mailto:${partner.cpEmail}`}
                   className="text-sm font-medium text-primary hover:underline"
@@ -94,7 +94,7 @@ export function OverviewTab({ partner, isAdmin }: OverviewTabProps) {
 
             {partner.cpPhoneNumber && (
               <div className="flex gap-2 items-start">
-                <PhoneIcon className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                <PhoneIcon className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
                 <a
                   href={`tel:${partner.cpPhoneNumber}`}
                   className="text-sm font-medium text-primary hover:underline"

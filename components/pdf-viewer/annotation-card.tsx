@@ -50,7 +50,7 @@ export function AnnotationCard({
         <div className="space-y-2">
           {/* Header */}
           <div className="flex items-start gap-2">
-            <IconComponent className="h-4 w-4 mt-0.5 text-muted-foreground flex-shrink-0" />
+            <IconComponent className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <Badge variant={typeBadgeVariant} className="capitalize text-xs">

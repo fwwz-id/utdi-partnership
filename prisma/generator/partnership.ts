@@ -28,7 +28,7 @@ export default class PartnershipGenerator implements DatabaseSeederGeneratorInte
             faculty: faker.helpers.arrayElement(['Engineering', 'Business', 'Medicine', 'Arts', 'Science', 'Law']),
             partner: { connect: { id: partnerId } },
             requestor: { connect: { id: requestorId } },
-            document: undefined,
+            documents: undefined,
             students: undefined
         }
 

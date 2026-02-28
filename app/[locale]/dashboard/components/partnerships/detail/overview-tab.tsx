@@ -19,7 +19,7 @@ type Document = {
   type: DocumentType;
   status: DocumentStatus;
   description: string | null;
-} | null;
+};
 
 type OverviewTabProps = {
   partnership: {
@@ -35,7 +35,7 @@ type OverviewTabProps = {
     partnerRepresentativeName: string;
     partnerRepresentativePosition: string;
     partner: Partner;
-    document: Document;
+    documents: Document[];
   };
   translations: {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -51,6 +51,7 @@ type OverviewTabProps = {
 
 export function OverviewTab({ partnership, translations }: OverviewTabProps) {
   const { t, tdt, tds } = translations;
+  const firstDocument = partnership.documents[0];
 
   const getDocumentStatusTooltipKey = (status: DocumentStatus) => {
     switch (status) {
@@ -80,8 +81,8 @@ export function OverviewTab({ partnership, translations }: OverviewTabProps) {
                   {t("agreement_details.type")}
                 </p>
                 <p className="font-medium">
-                  {partnership.document
-                    ? tdt(getDocumentTypeKey(partnership.document.type))
+                  {firstDocument
+                    ? tdt(getDocumentTypeKey(firstDocument.type))
                     : "N/A"}
                 </p>
               </div>
@@ -89,16 +90,16 @@ export function OverviewTab({ partnership, translations }: OverviewTabProps) {
                 <p className="text-sm font-medium text-muted-foreground">
                   {t("agreement_details.status")}
                 </p>
-                {partnership.document ? (
+                {firstDocument ? (
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Badge variant="outline" className="cursor-help">
-                          {tds(getDocumentStatusKey(partnership.document.status))}
+                          {tds(getDocumentStatusKey(firstDocument.status))}
                         </Badge>
                       </TooltipTrigger>
                       <TooltipContent>
-                        <p>{t(getDocumentStatusTooltipKey(partnership.document.status))}</p>
+                        <p>{t(getDocumentStatusTooltipKey(firstDocument.status))}</p>
                       </TooltipContent>
                     </Tooltip>
                   </TooltipProvider>
@@ -206,14 +207,14 @@ export function OverviewTab({ partnership, translations }: OverviewTabProps) {
       </div>
 
       {/* Description */}
-      {partnership.document?.description && (
+      {firstDocument?.description && (
         <Card>
           <CardHeader>
             <CardTitle>{t("description.title")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground leading-relaxed">
-              {partnership.document.description}
+              {firstDocument.description}
             </p>
           </CardContent>
         </Card>

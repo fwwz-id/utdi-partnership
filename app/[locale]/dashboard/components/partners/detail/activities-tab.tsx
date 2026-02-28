@@ -54,7 +54,7 @@ export function ActivitiesTab({ partnerships }: ActivitiesTabProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {partnership.activityLocation && (
                 <div className="flex gap-2">
-                  <MapPinIcon className="h-4 w-4 text-muted-foreground mt-1 flex-shrink-0" />
+                  <MapPinIcon className="h-4 w-4 text-muted-foreground mt-1 shrink-0" />
                   <div>
                     <p className="text-xs text-muted-foreground">Location</p>
                     <p className="text-sm font-medium">
@@ -65,7 +65,7 @@ export function ActivitiesTab({ partnerships }: ActivitiesTabProps) {
               )}
 
               <div className="flex gap-2">
-                <CalendarIcon className="h-4 w-4 text-muted-foreground mt-1 flex-shrink-0" />
+                <CalendarIcon className="h-4 w-4 text-muted-foreground mt-1 shrink-0" />
                 <div>
                   <p className="text-xs text-muted-foreground">Duration</p>
                   <p className="text-sm font-medium">

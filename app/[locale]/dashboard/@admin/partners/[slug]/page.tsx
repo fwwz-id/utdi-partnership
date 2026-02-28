@@ -29,7 +29,7 @@ export default async function AdminPartnerDetailPage({
 
   let partnerData: (Partner & {
     partnerships: (Partnership & { 
-      document: Document | null
+      documents: Document[]
       requestor: User
     })[]
     requestor: User

@@ -83,7 +83,8 @@ export async function uploadDrivePdfToS3({
       }
     )
     metadata = response.data as { name?: string; mimeType?: string; size?: string | number }
-  } catch {
+  } catch (error) {
+    console.error("Failed to fetch file metadata from Google Drive:", error)
     throw new Error("Failed to fetch file metadata from Google Drive")
   }
 
@@ -110,7 +111,8 @@ export async function uploadDrivePdfToS3({
     fileBuffer = Buffer.isBuffer(response.data)
       ? response.data
       : Buffer.from(response.data as ArrayBuffer)
-  } catch {
+  } catch (error) {
+    console.error("Failed to download file from Google Drive:", error)
     throw new Error("Failed to download file from Google Drive")
   }
 

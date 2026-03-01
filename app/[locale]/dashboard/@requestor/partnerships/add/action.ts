@@ -195,7 +195,8 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
 
         return partnership;
 
-    } catch {
-
+    } catch (error) {
+        console.error("Failed to submit partnership:", error)
+        throw error instanceof Error ? error : new Error("Failed to submit partnership request")
     }
 }

@@ -168,13 +168,18 @@ export function usePartnershipForm() {
   const onSubmit = (data: PartnershipSubmissionFormSchema) => {
     setErrors([]);
     startTransition(async () => {
-      const result = await submitNewPartnership(data);
+      try {
+        const result = await submitNewPartnership(data);
 
-      if (result) {
-        setSuccessMessage("Partnership request submitted successfully!");
-        setTimeout(() => {
-          router.push("/dashboard");
-        }, 3000);
+        if (result) {
+          setSuccessMessage("Partnership request submitted successfully!");
+          setTimeout(() => {
+            router.push("/dashboard");
+          }, 3000);
+        }
+      } catch (error) {
+        const err = error instanceof Error ? error : new Error("An unexpected error occurred");
+        setErrors([err.message]);
       }
     });
   };

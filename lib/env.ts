@@ -25,7 +25,6 @@ const env = createEnv({
 
         NODE_ENV: z4.enum(['development', 'production', 'testing'])
     },
-    client: {},
     runtimeEnv: {
         DEBUG: process.env.DEBUG,
 

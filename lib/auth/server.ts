@@ -30,7 +30,12 @@ export const auth = betterAuth({
         google: {
             clientId: env.GOOGLE_CLIENT_ID,
             clientSecret: env.GOOGLE_CLIENT_SECRET,
-            scope: ['https://www.googleapis.com/auth/drive.activity.readonly']
+            scope: [
+                'https://www.googleapis.com/auth/drive.readonly',
+                'https://www.googleapis.com/auth/drive.file'
+            ],
+            accessType: 'offline',
+            prompt: 'consent'
         }
     },
 

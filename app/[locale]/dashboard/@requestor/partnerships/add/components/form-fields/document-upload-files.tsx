@@ -2,7 +2,7 @@
 
 import type { DefaultFormFieldsProps } from "../partnership-submission-form";
 
-import { memo, useState, useEffect } from "react";
+import { memo, useState } from "react";
 import { useAtom } from "jotai";
 import { Plus, Trash2, FolderOpen } from "lucide-react";
 import { useFieldArray } from "react-hook-form";
@@ -10,6 +10,15 @@ import { useFieldArray } from "react-hook-form";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StepperAction } from "@/components/ui/stepper";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Spinner } from "@/components/ui/spinner";
 import {
   FieldDescription,
   FieldGroup,
@@ -27,6 +36,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { formatBytes, formatDate } from "@/lib/formatter";
 import {
   Dropzone,
   DropzoneContent,
@@ -41,39 +51,40 @@ import {
   type DocumentTypeDetailedKeys,
 } from "../../hooks/usePartnershipForm";
 import { useGooglePicker } from "../../use-google-picker";
-import { getPickerConfig } from "../../get-picker-config";
-import { getGoogleAccessToken } from "../../action";
 
 import { submitting } from "../../atoms";
 
 const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
   const form = useMouSubmissionForm();
   const [isLoading] = useAtom(submitting);
-  const [pickerLoading, setPickerLoading] = useState(false);
-  const [clientId, setClientId] = useState<string | null>(null);
-  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState<number>(0);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedFileNames, setSelectedFileNames] = useState<Record<number, string>>({});
 
-  useEffect(() => {
-    // Load picker config and access token on mount
-    const loadConfig = async () => {
-      try {
-        const config = await getPickerConfig();
-        setClientId(config.clientId);
-        
-        // Get Google access token for current user
-        const token = await getGoogleAccessToken();
-        setAccessToken(token);
-      } catch (error) {
-        console.error("Failed to load picker config:", error);
-      }
-    };
-    loadConfig();
-  }, []);
+  const {
+    listDriveFiles,
+    allFiles,
+    currentPageFiles,
+    currentPageIndex,
+    totalPages,
+    canGoNext,
+    canGoPrev,
+    nextPage,
+    prevPage,
+    loadNextPage,
+    isLoading: pickerLoading,
+  } = useGooglePicker();
 
-  const { openPicker } = useGooglePicker({
-    clientId: clientId || "",
-    accessToken: accessToken || "",
-  });
+  // Filter across all loaded files for search
+  const filteredAllFiles = allFiles.filter((file) =>
+    file.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  // Get filtered files for current page
+  const filteredCurrentPageFiles = currentPageFiles.filter((file) =>
+    file.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -89,17 +100,22 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
   };
 
   const handlePickFromDrive = async (index: number) => {
-    setPickerLoading(true);
     try {
-      await openPicker((file) => {
-        // Set the Drive file ID to the form field
-        form.setValue(`documents.${index}.driveFileUrl`, file.id);
-        setPickerLoading(false);
-      });
+      setCurrentIndex(index);
+      setSearchQuery(""); // Reset search when opening dialog
+      await listDriveFiles();
+      setIsPickerOpen(true);
     } catch (error) {
-      console.error("Error picking from Drive:", error);
-      setPickerLoading(false);
+      console.error("Error listing drive files:", error);
     }
+  };
+
+  const handleSelectFile = (file: { id: string; name: string }) => {
+    // Store file ID in driveFileUrl for backend processing
+    form.setValue(`documents.${currentIndex}.driveFileUrl`, file.id);
+    // Store file name separately for display purposes
+    setSelectedFileNames((prev) => ({ ...prev, [currentIndex]: file.name }));
+    setIsPickerOpen(false);
   };
 
   return (
@@ -221,9 +237,8 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
                             <div className="flex gap-2">
                               <FormControl className="flex-1">
                                 <Input
-                                  {...driveField}
-                                  value={driveField.value ?? ""}
-                                  placeholder="File ID or URL will appear here"
+                                  value={selectedFileNames[index] || driveField.value || ""}
+                                  placeholder="Selected file name will appear here"
                                   readOnly
                                 />
                               </FormControl>
@@ -240,7 +255,7 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
                               </Button>
                             </div>
                             <FieldDescription>
-                              Click the button to select a PDF from your Google Drive.
+                              Click the button to select a PDF or Google Doc from your Google Drive.
                             </FieldDescription>
                             {fieldState.error && (
                               <FormMessage>{fieldState.error.message}</FormMessage>
@@ -256,7 +271,14 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        onClick={() => remove(index)}
+                        onClick={() => {
+                          remove(index);
+                          setSelectedFileNames((prev) => {
+                            const updated = { ...prev };
+                            delete updated[index];
+                            return updated;
+                          });
+                        }}
                         className="h-9 w-9 text-red-600 hover:bg-red-50 hover:text-red-700"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -303,6 +325,112 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
           Submit
         </Button>
       </CardFooter>
+
+      {/* Google Drive File Picker Dialog */}
+      <Dialog
+        open={isPickerOpen}
+        onOpenChange={(open) => {
+          setIsPickerOpen(open);
+          if (!open) {
+            setSearchQuery(""); // Reset search when closing dialog
+          }
+        }}
+      >
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Select Document from Google Drive</DialogTitle>
+            <DialogDescription>
+              Choose a PDF or Google Doc from your Google Drive to attach to this document.
+            </DialogDescription>
+          </DialogHeader>
+
+          {/* Search Input */}
+          <div className="mb-4">
+            <Input
+              placeholder="Search files by name..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-9"
+            />
+          </div>
+
+          <ScrollArea className="max-h-[60vh]">
+            {pickerLoading ? (
+              <div className="flex items-center justify-center py-12">
+                <Spinner className="h-8 w-8" />
+              </div>
+            ) : filteredCurrentPageFiles.length === 0 ? (
+              <div className="py-12 text-center text-muted-foreground">
+                {currentPageFiles.length === 0 ? (
+                  <p>No documents found in your Google Drive.</p>
+                ) : (
+                  <p>No files match your search.</p>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-2 pr-4">
+                {filteredCurrentPageFiles.map((file) => (
+                  <button
+                    key={file.id}
+                    type="button"
+                    onClick={() => handleSelectFile(file)}
+                    className="flex w-full items-start gap-3 rounded-lg border border-gray-200 p-3 text-left transition-colors hover:border-blue-400 hover:bg-blue-50"
+                  >
+                    <div className="flex-1 space-y-1">
+                      <div className="font-medium text-gray-900">{file.name}</div>
+                      <div className="flex gap-3 text-xs text-gray-500">
+                        <span>{formatBytes(file.size)}</span>
+                        {file.modifiedTime && (
+                          <>
+                            <span>•</span>
+                            <span>Modified {formatDate(file.modifiedTime)}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+          </ScrollArea>
+
+          {/* Pagination Controls */}
+          {totalPages > 0 && (
+            <div className="flex items-center justify-between border-t pt-4">
+              <span className="text-sm text-muted-foreground">
+                Page {currentPageIndex + 1} of {totalPages}
+                {filteredAllFiles.length > 0 && ` (${filteredAllFiles.length} results)`}
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={prevPage}
+                  disabled={!canGoPrev || pickerLoading}
+                >
+                  Previous
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    if (currentPageIndex === totalPages - 1 && canGoNext) {
+                      loadNextPage().then(nextPage);
+                    } else {
+                      nextPage();
+                    }
+                  }}
+                  disabled={!canGoNext || pickerLoading}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 };

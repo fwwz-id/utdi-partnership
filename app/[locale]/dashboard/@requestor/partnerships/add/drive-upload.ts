@@ -1,12 +1,12 @@
 import { DocumentType } from "@/prisma/generated/enums"
-import type { drive_v3 } from "@googleapis/drive"
+import type gdrive from "@googleapis/drive"
 
 type UploadDrivePdfToS3Params = {
   userId: string
   driveFileUrl: string
   documentType: DocumentType
   bucketName: string
-  driveClient: drive_v3.Drive
+  driveClient: ReturnType<typeof gdrive.drive>
   createObject: (input: {
     Bucket: string
     Key: string
@@ -71,7 +71,7 @@ export async function uploadDrivePdfToS3({
   }
 
   // Fetch file metadata using googleapis/drive
-  let metadata: drive_v3.Schema$File
+  let metadata: { name?: string; mimeType?: string; size?: string | number }
   try {
     const response = await driveClient.files.get(
       {
@@ -82,7 +82,7 @@ export async function uploadDrivePdfToS3({
         responseType: "json",
       }
     )
-    metadata = response.data
+    metadata = response.data as { name?: string; mimeType?: string; size?: string | number }
   } catch {
     throw new Error("Failed to fetch file metadata from Google Drive")
   }
@@ -115,7 +115,7 @@ export async function uploadDrivePdfToS3({
   }
 
   const fileSize = metadata.size ? Number(metadata.size) : fileBuffer.byteLength
-  const safeFilename = sanitizeFilename(metadata.name || `${fileId}.pdf`)
+  const safeFilename = sanitizeFilename(metadata.name)
   const key = `documents/${userId}/${now()}-${documentType}-${fileId}-${safeFilename}`
 
   await createObjectImpl({
@@ -127,7 +127,7 @@ export async function uploadDrivePdfToS3({
 
   return {
     type: documentType,
-    filename: metadata.name || `${fileId}.pdf`,
+    filename: metadata.name,
     mimeType: "application/pdf",
     path: key,
     size: fileSize,

@@ -1,167 +1,130 @@
 "use client"
 
+import { useCallback, useState } from "react"
+
 export type GoogleDriveFile = {
   id: string
   name: string
   mimeType: string
+  size?: string
+  modifiedTime?: string
 }
 
-type DocumentType = {
-  createElement: (tag: string) => HTMLScriptElement
-  head: HTMLElement
-}
+export function useGooglePicker() {
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [pages, setPages] = useState<GoogleDriveFile[][]>([]) // Array of pages
+  const [currentPageIndex, setCurrentPageIndex] = useState(0) // Current page being viewed
+  const [nextPageToken, setNextPageToken] = useState<string | null>(null) // Token for fetching next page
+  const [hasMore, setHasMore] = useState(false) // Whether more pages can be fetched
 
-type PickerCallbackData = {
-  action: string
-  docs?: Array<{
-    id: string
-    name: string
-    mimeType: string
-  }>
-}
+  const listDriveFiles = useCallback(
+    async (pageToken?: string) => {
+      setIsLoading(true)
+      setError(null)
 
-export type { PickerCallbackData }
+      try {
+        const params = new URLSearchParams({
+          pageSize: "50",
+        })
 
-type Gapi = {
-  load: (module: string, callback: () => void) => void
-  picker?: {
-    PickerBuilder: new () => PickerBuilder
-    ViewId: {
-      DOCS: string
-    }
-  }
-}
+        if (pageToken) {
+          params.append("pageToken", pageToken)
+        }
 
-type PickerBuilder = {
-  addView: (viewId: string) => PickerBuilder
-  setAppId: (appId: string) => PickerBuilder
-  setOAuthToken: (token: string) => PickerBuilder
-  setCallback: (callback: (data: PickerCallbackData) => void) => PickerBuilder
-  build: () => { setVisible: (visible: boolean) => void }
-}
+        const response = await fetch(`/api/partnership/drive/list?${params}`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        })
 
-export async function loadGooglePickerSDK({
-  document: doc = document,
-  getGapi = () => {
-    const gapi = (globalThis as unknown)
-    if (gapi && typeof gapi === "object" && "gapi" in gapi) {
-      return (gapi as { gapi: Gapi | undefined }).gapi
-    }
-    return undefined
-  },
-}: {
-  clientId?: string
-  document?: DocumentType
-  getGapi?: () => Gapi | undefined
-} = {}): Promise<boolean> {
-  return new Promise((resolve) => {
-    const existingGapi = getGapi()
-    if (existingGapi?.picker) {
-      resolve(true)
-      return
-    }
+        if (!response.ok) {
+          const errorData = await response.json()
+          throw new Error(errorData.error || `Failed to list files: ${response.statusText}`)
+        }
 
-    const script = doc.createElement("script")
-    script.src = "https://apis.google.com/js/platform.js"
-    script.async = true
+        const data = await response.json()
+        const newFiles = data.files || []
+        const newNextPageToken = data.nextPageToken || null
 
-    const handleLoad = () => {
-      const gapi = getGapi()
-      if (!gapi) {
-        resolve(false)
-        return
+        // If no pageToken, this is the first page - reset pages array
+        if (!pageToken) {
+          setPages([newFiles])
+          setCurrentPageIndex(0)
+        } else {
+          // Otherwise append new page to pages array
+          setPages((prevPages) => [...prevPages, newFiles])
+        }
+
+        setNextPageToken(newNextPageToken)
+        setHasMore(!!newNextPageToken)
+
+        return {
+          files: newFiles,
+          nextPageToken: newNextPageToken,
+        }
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Failed to list drive files"
+        setError(message)
+        console.error("Error listing drive files:", err)
+        throw err
+      } finally {
+        setIsLoading(false)
       }
+    },
+    []
+  )
 
-      gapi.load("picker", () => {
-        resolve(true)
-      })
+  // Get all files from all loaded pages (for searching)
+  const allFiles = pages.flat()
+
+  // Get files for current page
+  const currentPageFiles = pages[currentPageIndex] || []
+
+  // Navigate to next page
+  const nextPage = useCallback(() => {
+    if (currentPageIndex < pages.length - 1) {
+      setCurrentPageIndex((prev) => prev + 1)
     }
+  }, [currentPageIndex, pages.length])
 
-    const handleError = () => {
-      resolve(false)
+  // Navigate to previous page
+  const prevPage = useCallback(() => {
+    if (currentPageIndex > 0) {
+      setCurrentPageIndex((prev) => prev - 1)
     }
+  }, [currentPageIndex])
 
-    script.addEventListener("load", handleLoad)
-    script.addEventListener("error", handleError)
+  // Load next page from API if not already loaded
+  const loadNextPage = useCallback(async () => {
+    if (hasMore) {
+      await listDriveFiles(nextPageToken || undefined)
+    }
+  }, [hasMore, nextPageToken, listDriveFiles])
 
-    doc.head.appendChild(script)
-  })
+  const selectFile = useCallback(
+    (file: GoogleDriveFile) => {
+      return file
+    },
+    []
+  )
+
+  return {
+    listDriveFiles,
+    selectFile,
+    allFiles, // All files from all pages (for searching)
+    currentPageFiles, // Files for current page (for display)
+    currentPageIndex, // Current page number
+    totalPages: pages.length, // Total pages loaded
+    hasMore, // Whether more pages exist on server
+    canGoNext: currentPageIndex < pages.length - 1 || hasMore, // Can navigate to next
+    canGoPrev: currentPageIndex > 0, // Can navigate to previous
+    nextPage, // Navigate to next page
+    prevPage, // Navigate to previous page
+    loadNextPage, // Load next page from API
+    isLoading,
+    error,
+  }
 }
 
-export function openGooglePicker({
-  gapi,
-  clientId,
-  onSelected,
-  accessToken,
-}: {
-  gapi: Gapi
-  clientId: string
-  onSelected: (file: GoogleDriveFile) => void
-  accessToken?: string
-}): void {
-  if (!gapi?.picker?.PickerBuilder) {
-    console.error("Google Picker SDK not loaded")
-    return
-  }
-
-  const pickerCallback = (data: PickerCallbackData) => {
-    if (data.action === "picked" && data.docs) {
-      const file = data.docs[0]
-      onSelected({
-        id: file.id,
-        name: file.name,
-        mimeType: file.mimeType,
-      })
-    }
-  }
-
-  const builder = new gapi.picker.PickerBuilder()
-    .addView(gapi.picker.ViewId.DOCS)
-    .setAppId(clientId)
-    .setCallback(pickerCallback)
-
-  if (accessToken) {
-    builder.setOAuthToken(accessToken)
-  }
-
-  const picker = builder.build()
-  picker.setVisible(true)
-}
-
-export function useGooglePicker({
-  clientId,
-  accessToken,
-}: {
-  clientId: string
-  accessToken?: string
-}) {
-  const openPicker = async (onSelected: (file: GoogleDriveFile) => void) => {
-    try {
-      const loaded = await loadGooglePickerSDK({
-        clientId,
-      })
-
-      if (!loaded) {
-        throw new Error("Failed to load Google Picker SDK")
-      }
-
-      const globalObject = globalThis as Record<string, unknown>
-      const gapi = globalObject.gapi as Gapi | undefined
-      if (!gapi) {
-        throw new Error("Google API not available")
-      }
-
-      openGooglePicker({
-        gapi,
-        clientId,
-        onSelected,
-        accessToken,
-      })
-    } catch (error) {
-      console.error("Error opening Google Picker:", error)
-      throw error
-    }
-  }
-
-  return { openPicker }
-}

@@ -1,6 +1,6 @@
 "use server";
 
-import { auth, drive } from "@googleapis/drive";
+import gdrive from "@googleapis/drive";
 import { prisma } from "@/prisma/client";
 
 import type { PartnershipSubmissionFormSchema } from "./hooks/usePartnershipForm"
@@ -21,24 +21,64 @@ async function getGoogleAccessTokenByUserId(userId: string) {
             updatedAt: "desc",
         },
         select: {
+            id: true,
             accessToken: true,
+            refreshToken: true,
+            accessTokenExpiresAt: true,
         },
     })
 
-    return account?.accessToken ?? null
+    if (!account) {
+        return null
+    }
+
+    // Check if token is expired or about to expire (within 5 minutes)
+    const now = new Date()
+    const expiresAt = account.accessTokenExpiresAt
+    const isExpired = !expiresAt || expiresAt <= new Date(now.getTime() + 5 * 60 * 1000)
+
+    if (isExpired && account.refreshToken) {
+        // Refresh the access token
+        const oauth2Client = new gdrive.auth.OAuth2(
+            env.GOOGLE_CLIENT_ID,
+            env.GOOGLE_CLIENT_SECRET
+        )
+
+        oauth2Client.setCredentials({
+            refresh_token: account.refreshToken,
+        })
+
+        try {
+            const { credentials } = await oauth2Client.refreshAccessToken()
+            
+            // Update the database with new token
+            await prisma.account.update({
+                where: { id: account.id },
+                data: {
+                    accessToken: credentials.access_token,
+                    accessTokenExpiresAt: credentials.expiry_date
+                        ? new Date(credentials.expiry_date)
+                        : null,
+                },
+            })
+
+            return credentials.access_token || null
+        } catch (error) {
+            console.error("Failed to refresh access token:", error)
+            return null
+        }
+    }
+
+    return account.accessToken ?? null
 }
 
 function createDriveClient(accessToken: string) {
-    const authClient = new auth.OAuth2({
-        clientId: env.GOOGLE_CLIENT_ID,
-        clientSecret: env.GOOGLE_CLIENT_SECRET,
-    })
-
-    authClient.setCredentials({
+    const auth = new gdrive.auth.OAuth2()
+    auth.setCredentials({
         access_token: accessToken,
     })
 
-    return drive({ version: "v3", auth: authClient })
+    return gdrive.drive({ version: "v3", auth })
 }
 
 export async function getGoogleAccessToken() {
@@ -94,6 +134,7 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
                 }
 
                 if (doc.driveFileUrl) {
+                    console.log("Processing Google Drive document with URL:", doc.driveFileUrl);
                     const accessToken = await getGoogleAccessTokenByUserId(session.user.id)
                     if (!accessToken) {
                         throw new Error("Google access token not found")

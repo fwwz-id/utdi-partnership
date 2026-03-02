@@ -355,6 +355,17 @@
     }
   },
   "dashboard": {
+    "internationalStudents": {
+      "title": "Mahasiswa Internasional",
+      "description": "Pantau mobilitas mahasiswa asing, sebaran program studi, dan tren status visa pada kerja sama yang aktif.",
+      "search": {
+        "placeholder": "Cari berdasarkan nama, NIM, atau kewarganegaraan"
+      },
+      "empty": {
+        "title": "Belum ada data mahasiswa internasional",
+        "description": "Setelah mahasiswa internasional terdaftar di sistem, data mereka akan muncul di sini untuk pemantauan."
+      }
+    },
     "overview": {
       "admin": {
         "title": "Dashboard",

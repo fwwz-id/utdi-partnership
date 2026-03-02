@@ -427,6 +427,17 @@
     "no_announcements": "No announcements found."
   },
   "dashboard": {
+    "internationalStudents": {
+      "title": "International Students",
+      "description": "Monitor international student mobility, program distribution, and visa status trends across active partnerships.",
+      "search": {
+        "placeholder": "Search by name, student ID, or nationality"
+      },
+      "empty": {
+        "title": "No international students found",
+        "description": "Once international students are registered in the system, they will appear here for monitoring."
+      }
+    },
     "overview": {
       "admin": {
         "title": "Dashboard",

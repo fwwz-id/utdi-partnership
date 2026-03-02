@@ -402,7 +402,9 @@ model DocumentAnnotation {
 
 ---
 
-## BLOCKED: Multiple Documents Per Partnership
+## COMPLETED: Multiple Documents Per Partnership
+
+**Status**: Completed – schema, form handling, and documents tab now support multiple documents per partnership (MoU + MoA, etc.). The notes below are kept for historical context.
 
 ### Problem Discovery
 Current schema has mismatch between UI and database:
@@ -596,7 +598,9 @@ interface Props {
 
 ---
 
-## Database Connection Pool Issues
+## Database Connection Pool Issues (Resolved)
+
+**Status**: Resolved in development – connection pool settings were tuned and the Prisma client refactored; no connection leaks observed under `bun dev`. This section is retained as a reference if similar issues reappear in staging/production.
 
 ### Symptom
 ```
@@ -642,19 +646,33 @@ max_connections = 500
 connect_timeout = 10
 ```
 
-### TODO
+### TODO / Monitoring
 - [ ] Monitor connection pool metrics in production
 - [ ] Add health check endpoint (`/api/health/db`)
-- [ ] Consider switching to Prisma's native MySQL driver
+- [ ] Consider switching to Prisma's native MySQL driver if issues reoccur
 - [ ] Set up alerting for connection pool exhaustion
 - [ ] Investigate Better Auth session storage alternatives
 
 ---
 
-## Next Steps
+## Next Steps (High-Level Roadmap)
 
-1. **URGENT**: Fix database connection pool leak (production blocker)
-2. Review multiple documents plan and adjust priorities
-3. Implement schema changes for multiple documents
-4. Continue PDF annotation feature (currently on Phase 4-5)
-5. Deploy incrementally with feature flags if needed
+1. **Student Mobility Module**
+   - Implement CRUD and listing for student mobility records (linked to partnerships/MoUs).
+   - Support filters (country, program of study, status) and required document uploads.
+   - Allow students (using UTDI emails) to log in and view/confirm their own data and document status.
+
+2. **CMS & Public Portal**
+   - Build internal CMS UI for announcements and public pages related to partnerships and international programs.
+   - Expose a public portal for approved MoUs/activities and announcements, with locale-aware routing and bilingual content (id/en).
+   - Add configuration for what is publicly visible (MoUs, activities, announcement categories).
+
+3. **Dashboards & Reporting**
+   - Create internal dashboards showing MoU statistics (by country, sector, unit), expiring MoUs, and student mobility metrics.
+   - Implement CSV/Excel export endpoints and simple UI actions for admins/internal viewers.
+   - Ensure queries are indexed and performant for typical reporting ranges.
+
+4. **PDF Annotation Feature**
+   - Continue with Phase 2–5 of this plan: annotation display, creation (Admin/Moderator only), editing/filtering, and UX polish.
+   - Integrate annotations tightly with the documents tab and partnership detail views for review workflows.
+   - Add tests for server actions, permission checks, and coordinate conversion utilities.

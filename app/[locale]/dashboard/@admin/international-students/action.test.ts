@@ -130,7 +130,7 @@ describe("Admin International Students Actions", () => {
         program: "Computer Science",
         status: "Active",
         visaStatus: "UnderReview",
-      }
+      } satisfies Parameters<typeof createInternationalStudent>[0]
 
       const student = await createInternationalStudent(input)
 
@@ -140,8 +140,8 @@ describe("Admin International Students Actions", () => {
       expect(student.studentId).toBe(input.studentId)
       expect(student.nationality).toBe(input.nationality)
       expect(student.program).toBe(input.program)
-      expect(student.status).toBe(input.status)
-      expect(student.visaStatus).toBe(input.visaStatus)
+      expect(String(student.status)).toBe(String(input.status))
+      expect(String(student.visaStatus)).toBe(String(input.visaStatus))
     })
   })
 
@@ -159,9 +159,13 @@ describe("Admin International Students Actions", () => {
       const updated = await updateInternationalStudentStatus(created.id, {
         status: "Inactive",
         visaStatus: "Approved",
-      })
+      } satisfies Parameters<typeof updateInternationalStudentStatus>[1])
 
-      expect(updated).toBeDefined()
+      expect(updated).not.toBeNull()
+      if (!updated) {
+        throw new Error("Expected student to be updated")
+      }
+
       expect(updated.id).toBe(created.id)
       expect(updated.status).toBe("Inactive")
       expect(updated.visaStatus).toBe("Approved")

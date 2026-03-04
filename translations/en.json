@@ -438,6 +438,12 @@
         "description": "Once international students are registered in the system, they will appear here for monitoring."
       }
     },
+    "roles": {
+      "label": "Role",
+      "admin": "Admin",
+      "moderator": "Moderator",
+      "internal_viewer": "Internal Viewer"
+    },
     "overview": {
       "admin": {
         "title": "Dashboard",

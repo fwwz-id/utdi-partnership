@@ -43,8 +43,6 @@ services:
       - MARIADB_DATABASE=${DATABASE_NAME}
       - MARIADB_USER=${DATABASE_USER}
       - MARIADB_PASSWORD=${DATABASE_PASSWORD}
-      - MIGRATE_USER=${MIGRATE_USER}
-      - MIGRATE_PASSWORD=${MIGRATE_PASSWORD}
     volumes:
       - db_data:/var/lib/mysql
       - ./database/init:/docker-entrypoint-initdb.d:ro
@@ -147,23 +145,8 @@ services:
 
 volumes:
   db_data:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ${PWD:-.}/database/data
   storage_data:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ${PWD:-.}/storage/data
   storage_logs:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: ${PWD:-.}/storage/logs
   # prometheus_data:
   # grafana_data:
 

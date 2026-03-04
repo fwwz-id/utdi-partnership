@@ -366,6 +366,12 @@
         "description": "Setelah mahasiswa internasional terdaftar di sistem, data mereka akan muncul di sini untuk pemantauan."
       }
     },
+    "roles": {
+      "label": "Peran",
+      "admin": "Admin",
+      "moderator": "Moderator",
+      "internal_viewer": "Pemirsa Internal"
+    },
     "overview": {
       "admin": {
         "title": "Dashboard",

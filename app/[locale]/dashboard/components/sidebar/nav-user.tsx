@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 
 import { useRouter, usePathname } from "@/i18n/navigation";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -36,6 +36,18 @@ export function NavUser({ user }: { user: Session["user"] }) {
   const pathname = usePathname();
   const locale = useLocale();
   const { isMobile } = useSidebar();
+  const tRoles = useTranslations("dashboard.roles");
+
+  const getRoleKey = (
+    role: Session["user"]["role"],
+  ): "admin" | "moderator" | "internal_viewer" | null => {
+    if (role === "Admin") return "admin";
+    if (role === "Moderator") return "moderator";
+    if (role === "InternalViewer") return "internal_viewer";
+    return null;
+  };
+
+  const roleKey = getRoleKey(user.role);
 
   const switchLanguage = (newLocale: "id" | "en") => {
     router.push(pathname, { locale: newLocale });
@@ -59,6 +71,12 @@ export function NavUser({ user }: { user: Session["user"] }) {
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
                 <span className="truncate text-xs">{user.email}</span>
+                {roleKey && (
+                  <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <span>{tRoles("label")}:</span>
+                    <span>{tRoles(roleKey)}</span>
+                  </span>
+                )}
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
@@ -80,6 +98,12 @@ export function NavUser({ user }: { user: Session["user"] }) {
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user.name}</span>
                   <span className="truncate text-xs">{user.email}</span>
+                  {roleKey && (
+                    <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                      <span>{tRoles("label")}:</span>
+                      <span>{tRoles(roleKey)}</span>
+                    </span>
+                  )}
                 </div>
               </div>
             </DropdownMenuLabel>

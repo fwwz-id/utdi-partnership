@@ -71,12 +71,6 @@ export function NavUser({ user }: { user: Session["user"] }) {
               <div className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{user.name}</span>
                 <span className="truncate text-xs">{user.email}</span>
-                {roleKey && (
-                  <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                    <span>{tRoles("label")}:</span>
-                    <span>{tRoles(roleKey)}</span>
-                  </span>
-                )}
               </div>
               <ChevronsUpDown className="ml-auto size-4" />
             </SidebarMenuButton>
@@ -100,7 +94,6 @@ export function NavUser({ user }: { user: Session["user"] }) {
                   <span className="truncate text-xs">{user.email}</span>
                   {roleKey && (
                     <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                      <span>{tRoles("label")}:</span>
                       <span>{tRoles(roleKey)}</span>
                     </span>
                   )}

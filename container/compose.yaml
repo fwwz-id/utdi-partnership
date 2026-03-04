@@ -69,7 +69,7 @@ services:
       - storage_logs:/logs
     command: --console-enable --access-key ${RUSTFS_ACCESS_KEY} --secret-key ${RUSTFS_SECRET_KEY} /data
     healthcheck:
-      test: ["CMD-SHELL", "wget --spider -q http://localhost:9000/minio/health/live"]
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
       interval: 30s
       timeout: 10s
       retries: 5

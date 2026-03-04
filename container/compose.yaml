@@ -2,10 +2,7 @@ name: oia-utdi
 
 services:
   web:
-    image: localhost/oia-utdi-web:latest
-    build:
-      context: ../
-      dockerfile: docker/Containerfile
+    image: ghcr.io/haaanlyf-dev/utdi-partnership:latest
     ports:
       - "3000:3000"
     healthcheck:
@@ -17,16 +14,15 @@ services:
     environment:
       - DATABASE_URL=${DATABASE_URL}
       - DIRECT_URL=${DIRECT_URL}
-      - BETTER_AUTH_URL=http://localhost:3000
+      - BETTER_AUTH_URL=${BETTER_AUTH_URL}
       - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
-      - S3_REGION=${S3_REGION}
-      - S3_ACCESS_KEY_ID=${S3_ACCESS_KEY_ID}
-      - S3_SECRET_ACCESS_KEY=${S3_SECRET_ACCESS_KEY}
-      - S3_BUCKET_NAME=${S3_BUCKET_NAME}
-      - S3_REGION=${S3_REGION}
-      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL}
+      - S3_REGION=${S3_REGION:-ap-southeast-2}
+      - S3_ACCESS_KEY_ID=${RUSTFS_ACCESS_KEY}
+      - S3_SECRET_ACCESS_KEY=${RUSTFS_SECRET_KEY}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME:-oia-bucket}
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-http://storage}
 
     depends_on:
       database:
@@ -81,6 +77,40 @@ services:
     networks:
       - oia-network
     restart: unless-stopped
+
+  migrate:
+    image: ghcr.io/haaanlyf-dev/utdi-partnership:latest
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - DIRECT_URL=${DIRECT_URL}
+      - NODE_ENV=production
+    command: >
+      sh -c "bunx prisma migrate reset --force --skip-generate"
+    networks:
+      - oia-network
+    restart: "no"
+
+  bucket-init:
+    image: docker.io/minio/mc
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      - RUSTFS_ACCESS_KEY=${RUSTFS_ACCESS_KEY}
+      - RUSTFS_SECRET_KEY=${RUSTFS_SECRET_KEY}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME:-oia-bucket}
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-http://storage:9000}
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local ${S3_ENDPOINT_URL} ${RUSTFS_ACCESS_KEY} ${RUSTFS_SECRET_KEY} &&
+      mc mb -p local/${S3_BUCKET_NAME} || true
+      "
+    networks:
+      - oia-network
+    restart: "no"
 
   # Optional monitoring stack - uncomment if needed
   # prometheus:

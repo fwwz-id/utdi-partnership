@@ -25,7 +25,7 @@ services:
       - S3_ACCESS_KEY_ID=${RUSTFS_ACCESS_KEY}
       - S3_SECRET_ACCESS_KEY=${RUSTFS_SECRET_KEY}
       - S3_BUCKET_NAME=${S3_BUCKET_NAME:-oia-bucket}
-      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-http://storage}
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-http://storage:9000}
     depends_on:
       database:
         condition: service_healthy
@@ -37,13 +37,13 @@ services:
 
   database:
     image: docker.io/library/mariadb:lts-ubi
-    ports:
-      - "3306:3306"
     environment:
-      - MARIADB_ROOT_PASSWORD=${DATABASE_PASSWORD}
+      - MARIADB_ROOT_PASSWORD=${DATABASE_ROOT_PASSWORD}
       - MARIADB_DATABASE=${DATABASE_NAME}
       - MARIADB_USER=${DATABASE_USER}
       - MARIADB_PASSWORD=${DATABASE_PASSWORD}
+      - MIGRATE_USER=${MIGRATE_USER}
+      - MIGRATE_PASSWORD=${MIGRATE_PASSWORD}
     volumes:
       - db_data:/var/lib/mysql
       - ./database/init:/docker-entrypoint-initdb.d:ro
@@ -64,7 +64,6 @@ services:
       - RUSTFS_SECRET_KEY=${RUSTFS_SECRET_KEY}
       - RUSTFS_CONSOLE_ENABLE=true
     ports:
-      - "9000:9000"
       - "9001:9001"
     volumes:
       - storage_data:/data
@@ -86,14 +85,16 @@ services:
       database:
         condition: service_healthy
     environment:
-      - DATABASE_URL=${DATABASE_URL}
-      - DIRECT_URL=${DIRECT_URL}
+      - DATABASE_URL=${DATABASE_MIGRATION_URL}
+      - DIRECT_URL=${DATABASE_MIGRATION_URL}
       - NODE_ENV=development
     command: >
-      sh -c "bunx prisma migrate reset --force --skip-generate"
+      sh -c "bunx prisma migrate dev"
     networks:
       - oia-network
     restart: "no"
+    profiles:
+      - migrate
 
   bucket-init:
     image: docker.io/minio/mc
@@ -113,13 +114,15 @@ services:
     networks:
       - oia-network
     restart: "no"
+    profiles:
+      - init
 
   memcache:
     image: docker.io/library/memcached:alpine
     restart: unless-stopped
     command: memcached -m 128 -v
-    ports:
-      - "11211:11211"
+    networks:
+      - oia-network
 
   # reverse_proxy:
   #   image: docker.io/library/nginx:alpine

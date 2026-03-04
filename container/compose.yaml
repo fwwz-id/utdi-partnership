@@ -2,7 +2,10 @@ name: oia-utdi
 
 services:
   web:
-    image: ghcr.io/haaanlyf-dev/utdi-partnership:latest
+    image: oia-utdi-web:latest
+    build:
+      context: ../
+      dockerfile: container/Containerfile
     ports:
       - "3000:3000"
     healthcheck:
@@ -78,7 +81,7 @@ services:
     restart: unless-stopped
 
   migrate:
-    image: ghcr.io/haaanlyf-dev/utdi-partnership:latest
+    image: oia-utdi-web:latest
     depends_on:
       database:
         condition: service_healthy

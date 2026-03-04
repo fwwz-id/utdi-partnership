@@ -1,9 +1,9 @@
-import { CircleCheckIcon, ClipboardListIcon, PlusIcon } from "lucide-react";
+import { CircleCheckIcon, ClipboardListIcon, PlusIcon } from "lucide-react"
 
-import { getTranslations, getLocale } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import { getTranslations, getLocale } from "next-intl/server"
+import { Link } from "@/i18n/navigation"
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
 import {
   Item,
   ItemActions,
@@ -11,19 +11,24 @@ import {
   ItemDescription,
   ItemMedia,
   ItemTitle,
-} from "@/components/ui/item";
-import { Typography } from "@/components/ui/typography";
-import { PageDescription } from "../components/common/page-description";
-import { DashboardSummaryCard } from "../components/overview/dashboard-summary-card";
-import { formatRelativeTime } from "@/lib/formatter";
-import { PartnershipStatusBadge } from "../components/partnerships/common/partnership-status-badge";
-import { getRequestorSubmissions } from "./action";
+} from "@/components/ui/item"
+import { Typography } from "@/components/ui/typography"
+import { PageDescription } from "../components/common/page-description"
+import { DashboardSummaryCard } from "../components/overview/dashboard-summary-card"
+import { formatRelativeTime } from "@/lib/formatter"
+import { PartnershipStatusBadge } from "../components/partnerships/common/partnership-status-badge"
+import { getRequestorSubmissions } from "./action"
+import { RequestorDashboardCharts } from "../components/overview/requestor-dashboard-charts"
 
 export default async function RequestorOverviewDashboard() {
   const t = await getTranslations("dashboard.overview.requestor");
   const locale = await getLocale();
 
-  const submissions = await getRequestorSubmissions();
+  const submissions = await getRequestorSubmissions()
+  const totalSubmissions = submissions?.partnerships.length ?? 0
+  const statusList = submissions
+    ? submissions.partnerships.map((p) => p.status)
+    : []
 
   return (
     <PageDescription title={t("title")} description={t("description")}>
@@ -31,11 +36,16 @@ export default async function RequestorOverviewDashboard() {
       <div className="grid auto-rows-min gap-4 lg:grid-cols-4">
         <DashboardSummaryCard
           title="Total Partners"
-          count={11}
+          count={totalSubmissions}
           Icon={ClipboardListIcon}
           trend={"up"}
         />
       </div>
+
+      <RequestorDashboardCharts
+        totalSubmissions={totalSubmissions}
+        statuses={statusList}
+      />
 
       <div className="border p-4 rounded-md">
         <div className="flex justify-between">

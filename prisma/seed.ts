@@ -21,14 +21,27 @@ import DocumentGenerator from "./generator/document";
 import { multiplier, generateActivityName } from "./generator/helper";
 
 async function createUser(email: string, name: string, role: UserRole) {
-    const user = new UserGenerator({
+    const userData = new UserGenerator({
         email,
         name,
         role,
         emailVerified: true
     }).generate();
 
-    return await prisma.user.create({ data: user })
+    try {
+        return await prisma.user.create({ data: userData });
+    } catch (error) {
+        const err = error as { code?: string };
+
+        // If user already exists (unique email), reuse it instead of failing the seed
+        if (err.code === "P2002") {
+            return await prisma.user.findUniqueOrThrow({
+                where: { email },
+            });
+        }
+
+        throw error;
+    }
 }
 
 async function generateData() {

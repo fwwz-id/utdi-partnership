@@ -2,7 +2,7 @@ name: oia-utdi
 
 services:
   web:
-    image: localhost/oia-utdi-web:latest
+    image: oia-utdi-web:latest
     build:
       context: ../
       dockerfile: container/Containerfile
@@ -87,7 +87,7 @@ services:
     restart: unless-stopped
 
   migrate:
-    image: localhost/oia-utdi-web:latest
+    image: oia-utdi-web:latest
     depends_on:
       database:
         condition: service_healthy
@@ -103,7 +103,7 @@ services:
     restart: "no"
 
   seed:
-    image: localhost/oia-utdi-web:latest
+    image: oia-utdi-web:latest
     depends_on:
       migrate:
         condition: service_completed_successfully

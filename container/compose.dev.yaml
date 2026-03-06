@@ -36,6 +36,8 @@ services:
         condition: service_healthy
       storage:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     networks:
       - oia-network
     restart: unless-stopped
@@ -93,13 +95,33 @@ services:
       - DATABASE_URL=${DATABASE_MIGRATION_URL}
       - DIRECT_URL=${DATABASE_MIGRATION_URL}
       - NODE_ENV=development
+      - SKIP_ENV_VALIDATION=true
     command: >
-      sh -c "bunx prisma migrate dev"
+      sh -c "bunx prisma migrate deploy"
     networks:
       - oia-network
     restart: "no"
-    profiles:
-      - migrate
+
+  seed:
+    image: localhost/oia-utdi-web:latest
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - DIRECT_URL=${DIRECT_URL}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_HOST=database
+      - DATABASE_PORT=3306
+      - DATABASE_NAME=${DATABASE_NAME}
+      - NODE_ENV=development
+      - SKIP_ENV_VALIDATION=true
+    command: >
+      sh -c "bun run seed --email yagus.cahyadi@utdi.ac.id --name 'Yagus Cahyadi' --role Admin --skip-seed"
+    networks:
+      - oia-network
+    restart: "no"
 
   bucket-init:
     image: docker.io/minio/mc

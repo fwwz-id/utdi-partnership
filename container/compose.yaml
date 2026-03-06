@@ -35,6 +35,8 @@ services:
         condition: service_healthy
       storage:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     networks:
       - oia-network
     restart: unless-stopped
@@ -90,13 +92,12 @@ services:
       - DATABASE_URL=${DATABASE_MIGRATION_URL}
       - DIRECT_URL=${DATABASE_MIGRATION_URL}
       - NODE_ENV=production
+      - SKIP_ENV_VALIDATION=true
     command: >
       sh -c "bunx prisma migrate deploy"
     networks:
       - oia-network
     restart: "no"
-    profiles:
-      - migrate
 
   bucket-init:
     image: docker.io/minio/mc

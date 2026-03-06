@@ -85,6 +85,7 @@
     "view_all_partners": "Lihat Semua Mitra",
     "view_details": "Lihat Detail",
     "mous": "MoU",
+    "no_partners": "Belum ada mitra unggulan. Tambah mitra dan tampilkan di beranda dari dashboard.",
     "items": [
       {
         "name": "University of Tokyo",
@@ -443,6 +444,20 @@
           "activities": "Kegiatan"
         }
       }
+    },
+    "announcements": {
+      "title": "Pengumuman",
+      "description": "Kelola pengumuman dan berita untuk beranda dan halaman publik.",
+      "search_placeholder": "Cari pengumuman…",
+      "add": "Tambah pengumuman",
+      "empty_title": "Belum ada pengumuman",
+      "empty_description": "Buat pengumuman untuk ditampilkan di beranda dan halaman pengumuman.",
+      "back_to_list": "Kembali ke Pengumuman",
+      "edit": "Edit",
+      "add_page_title": "Pengumuman baru",
+      "add_page_description": "Buat pengumuman baru dengan konten dan gambar sampul opsional.",
+      "edit_page_title": "Edit pengumuman",
+      "edit_page_description": "Perbarui judul, konten, dan visibilitas pengumuman."
     },
     "partnership": {
       "filter": {

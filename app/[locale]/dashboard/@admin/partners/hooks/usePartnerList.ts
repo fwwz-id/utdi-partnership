@@ -14,6 +14,7 @@ type Partner = {
   country: string;
   category: PartnerCategory;
   requestStatus: PartnerRequestStatus;
+  featuredOrder: number | null;
   partnerships: { id: string }[];
 };
 

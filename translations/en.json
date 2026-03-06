@@ -86,6 +86,7 @@
     "view_all_partners": "View All Partners",
     "view_details": "View Details",
     "mous": "MoUs",
+    "no_partners": "No featured partners yet. Add partners and feature them from the dashboard.",
     "items": [
       {
         "name": "University of Tokyo",
@@ -515,6 +516,20 @@
           "activities": "Activities"
         }
       }
+    },
+    "announcements": {
+      "title": "Announcements",
+      "description": "Manage announcements and news for the homepage and public pages.",
+      "search_placeholder": "Search announcements…",
+      "add": "Add announcement",
+      "empty_title": "No announcements yet",
+      "empty_description": "Create an announcement to show on the homepage and announcements page.",
+      "back_to_list": "Back to Announcements",
+      "edit": "Edit",
+      "add_page_title": "New announcement",
+      "add_page_description": "Create a new announcement with rich content and optional cover image.",
+      "edit_page_title": "Edit announcement",
+      "edit_page_description": "Update the announcement title, content, and visibility."
     },
     "partnership": {
       "filter": {

@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { ExternalLink, Edit } from "lucide-react";
+import { ExternalLink, Edit, Star, StarOff } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PartnerCategory, PartnerRequestStatus } from "@/prisma/generated/enums";
 import { PartnerReviewDialog } from "./admin-partner-review-dialog";
+import { setPartnerFeaturedOrder, featurePartnerOnHomepage } from "@/app/[locale]/dashboard/@admin/partners/action";
 
 type Partner = {
   id: string;
@@ -17,6 +18,7 @@ type Partner = {
   category: PartnerCategory;
   country: string;
   requestStatus: PartnerRequestStatus;
+  featuredOrder: number | null;
   partnerships: { id: string }[];
 };
 
@@ -32,6 +34,21 @@ const statusColors = {
 
 export function AdminPartnerList({ partners }: AdminPartnerListProps) {
   const [selectedPartner, setSelectedPartner] = useState<Partner | null>(null);
+  const [updatingSlug, setUpdatingSlug] = useState<string | null>(null);
+
+  const handleFeature = async (slug: string, currentlyFeatured: boolean) => {
+    setUpdatingSlug(slug);
+    try {
+      if (currentlyFeatured) {
+        await setPartnerFeaturedOrder(slug, null);
+      } else {
+        await featurePartnerOnHomepage(slug);
+      }
+      window.location.reload();
+    } finally {
+      setUpdatingSlug(null);
+    }
+  };
 
   if (partners.length === 0) {
     return null;
@@ -48,6 +65,7 @@ export function AdminPartnerList({ partners }: AdminPartnerListProps) {
               <th className="px-4 py-3 text-left">Country</th>
               <th className="px-4 py-3 text-left">Status</th>
               <th className="px-4 py-3 text-left">Active MoUs</th>
+              <th className="px-4 py-3 text-left">Homepage</th>
               <th className="px-4 py-3 text-right">Actions</th>
             </tr>
           </thead>
@@ -80,6 +98,27 @@ export function AdminPartnerList({ partners }: AdminPartnerListProps) {
                   </Badge>
                 </td>
                 <td className="px-4 py-3 font-medium">{partner.partnerships.length}</td>
+                <td className="px-4 py-3">
+                  {partner.featuredOrder != null ? (
+                    <Badge variant="secondary">Featured #{partner.featuredOrder}</Badge>
+                  ) : (
+                    <span className="text-muted-foreground text-xs">—</span>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="ml-2"
+                    disabled={updatingSlug === partner.slug}
+                    onClick={() => handleFeature(partner.slug, partner.featuredOrder != null)}
+                    aria-label={partner.featuredOrder != null ? "Remove from homepage" : "Feature on homepage"}
+                  >
+                    {partner.featuredOrder != null ? (
+                      <StarOff className="h-4 w-4" />
+                    ) : (
+                      <Star className="h-4 w-4" />
+                    )}
+                  </Button>
+                </td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex justify-end gap-2">
                     <Button asChild variant="outline" size="sm">

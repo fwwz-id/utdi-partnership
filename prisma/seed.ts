@@ -19,6 +19,7 @@ import PartnerGenerator from "./generator/partner";
 import PartnershipGenerator from "./generator/partnership";
 import DocumentGenerator from "./generator/document";
 import { multiplier, generateActivityName } from "./generator/helper";
+import { slugify } from "@/lib/slugify";
 
 async function createUser(email: string, name: string, role: UserRole) {
     const userData = new UserGenerator({
@@ -126,6 +127,68 @@ async function generateData() {
         ...governmentPartners,
         ...ngoPartners
     ];
+
+    // Set featured order for first 4 partners (homepage)
+    await Promise.all(
+        partners.slice(0, 4).map((p, i) =>
+            prisma.partner.update({
+                where: { id: p.id },
+                data: { featuredOrder: i + 1 },
+            })
+        )
+    );
+
+    // Create sample announcements (TipTap JSON content)
+    const announcementCategories = ["exchange_programs", "scholarships", "partnerships", "announcements"];
+    await prisma.announcement.createMany({
+        data: [
+            {
+                title: "New International Exchange Program 2025",
+                slug: slugify("New International Exchange Program 2025"),
+                category: announcementCategories[0],
+                published: true,
+                content: {
+                    type: "doc",
+                    content: [
+                        {
+                            type: "paragraph",
+                            content: [{ type: "text", text: "We are pleased to announce the launch of our new international exchange program for 2025. Applications open next month." }],
+                        },
+                    ],
+                },
+            },
+            {
+                title: "Scholarship Opportunities for Partner Universities",
+                slug: slugify("Scholarship Opportunities for Partner Universities"),
+                category: announcementCategories[1],
+                published: true,
+                content: {
+                    type: "doc",
+                    content: [
+                        {
+                            type: "paragraph",
+                            content: [{ type: "text", text: "Full and partial scholarships are available for students from our partner institutions. Deadline: March 31." }],
+                        },
+                    ],
+                },
+            },
+            {
+                title: "MoU Signing Ceremony – Industry Partners",
+                slug: slugify("MoU Signing Ceremony Industry Partners"),
+                category: announcementCategories[2],
+                published: false,
+                content: {
+                    type: "doc",
+                    content: [
+                        {
+                            type: "paragraph",
+                            content: [{ type: "text", text: "Save the date for our upcoming MoU signing ceremony with key industry partners. Details to follow." }],
+                        },
+                    ],
+                },
+            },
+        ],
+    });
 
     // Create partnerships with different statuses
     await Promise.all(

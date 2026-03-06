@@ -7,41 +7,53 @@ import {
   Users2Icon,
 } from "lucide-react";
 
-import { useTranslations } from "next-intl";
-
-import {Link} from "@/i18n/navigation"
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import FeaturedPartners from "./components/featured-partners";
 import CTASection from "./components/cta-section";
 import LatestAnnouncements from "./components/latest-announcements";
 import { StarsBackground } from "@/components/animate-ui/components/backgroud/stars";
+import { getLatestAnnouncements } from "@/actions/announcements";
+import { getFeaturedPartners, getHomepageStats } from "@/actions/partners";
 
-// Should be replaced based on language files later
-const stats = [
-  {
-    title: "Total Partners",
-    value: 156,
-    icon: Building2Icon,
-    variant: "primary",
-  },
-  { title: "Active MoUs", value: 89, icon: FileTextIcon, variant: "primary" },
-  { title: "Countries", value: 24, icon: Globe2Icon, variant: "secondary" },
-  {
-    title: "International Students",
-    value: 312,
-    icon: Users2Icon,
-    variant: "primary",
-  },
-];
+export default async function Home() {
+  const tcommon = await getTranslations("common");
+  const thpage = await getTranslations("homepage");
+  const latestAnnouncements = await getLatestAnnouncements(3);
+  const featuredPartners = await getFeaturedPartners(6);
+  const statsData = await getHomepageStats();
 
-export default function Home() {
-  const tcommon = useTranslations("common");
-  const thpage = useTranslations("homepage");
+  const stats = [
+    {
+      title: "Total Partners",
+      value: statsData.partnersCount,
+      icon: Building2Icon,
+      variant: "primary",
+    },
+    {
+      title: "Active MoUs",
+      value: statsData.activeMous,
+      icon: FileTextIcon,
+      variant: "primary",
+    },
+    {
+      title: "Countries",
+      value: statsData.countriesCount,
+      icon: Globe2Icon,
+      variant: "secondary",
+    },
+    {
+      title: "International Students",
+      value: statsData.studentsCount,
+      icon: Users2Icon,
+      variant: "primary",
+    },
+  ];
 
   return (
     <>
       <section className="relative text-center">
-        {/* Decorative wave */}
         <StarsBackground
           className="absolute inset-0 flex items-center bg-primary"
         />
@@ -59,7 +71,6 @@ export default function Home() {
           </svg>
         </div>
 
-        {/* Hero texts */}
         <div className="relative py-20 md:py-32 max-w-4xl mx-auto px-6">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-foreground/10 border border-primary-foreground/20 text-primary-foreground text-sm mb-6 animate-fade-in">
             <GraduationCapIcon className="h-4 w-4" />
@@ -92,7 +103,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Stats Section */}
       <section className="py-12 md:py-20 relative">
         <div className="max-w-6xl mx-auto px-6">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-fr">
@@ -120,17 +130,14 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Latest Announcements Section */}
       <section className="py-16 bg-white/25">
-        <LatestAnnouncements />
+        <LatestAnnouncements items={latestAnnouncements} />
       </section>
 
-      {/* Featured Partners Section */}
       <section className="py-16">
-        <FeaturedPartners />
+        <FeaturedPartners partners={featuredPartners} />
       </section>
 
-      {/* CTA Section */}
       <CTASection />
     </>
   );

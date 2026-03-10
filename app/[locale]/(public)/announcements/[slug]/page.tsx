@@ -21,15 +21,15 @@ export default async function PublicAnnouncementDetailPage({ params }: Props) {
 
   return (
     <div className="min-h-screen bg-muted/30">
-      <article className="container mx-auto max-w-3xl px-6 py-12">
-        <header className="mb-8">
+      <article className="container mx-auto max-w-3xl px-4 sm:px-6 py-8 sm:py-10 md:py-12">
+        <header className="mb-6 sm:mb-8">
           <p className="text-sm text-muted-foreground mb-2">
             {format(new Date(announcement.createdAt), "MMMM d, yyyy")} ·{" "}
             <span className="font-medium text-foreground">
               {announcement.category}
             </span>
           </p>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight wrap-break-word leading-tight">
             {announcement.title}
           </h1>
         </header>
@@ -47,7 +47,7 @@ export default async function PublicAnnouncementDetailPage({ params }: Props) {
         )}
 
         <div className="prose dark:prose-invert max-w-none">
-          <RichTextReader content={content} />
+          <RichTextReader content={content} headingPreset="compact" />
         </div>
       </article>
     </div>

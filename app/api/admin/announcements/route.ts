@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
     const announcement = await createAnnouncement({
       title: parsed.data.title,
       slug: parsed.data.slug,
-      content: parsed.data.content as unknown as import("@/prisma/generated/client").Prisma.InputJsonValue,
+      content: parsed.data.content as Record<string, unknown>,
       category: parsed.data.category,
       published: parsed.data.published,
       coverImageKey: parsed.data.coverImageKey ?? null,

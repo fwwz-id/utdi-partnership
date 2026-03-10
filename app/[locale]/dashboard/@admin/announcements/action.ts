@@ -100,7 +100,7 @@ export async function getAnnouncementBySlug(slug: string) {
 export type CreateAnnouncementInput = {
   title: string;
   slug: string;
-  content: Prisma.InputJsonValue;
+  content: Record<string, unknown>;
   category: string;
   published: boolean;
   coverImageKey?: string | null;
@@ -118,23 +118,24 @@ export async function createAnnouncement(input: CreateAnnouncementInput) {
   });
   if (existing) throw new Error("An announcement with this slug already exists");
 
-  const announcement = await prisma.announcement.create({
+  const { id: createdId, slug: createdSlug } = await prisma.announcement.create({
     data: {
       title: input.title,
       slug: input.slug,
-      content: input.content,
+      content: input.content as Prisma.InputJsonValue,
       category: input.category,
       published: input.published,
       coverImageKey: input.coverImageKey ?? undefined,
     },
+    select: { id: true, slug: true },
   });
-  return announcement;
+  return { success: true, id: createdId, slug: createdSlug };
 }
 
 export type UpdateAnnouncementInput = {
   title?: string;
   slug?: string;
-  content?: Prisma.InputJsonValue;
+  content?: Record<string, unknown>;
   category?: string;
   published?: boolean;
   coverImageKey?: string | null;
@@ -157,12 +158,12 @@ export async function updateAnnouncement(
     if (existing) throw new Error("An announcement with this slug already exists");
   }
 
-  const announcement = await prisma.announcement.update({
+  await prisma.announcement.update({
     where: { id },
     data: {
       ...(input.title !== undefined && { title: input.title }),
       ...(input.slug !== undefined && { slug: input.slug }),
-      ...(input.content !== undefined && { content: input.content }),
+      ...(input.content !== undefined && { content: input.content as Prisma.InputJsonValue }),
       ...(input.category !== undefined && { category: input.category }),
       ...(input.published !== undefined && { published: input.published }),
       ...(input.coverImageKey !== undefined && {
@@ -170,7 +171,7 @@ export async function updateAnnouncement(
       }),
     },
   });
-  return announcement;
+  return { success: true };
 }
 
 export async function deleteAnnouncement(id: string) {

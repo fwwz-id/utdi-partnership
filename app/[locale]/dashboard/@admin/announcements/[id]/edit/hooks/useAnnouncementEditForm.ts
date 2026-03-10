@@ -10,11 +10,8 @@ import {
 } from "react-hook-form";
 import z4 from "zod/v4";
 
-import { slugify } from "@/lib/slugify";
-
-import type { Prisma } from "@/prisma/generated/client";
-
-import { updateAnnouncement } from "@/app/[locale]/dashboard/@admin/announcements/action";
+import { toPlainJsonObject } from "@/lib/json";
+import { updateAnnouncement } from "../action";
 
 export const ANNOUNCEMENT_CATEGORIES_EDIT = [
   { value: "exchange_programs", label: "Exchange programs" },
@@ -29,7 +26,6 @@ export const ANNOUNCEMENT_CATEGORIES_EDIT = [
 
 const schema = z4.object({
   title: z4.string().min(1, { error: "Title is required" }),
-  slug: z4.string().min(1, { error: "Slug is required" }),
   category: z4.string().min(1, { error: "Category is required" }),
   published: z4.boolean(),
   content: z4.record(z4.string(), z4.unknown()),
@@ -45,7 +41,6 @@ export function useAnnouncementEditForm(
   id: string,
   initial: {
     title: string;
-    slug: string;
     category: string;
     published: boolean;
     content: Record<string, unknown>;
@@ -61,7 +56,6 @@ export function useAnnouncementEditForm(
     resolver: zodResolver(schema),
     defaultValues: {
       title: initial.title,
-      slug: initial.slug,
       category: initial.category,
       published: initial.published,
       content: initial.content,
@@ -73,14 +67,15 @@ export function useAnnouncementEditForm(
     setErrors([]);
     startTransition(async () => {
       try {
-        await updateAnnouncement(id, {
+        const payload = {
           title: data.title,
-          slug: data.slug,
-          content: data.content as Prisma.InputJsonValue,
+          content: toPlainJsonObject(data.content),
           category: data.category,
           published: data.published,
           coverImageKey: data.coverImageKey ?? undefined,
-        });
+        };
+
+        await updateAnnouncement(id, payload);
         setSuccessMessage("Announcement updated successfully!");
         setTimeout(() => {
           router.push("/dashboard/announcements");
@@ -105,17 +100,11 @@ export function useAnnouncementEditForm(
 
   const handleSubmit = form.handleSubmit(onSubmit, onError);
 
-  const syncSlugFromTitle = () => {
-    const title = form.getValues("title");
-    if (title) form.setValue("slug", slugify(title));
-  };
-
   return {
     form,
     handleSubmit,
     errors,
     successMessage,
     isPending,
-    syncSlugFromTitle,
   };
 }

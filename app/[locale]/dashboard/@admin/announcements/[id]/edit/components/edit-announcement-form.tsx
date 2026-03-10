@@ -2,7 +2,7 @@
 
 import { useCallback, useRef } from "react";
 import { FormProvider } from "react-hook-form";
-import { ArrowLeftIcon, Link2Icon } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +27,6 @@ type EditAnnouncementFormProps = {
   id: string;
   initial: {
     title: string;
-    slug: string;
     category: string;
     published: boolean;
     content: Record<string, unknown>;
@@ -43,7 +42,6 @@ export function EditAnnouncementForm({ id, initial }: EditAnnouncementFormProps)
     errors,
     successMessage,
     isPending,
-    syncSlugFromTitle,
   } = useAnnouncementEditForm(id, initial);
 
   const handleCoverChange = useCallback(
@@ -108,26 +106,6 @@ export function EditAnnouncementForm({ id, initial }: EditAnnouncementFormProps)
                 {form.formState.errors.title.message}
               </p>
             )}
-          </div>
-
-          <div className="flex gap-2 items-end">
-            <div className="space-y-2 flex-1">
-              <Label htmlFor="slug">Slug (URL)</Label>
-              <Input
-                id="slug"
-                {...form.register("slug")}
-                className={cn(form.formState.errors.slug && "border-destructive")}
-              />
-              {form.formState.errors.slug && (
-                <p className="text-sm text-destructive">
-                  {form.formState.errors.slug.message}
-                </p>
-              )}
-            </div>
-            <Button type="button" variant="outline" onClick={syncSlugFromTitle}>
-              <Link2Icon className="h-4 w-4 mr-1" />
-              From title
-            </Button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

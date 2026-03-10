@@ -6,13 +6,45 @@ import type { JSONContent } from "@tiptap/react";
 type RichTextReaderProps = {
   content: JSONContent | Record<string, unknown> | null | undefined;
   className?: string;
+  headingPreset?: "default" | "compact";
 };
 
-function renderNode(node: JSONContent, key?: number | string): React.ReactNode {
+const defaultHeadingClasses: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
+  1: "text-4xl font-extrabold mt-8 mb-4 leading-tight",
+  2: "text-3xl font-bold mt-7 mb-3 leading-tight",
+  3: "text-2xl font-semibold mt-6 mb-3 leading-snug",
+  4: "text-xl font-semibold mt-5 mb-2 leading-snug",
+  5: "text-lg font-medium mt-4 mb-2 leading-snug",
+  6: "text-base font-medium mt-4 mb-2 uppercase tracking-wide text-muted-foreground",
+};
+
+const compactHeadingClasses: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
+  1: "text-2xl sm:text-3xl md:text-4xl font-bold mt-5 md:mt-6 mb-2 md:mb-3 leading-tight",
+  2: "text-xl sm:text-2xl md:text-3xl font-semibold mt-4 md:mt-5 mb-2 leading-snug",
+  3: "text-lg sm:text-xl md:text-2xl font-semibold mt-4 mb-2 leading-snug",
+  4: "text-base sm:text-lg md:text-xl font-semibold mt-3 md:mt-4 mb-2 leading-snug",
+  5: "text-sm sm:text-base md:text-lg font-medium mt-3 mb-1 leading-snug",
+  6: "text-xs sm:text-sm md:text-base font-medium mt-3 mb-1 uppercase tracking-wide text-muted-foreground",
+};
+
+function getHeadingClasses(
+  level: 1 | 2 | 3 | 4 | 5 | 6,
+  preset: "default" | "compact"
+): string {
+  return preset === "compact"
+    ? compactHeadingClasses[level]
+    : defaultHeadingClasses[level];
+}
+
+function renderNode(
+  node: JSONContent,
+  headingPreset: "default" | "compact",
+  key?: number | string
+): React.ReactNode {
   if (!node) return null;
   const type = node.type || "paragraph";
   const content = node.content?.map((child, idx) =>
-    renderNode(child as JSONContent, idx)
+    renderNode(child as JSONContent, headingPreset, idx)
   );
 
   const wrap = (x: React.ReactNode) =>
@@ -25,13 +57,14 @@ function renderNode(node: JSONContent, key?: number | string): React.ReactNode {
       return wrap(<p className="leading-7">{content ?? null}</p>);
     case "heading": {
       const level = (node.attrs?.level as number) ?? 1;
+      const normalizedLevel = Math.min(6, Math.max(1, level)) as 1 | 2 | 3 | 4 | 5 | 6;
       const H = ["h1", "h2", "h3", "h4", "h5", "h6"][
-        Math.min(5, Math.max(0, level - 1))
+        normalizedLevel - 1
       ] as "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
       return wrap(
         React.createElement(
           H,
-          { className: "font-semibold mt-4 mb-2" },
+          { className: getHeadingClasses(normalizedLevel, headingPreset) },
           content
         )
       );
@@ -98,7 +131,11 @@ function renderNode(node: JSONContent, key?: number | string): React.ReactNode {
   }
 }
 
-export function RichTextReader({ content, className }: RichTextReaderProps) {
+export function RichTextReader({
+  content,
+  className,
+  headingPreset = "default",
+}: RichTextReaderProps) {
   if (content == null) return null;
   const doc = content as JSONContent;
   const list =
@@ -112,7 +149,7 @@ export function RichTextReader({ content, className }: RichTextReaderProps) {
     <div className={className}>
       {list.map((node, i) => (
         <React.Fragment key={i}>
-          {renderNode(node as JSONContent)}
+          {renderNode(node as JSONContent, headingPreset)}
         </React.Fragment>
       ))}
     </div>

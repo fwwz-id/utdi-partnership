@@ -1,0 +1,171 @@
+name: oia-utdi
+
+services:
+  web:
+    image: oia-utdi-web:latest
+    build:
+      context: ../
+      dockerfile: container/Containerfile
+      target: release
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - DIRECT_URL=${DIRECT_URL}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_HOST=database
+      - DATABASE_PORT=3306
+      - DATABASE_NAME=${DATABASE_NAME}
+      - BETTER_AUTH_URL=${BETTER_AUTH_URL}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}
+      - S3_REGION=${S3_REGION:-ap-southeast-2}
+      - S3_ACCESS_KEY_ID=${RUSTFS_ACCESS_KEY}
+      - S3_SECRET_ACCESS_KEY=${RUSTFS_SECRET_KEY}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME:-oia-bucket}
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-http://storage:9000}
+    ports:
+      - "3000:3000"
+    depends_on:
+      database:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks:
+      - oia-network
+
+  database:
+    image: docker.io/library/mariadb:lts-ubi
+    environment:
+      - MARIADB_ROOT_PASSWORD=${DATABASE_ROOT_PASSWORD}
+      - MARIADB_DATABASE=${DATABASE_NAME}
+      - MARIADB_USER=${DATABASE_USER}
+      - MARIADB_PASSWORD=${DATABASE_PASSWORD}
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - oia-network
+
+  storage:
+    image: docker.io/rustfs/rustfs:latest
+    environment:
+      - RUSTFS_ACCESS_KEY=${RUSTFS_ACCESS_KEY}
+      - RUSTFS_SECRET_KEY=${RUSTFS_SECRET_KEY}
+      - RUSTFS_CONSOLE_ENABLE=true
+    ports:
+      - "9001:9001"
+      - "9000:9000"
+    volumes:
+      - storage_data:/data
+      - storage_logs:/logs
+    command: --console-enable --access-key ${RUSTFS_ACCESS_KEY} --secret-key ${RUSTFS_SECRET_KEY} /data
+    healthcheck:
+      test: ["CMD", "sh", "-c", "curl -f http://127.0.0.1:9000/health && curl -f http://127.0.0.1:9001/rustfs/console/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - oia-network
+
+  migrate:
+    image: oia-utdi-migrate:latest
+    build:
+      context: ../
+      dockerfile: container/Containerfile
+      target: migrate
+    depends_on:
+      database:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - DIRECT_URL=mysql://root:${DATABASE_ROOT_PASSWORD}@database:3306/${DATABASE_NAME}_shadow
+      - NODE_ENV=development
+      - SKIP_ENV_VALIDATION=true
+    command: >
+      sh -c "bunx prisma migrate deploy"
+    restart: "no"
+    networks:
+      - oia-network
+
+  seed:
+    image: oia-utdi-migrate:latest
+    build:
+      context: ../
+      dockerfile: container/Containerfile
+      target: migrate
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      - DATABASE_URL=${DATABASE_URL}
+      - DIRECT_URL=${DIRECT_URL}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_HOST=database
+      - DATABASE_PORT=3306
+      - DATABASE_NAME=${DATABASE_NAME}
+      - NODE_ENV=development
+      - SKIP_ENV_VALIDATION=true
+    command: >
+      sh -c "bun run seed --email yagus.cahyadi@utdi.ac.id --name 'Yagus Cahyadi' --role Admin"
+    restart: "no"
+    networks:
+      - oia-network
+
+  bucket-init:
+    image: docker.io/minio/mc
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      - RUSTFS_ACCESS_KEY=${RUSTFS_ACCESS_KEY}
+      - RUSTFS_SECRET_KEY=${RUSTFS_SECRET_KEY}
+      - S3_BUCKET_NAME=${S3_BUCKET_NAME:-oia-bucket}
+      - S3_ENDPOINT_URL=${S3_ENDPOINT_URL:-http://storage:9000}
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local ${S3_ENDPOINT_URL} ${RUSTFS_ACCESS_KEY} ${RUSTFS_SECRET_KEY} &&
+      mc mb -p local/${S3_BUCKET_NAME} || true
+      "
+    restart: "no"
+    profiles:
+      - init
+    networks:
+      - oia-network
+
+  # memcache:
+  #   image: docker.io/library/memcached:alpine
+  #   restart: unless-stopped
+  #   command: memcached -m 128 -v
+  #   networks:
+  #     - host
+
+volumes:
+  db_data:
+  storage_data:
+  storage_logs:
+
+networks:
+  oia-network:
+    driver: bridge

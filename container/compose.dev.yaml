@@ -6,6 +6,7 @@ services:
     build:
       context: ../
       dockerfile: container/Containerfile
+      target: release
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
       interval: 30s
@@ -47,8 +48,6 @@ services:
       - MARIADB_DATABASE=${DATABASE_NAME}
       - MARIADB_USER=${DATABASE_USER}
       - MARIADB_PASSWORD=${DATABASE_PASSWORD}
-      - MIGRATE_USER=${MIGRATE_USER}
-      - MIGRATE_PASSWORD=${MIGRATE_PASSWORD}
     volumes:
       - db_data:/var/lib/mysql
       - ./database/init:/docker-entrypoint-initdb.d:ro
@@ -85,7 +84,11 @@ services:
     restart: unless-stopped
 
   migrate:
-    image: oia-utdi-web:latest
+    image: oia-utdi-migrate:latest
+    build:
+      context: ../
+      dockerfile: container/Containerfile
+      target: migrate
     depends_on:
       database:
         condition: service_healthy
@@ -101,7 +104,11 @@ services:
     restart: "no"
 
   seed:
-    image: oia-utdi-web:latest
+    image: oia-utdi-migrate:latest
+    build:
+      context: ../
+      dockerfile: container/Containerfile
+      target: migrate
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -149,61 +156,10 @@ services:
     networks:
       - oia-network
 
-  # reverse_proxy:
-  #   image: docker.io/library/nginx:alpine
-  #   volumes:
-  #     - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-  #   restart: unless-stopped
-
-
-  # Optional monitoring stack - uncomment if needed
-  # prometheus:
-  #   image: prom/prometheus:latest
-  #   ports:
-  #     - "9090:9090"
-  #   volumes:
-  #     - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-  #     - prometheus_data:/prometheus
-  #   networks:
-  #     - oia-network
-  #   restart: unless-stopped
-
-  # grafana:
-  #   image: grafana/grafana:latest
-  #   ports:
-  #     - "3001:3000"
-  #   environment:
-  #     - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
-  #   volumes:
-  #     - grafana_data:/var/lib/grafana
-  #     - ./grafana/provisioning:/etc/grafana/provisioning:ro
-  #   depends_on:
-  #     - prometheus
-  #   networks:
-  #     - oia-network
-  #   restart: unless-stopped
-
 volumes:
   db_data:
-    # driver: local
-    # driver_opts:
-    #   type: none
-    #   o: bind
-    #   device: ${PWD:-.}/database/data
   storage_data:
-    # driver: local
-    # driver_opts:
-    #   type: none
-    #   o: bind
-    #   device: ${PWD:-.}/storage/data
   storage_logs:
-    # driver: local
-    # driver_opts:
-    #   type: none
-    #   o: bind
-    #   device: ${PWD:-.}/storage/logs
-  # prometheus_data:
-  # grafana_data:
 
 networks:
   oia-network:

@@ -13,6 +13,7 @@ const env = createEnv({
         DATABASE_HOST: z4.string(),
         DATABASE_PORT: z4.coerce.number(),
         DATABASE_NAME: z4.string(),
+        DATABASE_SSL: z4.coerce.boolean().default(false),
 
         GOOGLE_CLIENT_ID: z4.string(),
         GOOGLE_CLIENT_SECRET: z4.string(),
@@ -35,6 +36,7 @@ const env = createEnv({
         DATABASE_HOST: process.env.DATABASE_HOST,
         DATABASE_PORT: process.env.DATABASE_PORT,
         DATABASE_NAME: process.env.DATABASE_NAME,
+        DATABASE_SSL: process.env.DATABASE_SSL,
 
         GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
         GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,

@@ -24,7 +24,6 @@ export default async function AdminEditAnnouncementPage({ params }: Props) {
         id={id}
         initial={{
           title: announcement.title,
-          slug: announcement.slug,
           category: announcement.category,
           published: announcement.published,
           content: content ?? { type: "doc", content: [] },

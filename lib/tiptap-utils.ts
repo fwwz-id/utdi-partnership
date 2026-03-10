@@ -376,33 +376,75 @@ export const handleImageUpload = async (
   const formData = new FormData()
   formData.set("file", file)
 
-  const res = await fetch("/api/admin/announcements/upload-image", {
-    method: "POST",
-    body: formData,
-    signal: abortSignal,
-  })
+  return await new Promise<string>((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
 
-  if (!res.ok) {
-    let message = "Upload failed"
-    try {
-      const data = await res.json()
-      if (data?.error && typeof data.error === "string") {
-        message = data.error
-      }
-    } catch {
-      // ignore JSON parse errors, keep default message
+    const handleAbort = () => {
+      xhr.abort()
+      reject(new Error("Upload aborted"))
     }
-    throw new Error(message)
-  }
 
-  const data = await res.json()
-  const url = data?.url as string | undefined
-  if (!url) {
-    throw new Error("Upload failed: no URL returned")
-  }
+    if (abortSignal) {
+      if (abortSignal.aborted) {
+        reject(new Error("Upload aborted"))
+        return
+      }
 
-  onProgress?.({ progress: 100 })
-  return url
+      abortSignal.addEventListener("abort", handleAbort, { once: true })
+    }
+
+    xhr.open("POST", "/api/admin/announcements/upload-image", true)
+
+    xhr.upload.onprogress = (event) => {
+      if (!event.lengthComputable) return
+
+      const progress = Math.min(
+        100,
+        Math.max(0, Math.round((event.loaded / event.total) * 100))
+      )
+      onProgress?.({ progress })
+    }
+
+    xhr.onerror = () => {
+      reject(new Error("Upload failed"))
+    }
+
+    xhr.onabort = () => {
+      reject(new Error("Upload aborted"))
+    }
+
+    xhr.onload = () => {
+      if (abortSignal) {
+        abortSignal.removeEventListener("abort", handleAbort)
+      }
+
+      let payload: { url?: string; error?: string } | null = null
+
+      try {
+        payload = xhr.responseText
+          ? (JSON.parse(xhr.responseText) as { url?: string; error?: string })
+          : null
+      } catch {
+        payload = null
+      }
+
+      if (xhr.status < 200 || xhr.status >= 300) {
+        reject(new Error(payload?.error || "Upload failed"))
+        return
+      }
+
+      const url = payload?.url
+      if (!url) {
+        reject(new Error("Upload failed: no URL returned"))
+        return
+      }
+
+      onProgress?.({ progress: 100 })
+      resolve(url)
+    }
+
+    xhr.send(formData)
+  })
 }
 
 type ProtocolOptions = {

@@ -6,6 +6,7 @@ services:
     build:
       context: ../
       dockerfile: container/Containerfile
+      target: release
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
       interval: 30s
@@ -35,8 +36,6 @@ services:
         condition: service_healthy
       storage:
         condition: service_healthy
-      migrate:
-        condition: service_completed_successfully
     networks:
       - oia-network
     restart: unless-stopped
@@ -84,13 +83,17 @@ services:
     restart: unless-stopped
 
   migrate:
-    image: oia-utdi-web:latest
+    image: oia-utdi-migrate:latest
+    build:
+      context: ../
+      dockerfile: container/Containerfile
+      target: migrate
     depends_on:
       database:
         condition: service_healthy
     environment:
-      - DATABASE_URL=${DATABASE_MIGRATION_URL}
-      - DIRECT_URL=${DATABASE_MIGRATION_URL}
+      - DATABASE_URL=${DATABASE_URL}
+      - DIRECT_URL=${DIRECT_URL}
       - NODE_ENV=production
       - SKIP_ENV_VALIDATION=true
     command: >
@@ -98,6 +101,8 @@ services:
     networks:
       - oia-network
     restart: "no"
+    profiles:
+      - migrate
 
   bucket-init:
     image: docker.io/minio/mc
@@ -120,39 +125,10 @@ services:
     profiles:
       - init
 
-  # Optional monitoring stack - uncomment if needed
-  # prometheus:
-  #   image: prom/prometheus:latest
-  #   ports:
-  #     - "9090:9090"
-  #   volumes:
-  #     - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-  #     - prometheus_data:/prometheus
-  #   networks:
-  #     - oia-network
-  #   restart: unless-stopped
-
-  # grafana:
-  #   image: grafana/grafana:latest
-  #   ports:
-  #     - "3001:3000"
-  #   environment:
-  #     - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD:-admin}
-  #   volumes:
-  #     - grafana_data:/var/lib/grafana
-  #     - ./grafana/provisioning:/etc/grafana/provisioning:ro
-  #   depends_on:
-  #     - prometheus
-  #   networks:
-  #     - oia-network
-  #   restart: unless-stopped
-
 volumes:
   db_data:
   storage_data:
   storage_logs:
-  # prometheus_data:
-  # grafana_data:
 
 networks:
   oia-network:

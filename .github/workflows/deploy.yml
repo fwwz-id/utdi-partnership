@@ -56,7 +56,7 @@ jobs:
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:migrate-main-${{ github.sha }}
 
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
 
@@ -76,44 +76,15 @@ jobs:
 
       - name: Deploy to VPS via SSH
         uses: appleboy/ssh-action@v1.0.3
-        env:
-          GHCR_USER: ${{ secrets.GHCR_USERNAME }}
-          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
-          REGISTRY: ${{ env.REGISTRY }}
-          IMAGE_NAME: ${{ env.IMAGE_NAME }}
-          VPS_PROJECT_PATH: ${{ secrets.VPS_PROJECT_PATH }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
-          envs: GHCR_USER,GHCR_TOKEN,REGISTRY,IMAGE_NAME,VPS_PROJECT_PATH
           script: |
             set -e
-
-            if [ -z "$GHCR_USER" ]; then
-              echo "❌ GHCR_USERNAME is empty. Add repository secret GHCR_USERNAME (e.g. fwwz-id)."
-              exit 1
-            fi
-
-            if [ -z "$GHCR_TOKEN" ]; then
-              echo "❌ GHCR_TOKEN is empty. Add repository secret GHCR_TOKEN (PAT with read:packages)."
-              exit 1
-            fi
-
-            cd "$VPS_PROJECT_PATH"
-
-            echo "📦 Pulling latest image..."
-            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
-            if ! docker manifest inspect "$REGISTRY/$IMAGE_NAME:latest" >/dev/null 2>&1; then
-              echo "❌ Cannot access $REGISTRY/$IMAGE_NAME:latest (403/404)."
-              echo "   Check GHCR_TOKEN scopes (read:packages), package visibility, and SSO authorization for the token."
-              exit 1
-            fi
-            docker pull "$REGISTRY/$IMAGE_NAME:latest"
-
+            cd "${{ secrets.VPS_PROJECT_PATH }}"
             echo "🔄 Restarting containers..."
             docker compose -f compose.yaml -f compose.prod.yaml down --remove-orphans || true
             docker compose -f compose.yaml -f compose.prod.yaml up -d
-
             echo "✅ Deployment complete!"
             docker ps --filter "name=oia-utdi"

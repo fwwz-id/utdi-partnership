@@ -21,6 +21,9 @@ export const ROLE_ROUTES: Record<string, UserRole[]> = {
     '/:locale/dashboard/activities': ACCESSIBLE_BY.INTERNAL,
     '/:locale/dashboard/international-students': ACCESSIBLE_BY.INTERNAL,
     '/:locale/dashboard/announcements': ACCESSIBLE_BY.ADMIN_MODERATOR,
+    '/:locale/dashboard/announcements/add': ACCESSIBLE_BY.ADMIN_MODERATOR,
+    '/:locale/dashboard/announcements/[id]': ACCESSIBLE_BY.ADMIN_MODERATOR,
+    '/:locale/dashboard/announcements/[id]/edit': ACCESSIBLE_BY.ADMIN_MODERATOR,
     '/:locale/dashboard/users': ACCESSIBLE_BY.ADMIN_MODERATOR,
     '/:locale/dashboard/logs': ACCESSIBLE_BY.ALL,
 };

@@ -56,6 +56,7 @@ export async function getPartners(params: GetPartnersParams = {}) {
         category: true,
         country: true,
         requestStatus: true,
+        featuredOrder: true,
         partnerships: {
           where: {
             status: "Active",
@@ -171,5 +172,46 @@ export async function getPartnerActivities(
     pageSize,
     totalPages: Math.ceil(total / pageSize),
   };
+}
+
+export async function setPartnerFeaturedOrder(
+  slug: string,
+  featuredOrder: number | null
+) {
+  const session = await import("@/lib/auth/server").then((m) =>
+    m.getSessionServer()
+  );
+  if (!session?.user) throw new Error("Unauthorized");
+  if (session.user.role !== "Admin" && session.user.role !== "Moderator") {
+    throw new Error("Forbidden");
+  }
+  const partner = await prisma.partner.findUnique({ where: { slug } });
+  if (!partner) throw new Error("Partner not found");
+  await prisma.partner.update({
+    where: { slug },
+    data: { featuredOrder },
+  });
+  return { success: true };
+}
+
+export async function featurePartnerOnHomepage(slug: string) {
+  const session = await import("@/lib/auth/server").then((m) =>
+    m.getSessionServer()
+  );
+  if (!session?.user) throw new Error("Unauthorized");
+  if (session.user.role !== "Admin" && session.user.role !== "Moderator") {
+    throw new Error("Forbidden");
+  }
+  const max = await prisma.partner.findFirst({
+    where: { featuredOrder: { not: null } },
+    orderBy: { featuredOrder: "desc" },
+    select: { featuredOrder: true },
+  });
+  const nextOrder = (max?.featuredOrder ?? 0) + 1;
+  await prisma.partner.update({
+    where: { slug },
+    data: { featuredOrder: nextOrder },
+  });
+  return { success: true };
 }
 

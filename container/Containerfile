@@ -30,6 +30,33 @@ ENV BUILD_TARGET=standalone
 
 RUN bun run build
 
+# ---------------- migration ----------------
+# Ultra-slim image: only migrate + seed dependencies (~110 packages vs full app).
+# Uses a dedicated package.migrate.json + bun.migrate.lock — no Next.js / React / Tiptap / AWS.
+FROM docker.io/oven/bun:latest AS migrate
+WORKDIR /app
+
+# Slim manifest + its own lockfile — keeps full app lockfile out of this image entirely
+COPY container/package.migrate.json ./package.json
+COPY container/bun.migrate.lock ./bun.lock
+COPY prisma/schema.prisma ./prisma/schema.prisma
+
+RUN bun install --frozen-lockfile
+
+ENV SKIP_ENV_VALIDATION=true
+
+# Generate Prisma client so prisma/generated/ exists at runtime
+RUN bunx prisma generate --schema=prisma/schema.prisma
+
+# Remaining prisma source (migrations, seed, generators), config and minimal lib
+COPY prisma ./prisma
+COPY prisma.config.ts ./prisma.config.ts
+COPY tsconfig.json ./tsconfig.json
+COPY lib/env.ts ./lib/env.ts
+COPY lib/slugify.ts ./lib/slugify.ts
+
+CMD ["bunx", "prisma", "migrate", "deploy"]
+
 # ---------------- runtime ----------------
 FROM docker.io/oven/bun:latest AS release
 WORKDIR /app
@@ -37,13 +64,11 @@ WORKDIR /app
 ENV NODE_ENV="production"
 ENV HOSTNAME="0.0.0.0"
 
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
-COPY --from=build /app/prisma ./prisma
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/package.json ./package.json
-COPY --from=build /app/prisma.config.ts ./prisma.config.ts
 
 EXPOSE 3000
 

@@ -1,17 +1,17 @@
-import { FileTextIcon, HandshakeIcon } from "lucide-react";
+import { FileTextIcon, HandshakeIcon } from "lucide-react"
 
-import { getSummaryStatistics } from "./service";
+import { getSummaryStatistics } from "./service"
 
-import { DashboardSummaryCard } from "../components/overview/dashboard-summary-card";
-import { Typography } from "@/components/ui/typography";
-import { PageDescription } from "../components/common/page-description";
-import { getTranslations } from "next-intl/server";
+import { DashboardSummaryCard } from "../components/overview/dashboard-summary-card"
+import { PageDescription } from "../components/common/page-description"
+import { getTranslations } from "next-intl/server"
+import { AdminDashboardCharts } from "../components/overview/admin-dashboard-charts"
 
 export default async function AdminOverviewDashboard() {
   const { partner, mou, expiringSoonCount, internationalStudentCount } =
-    await getSummaryStatistics();
+    await getSummaryStatistics()
 
-  const t = await getTranslations("dashboard.overview.admin");
+  const t = await getTranslations("dashboard.overview.admin")
 
   return (
     <PageDescription title={t("title")} description={t("description")}>
@@ -23,10 +23,10 @@ export default async function AdminOverviewDashboard() {
           Icon={HandshakeIcon}
           trend={partner.trend}
           description={() => (
-            <Typography variant="small">
+            <span className="text-xs">
               {partner.improvement}{" "}
-              <span className="text-foreground">vs Last year</span>
-            </Typography>
+              <span className="text-muted-foreground">vs last year</span>
+            </span>
           )}
         />
         <DashboardSummaryCard
@@ -35,10 +35,10 @@ export default async function AdminOverviewDashboard() {
           Icon={FileTextIcon}
           trend={partner.trend}
           description={() => (
-            <Typography variant="small">
+            <span className="text-xs">
               {mou.improvement}{" "}
-              <span className="text-foreground">vs Last year</span>
-            </Typography>
+              <span className="text-muted-foreground">vs last year</span>
+            </span>
           )}
         />
         <DashboardSummaryCard
@@ -47,9 +47,7 @@ export default async function AdminOverviewDashboard() {
           count={expiringSoonCount}
           Icon={FileTextIcon}
           description={() => (
-            <Typography variant="small" className="text-foreground">
-              within 90 days
-            </Typography>
+            <span className="text-xs text-muted-foreground">within 90 days</span>
           )}
         />
         <DashboardSummaryCard
@@ -57,16 +55,19 @@ export default async function AdminOverviewDashboard() {
           count={internationalStudentCount}
           Icon={FileTextIcon}
           description={() => (
-            <Typography variant="small">12% vs Last year</Typography>
+            <span className="text-xs text-muted-foreground">
+              Active in the last 12 months
+            </span>
           )}
         />
       </div>
 
-      {/* <div className="bg-muted min-h-screen flex-1 rounded-xl md:min-h-min shadow-md">
-          <div>
-  
-          </div>
-        </div> */}
+      <AdminDashboardCharts
+        partner={partner}
+        mou={mou}
+        expiringSoonCount={expiringSoonCount}
+        internationalStudentCount={internationalStudentCount}
+      />
     </PageDescription>
-  );
+  )
 }

@@ -11,7 +11,7 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 const createPrismaClient = () => {
-    const adapter = new PrismaMariaDb({
+    const adapterOptions: ConstructorParameters<typeof PrismaMariaDb>[0] = {
         user: env.DATABASE_USER,
         password: env.DATABASE_PASSWORD,
         host: env.DATABASE_HOST,
@@ -23,7 +23,15 @@ const createPrismaClient = () => {
         // connectTimeout: 5_000,
         // acquireTimeout: 10_000,
         // idleTimeout: 300, // 5 minutes (in seconds, not ms!)
-    });
+    }
+
+    if (env.DATABASE_SSL) {
+        adapterOptions.ssl = {
+            rejectUnauthorized: true
+        }
+    }
+
+    const adapter = new PrismaMariaDb(adapterOptions);
 
     // return new PrismaClient({
     //     adapter,

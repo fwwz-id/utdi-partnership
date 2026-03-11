@@ -10,6 +10,7 @@ export function PartnerListSkeleton() {
             <th className="px-4 py-3 text-left">Category</th>
             <th className="px-4 py-3 text-left">Country</th>
             <th className="px-4 py-3 text-left">Active MoUs</th>
+            <th className="px-4 py-3 text-left">Homepage</th>
             <th className="px-4 py-3 text-right">Actions</th>
           </tr>
         </thead>
@@ -27,6 +28,9 @@ export function PartnerListSkeleton() {
               </td>
               <td className="px-4 py-3">
                 <Skeleton className="h-4 w-24" />
+              </td>
+              <td className="px-4 py-3">
+                <Skeleton className="h-4 w-8" />
               </td>
               <td className="px-4 py-3">
                 <Skeleton className="h-4 w-8" />

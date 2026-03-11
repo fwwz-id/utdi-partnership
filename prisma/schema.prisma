@@ -135,6 +135,8 @@ model Partner {
   cpPhoneNumber String
   /// misc
   requestStatus PartnerRequestStatus @default(Pending)
+  /// When set, partner is shown on homepage; order by this ascending
+  featuredOrder Int?
 
   partnerships Partnership[]
 
@@ -249,11 +251,15 @@ model Announcement {
   updatedAt DateTime  @default(now())
   deletedAt DateTime?
 
-  title     String
-  content   String
-  category  String
-  published Boolean @default(false)
+  title          String
+  slug           String   @unique
+  content        Json     // TipTap document
+  category       String
+  published      Boolean  @default(false)
+  coverImageKey  String?  // S3 key for cover image
 
+  @@index([slug])
+  @@index([published])
   @@map("announcements")
 }
 

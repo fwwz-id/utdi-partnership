@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Search, Filter, Calendar, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
@@ -14,14 +15,37 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
+import { format } from "date-fns";
 
-const imageMap: Record<number, string> = {
-  1: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?q=80&w=2070&auto=format&fit=crop",
-  2: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?q=80&w=2070&auto=format&fit=crop",
-  3: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1887&auto=format&fit=crop",
-  4: "https://images.unsplash.com/photo-1542051841857-5f90071e7989?q=80&w=2070&auto=format&fit=crop",
-  5: "https://images.unsplash.com/photo-1627556592933-ffe99c1cd9eb?q=80&w=2070&auto=format&fit=crop",
-  6: "https://images.unsplash.com/photo-1557426272-fc759fdf7a8d?q=80&w=2070&auto=format&fit=crop",
+export type PublicAnnouncementItem = {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  coverImageKey: string | null;
+  createdAt: Date;
+};
+
+type Translations = {
+  search_placeholder: string;
+  categories: {
+    all: string;
+    exchange_programs: string;
+    scholarships: string;
+    partnerships: string;
+    announcements: string;
+  };
+  read_more: string;
+  no_announcements: string;
+};
+
+type Pagination = {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrev: boolean;
 };
 
 const getBadgeStyles = (category: string) => {
@@ -37,42 +61,29 @@ const getBadgeStyles = (category: string) => {
   }
 };
 
-interface Announcement {
-  id: number;
-  title: string;
-  date: string;
-  category: string;
-  description: string;
-}
-
-interface Translations {
-  search_placeholder: string;
-  categories: {
-    all: string;
-    exchange_programs: string;
-    scholarships: string;
-    partnerships: string;
-    announcements: string;
-  };
-  showing: string;
-  read_more: string;
-  no_announcements: string;
+function getCoverImageUrl(coverImageKey: string | null): string {
+  if (!coverImageKey) return "/images/avatar-default.jpg";
+  return `/api/public/announcements/asset?key=${encodeURIComponent(coverImageKey)}`;
 }
 
 export function AnnouncementsList({
   announcements,
   translations,
+  initialCategory = "all",
 }: {
-  announcements: Announcement[];
+  announcements: PublicAnnouncementItem[];
   translations: Translations;
+  pagination?: Pagination;
+  initialCategory?: string;
 }) {
   const [searchTerm, setSearchTerm] = useState("");
-  const [category, setCategory] = useState("all");
+  const [category, setCategory] = useState(initialCategory || "all");
+  const t = useTranslations("announcements");
 
   const filteredAnnouncements = announcements.filter((item) => {
-    const matchesSearch =
-      item.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = item.title
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
     const matchesCategory = category === "all" || item.category === category;
     return matchesSearch && matchesCategory;
   });
@@ -80,7 +91,6 @@ export function AnnouncementsList({
   return (
     <div className="container mx-auto max-w-7xl px-8 py-8">
       <div className="flex flex-col md:flex-row gap-3 bg-card p-6 rounded-xl border shadow-sm mb-8">
-        {/* Search Input */}
         <div className="flex-1 relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
@@ -91,8 +101,6 @@ export function AnnouncementsList({
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-
-        {/* Category Filter */}
         <div className="md:w-48">
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger className="w-full">
@@ -121,10 +129,7 @@ export function AnnouncementsList({
       </div>
 
       <div className="mb-6 text-sm text-muted-foreground font-medium">
-        {translations.showing.replace(
-          "{count}",
-          filteredAnnouncements.length.toString()
-        )}
+        {t("showing", { count: filteredAnnouncements.length })}
       </div>
 
       {filteredAnnouncements.length === 0 ? (
@@ -140,10 +145,11 @@ export function AnnouncementsList({
             >
               <div className="relative h-48 overflow-hidden">
                 <Image
-                  src={imageMap[item.id] || "/images/avatar-default.jpg"}
+                  src={getCoverImageUrl(item.coverImageKey)}
                   alt={item.title}
                   fill
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  unoptimized={!!item.coverImageKey}
                 />
               </div>
               <div className="p-6 flex flex-col grow">
@@ -161,19 +167,16 @@ export function AnnouncementsList({
                     </span>
                     <div className="flex items-center text-xs text-muted-foreground">
                       <Calendar className="mr-1 h-3 w-3" />
-                      {item.date}
+                      {format(new Date(item.createdAt), "MMM d, yyyy")}
                     </div>
                   </div>
                   <h3 className="text-xl font-bold mb-2 line-clamp-2 group-hover:text-primary transition-colors h-14">
                     {item.title}
                   </h3>
-                  <p className="text-muted-foreground text-sm mb-4 line-clamp-2">
-                    {item.description}
-                  </p>
                 </div>
                 <div className="mt-auto">
                   <Link
-                    href="#"
+                    href={`/announcements/${item.slug}`}
                     className="inline-flex items-center text-sm font-medium text-primary hover:underline"
                   >
                     {translations.read_more}{" "}

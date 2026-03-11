@@ -1,0 +1,8 @@
+# Production override - uses GHCR images instead of locally built images
+# Usage: docker compose -f compose.yaml -f compose.prod.yaml up -d
+services:
+  web:
+    image: ghcr.io/fwwz-id/utdi-partnership:latest
+
+  migrate:
+    image: ghcr.io/fwwz-id/utdi-partnership:migrate-latest

@@ -23,6 +23,8 @@ jobs:
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
+        with:
+          driver: docker
 
       - name: Log in to Container Registry
         uses: docker/login-action@v3
@@ -31,28 +33,27 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract metadata
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=ref,event=branch
-            type=sha,prefix={{branch}}-
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable={{is_default_branch}}
-
-      - name: Build and push Docker image
+      - name: Build and push release image
         uses: docker/build-push-action@v5
         with:
           context: .
           file: ./container/Containerfile
+          target: release
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:main-${{ github.sha }}
+
+      - name: Build and push migrate image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./container/Containerfile
+          target: migrate
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:migrate-latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:migrate-main-${{ github.sha }}
 
   deploy:
     runs-on: ubuntu-latest
@@ -63,6 +64,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Copy compose files to VPS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          source: "container/compose.yaml,container/compose.prod.yaml"
+          target: ${{ secrets.VPS_PROJECT_PATH }}
+          strip_components: 1
+
       - name: Deploy to VPS via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -71,21 +82,16 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
             set -e
-            
-            echo "📦 Pulling latest images..."
+
             cd ${{ secrets.VPS_PROJECT_PATH }}
-            
-            # Log in to registry
-            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            
-            # Pull the latest release image
+
+            echo "📦 Pulling latest image..."
+            echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
             docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
-            
-            echo "🔄 Stopping old containers..."
-            docker compose down || true
-            
-            echo "🚀 Starting new containers..."
-            docker compose up -d
-            
+
+            echo "🔄 Restarting containers..."
+            docker compose -f compose.yaml -f compose.prod.yaml down --remove-orphans || true
+            docker compose -f compose.yaml -f compose.prod.yaml up -d
+
             echo "✅ Deployment complete!"
-            docker ps -a
+            docker ps --filter "name=oia-utdi"

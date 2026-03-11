@@ -76,18 +76,30 @@ jobs:
 
       - name: Deploy to VPS via SSH
         uses: appleboy/ssh-action@v1.0.3
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GHCR_TOKEN }}
+          REGISTRY: ${{ env.REGISTRY }}
+          IMAGE_NAME: ${{ env.IMAGE_NAME }}
+          VPS_PROJECT_PATH: ${{ secrets.VPS_PROJECT_PATH }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
+          envs: GHCR_USER,GHCR_TOKEN,REGISTRY,IMAGE_NAME,VPS_PROJECT_PATH
           script: |
             set -e
 
-            cd ${{ secrets.VPS_PROJECT_PATH }}
+            if [ -z "$GHCR_TOKEN" ]; then
+              echo "❌ GHCR_TOKEN is empty. Add repository secret GHCR_TOKEN (PAT with read:packages)."
+              exit 1
+            fi
+
+            cd "$VPS_PROJECT_PATH"
 
             echo "📦 Pulling latest image..."
-            echo "${{ secrets.GHCR_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            docker pull "$REGISTRY/$IMAGE_NAME:latest"
 
             echo "🔄 Restarting containers..."
             docker compose -f compose.yaml -f compose.prod.yaml down --remove-orphans || true

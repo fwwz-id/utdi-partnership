@@ -18,13 +18,13 @@ The UTDI Partnership Management System enables efficient management of:
 
 ### Key Features
 
--- **Multi-language Support**: English and Indonesian (via `next-intl`)
--- **Role-Based Access Control**: Admin, Moderator, Requestor, and InternalViewer roles
--- **Form Validation**: Zod v4 for runtime type safety
--- **Authentication**: Better Auth with session management
--- **Data Management**: Prisma ORM with MySQL/MariaDB
--- **UI Components**: Shadcn/ui with custom extensions
--- **Type Safety**: Full TypeScript strict mode
+- **Multi-language Support**: English and Indonesian (via `next-intl`)
+- **Role-Based Access Control**: Admin, Moderator, Requestor, and InternalViewer roles
+- **Form Validation**: Zod v4 for runtime type safety
+- **Authentication**: Better Auth with session management
+- **Data Management**: Prisma ORM with MySQL/MariaDB
+- **UI Components**: Shadcn/ui with custom extensions
+- **Type Safety**: Full TypeScript strict mode
 
 ## Prerequisites
 

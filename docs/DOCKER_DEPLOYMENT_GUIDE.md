@@ -70,7 +70,7 @@ DATABASE_HOST=database
 DATABASE_PORT=3306
 DATABASE_URL="mysql://<user>:<password>@database:3306/<database-name>"
 DIRECT_URL="mysql://<user>:<password>@database:3306/<database-name>"
-BETTER_AUTH_URL=https://your-domain.example
+BETTER_AUTH_URL=https://oia.utdi.ac.id
 ```
 
 If you are testing locally, `BETTER_AUTH_URL` can be `http://localhost:3000`.
@@ -125,9 +125,20 @@ The app uses Google sign-in through Better Auth and requests Drive permissions f
 
 ![Create new OAuth client and store client ID/client secret](assets/create-new-oauth-client-please-store-client-id-n-client-secret.png)
 
+Recommended values:
+
+- **Authorized JavaScript origins**
+  - `http://localhost:3000`
+  - `https://oia.utdi.ac.id`
+- **Authorized redirect URIs**
+  - `http://localhost:3000/api/auth/callback/google`
+  - `https://oia.utdi.ac.id/api/auth/callback/google`
+
 ### 2.7 Configure OAuth scopes
 
-Add the scopes used by this application:
+Add the scopes used by this application.
+
+Drive scopes are required so the app can read/select files from Google Drive during partnership document workflows.
 
 - `openid`
 - `email`
@@ -135,21 +146,14 @@ Add the scopes used by this application:
 - `https://www.googleapis.com/auth/drive.readonly`
 - `https://www.googleapis.com/auth/drive.file`
 
-Recommended values:
-
-- **Authorized JavaScript origins**
-  - `http://localhost:3000`
-  - `https://your-domain.example`
-- **Authorized redirect URIs**
-  - `http://localhost:3000/api/auth/callback/google`
-  - `https://your-domain.example/api/auth/callback/google`
+![Add Google Drive scopes](assets/add-drive-scope.png)
 
 ### 2.8 Fill the OAuth env vars
 
 ```dotenv
 GOOGLE_CLIENT_ID=your-google-client-id
 GOOGLE_CLIENT_SECRET=your-google-client-secret
-BETTER_AUTH_URL=https://your-domain.example
+BETTER_AUTH_URL=https://oia.utdi.ac.id
 ```
 
 ## 3) Bootstrap the first deployment
@@ -157,7 +161,7 @@ BETTER_AUTH_URL=https://your-domain.example
 Use the dedicated Docker bootstrap script to build the stack, run migrations, initialize storage, and create the first admin account:
 
 ```bash
-bash scripts/bootstrap-first-deploy.sh --email someone@utdi.ac.id --name "John Doe"
+bash scripts/bootstrap-first-deploy.sh --email yagus.cahyadi@utdi.ac.id --name "Yagus Cahyadi"
 ```
 
 This script uses Docker only, so people do not need Bun installed locally.
@@ -165,7 +169,7 @@ This script uses Docker only, so people do not need Bun installed locally.
 If you want to inspect the commands before running them, use dry-run mode:
 
 ```bash
-bash scripts/bootstrap-first-deploy.sh --email someone@utdi.ac.id --name "John Doe" --dry-run
+bash scripts/bootstrap-first-deploy.sh --email yagus.cahyadi@utdi.ac.id --name "Yagus Cahyadi" --dry-run
 ```
 
 Add `--cleanup` only when you want the stack removed after bootstrapping (for example, during testing).
@@ -178,7 +182,7 @@ If you prefer the manual flow, the stack steps are still:
 docker compose -f container/compose.yaml --env-file .env up -d --build
 docker compose -f container/compose.yaml --env-file .env --profile migrate run --rm migrate
 docker compose -f container/compose.yaml --env-file .env --profile init run --rm bucket-init
-docker compose -f container/compose.yaml --env-file .env run --rm web bun prisma/create-admin.ts -- --email someone@utdi.ac.id --name "John Doe"
+docker compose -f container/compose.yaml --env-file .env run --rm web bun prisma/create-admin.ts -- --email yagus.cahyadi@utdi.ac.id --name "Yagus Cahyadi"
 ```
 
 ## 4) Verify the deployment
@@ -202,6 +206,17 @@ You can also access the S3 dashboard (RustFS console):
 - URL: `http://localhost:9001` (or `http://<server-ip>:9001`)
 - Username: `RUSTFS_ACCESS_KEY`
 - Password: `RUSTFS_SECRET_KEY`
+
+Quick access examples:
+
+- Local: `http://localhost:9001`
+- Production: `https://oia.utdi.ac.id:9001` (or your deployed server domain/IP)
+
+Credential safety note:
+
+- Treat `RUSTFS_ACCESS_KEY` and `RUSTFS_SECRET_KEY` as secrets.
+- Never commit real credentials to Git.
+- Avoid sharing credentials in chat, screenshots, or public docs.
 
 ## 5) Troubleshooting tips
 

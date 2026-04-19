@@ -144,10 +144,10 @@ export function AdminPartnerEditFields({
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-full p-0">
-                      <Command>
-                        <CommandInput placeholder="Search countries..." />
-                        <CommandList>
-                          <ScrollArea className="h-64">
+                      <ScrollArea className="h-64">
+                        <Command>
+                          <CommandInput placeholder="Search countries..." />
+                          <CommandList>
                             {countries.map((country) => (
                               <CommandItem
                                 key={country.name.common}
@@ -164,9 +164,9 @@ export function AdminPartnerEditFields({
                                 {country.name.common}
                               </CommandItem>
                             ))}
-                          </ScrollArea>
-                        </CommandList>
-                      </Command>
+                          </CommandList>
+                        </Command>
+                      </ScrollArea>
                     </PopoverContent>
                   </Popover>
                   <FormMessage />

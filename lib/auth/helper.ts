@@ -28,6 +28,8 @@ export const ROLE_ROUTES: Record<string, UserRole[]> = {
     '/:locale/dashboard/announcements/[id]/edit': ACCESSIBLE_BY.ADMIN_MODERATOR,
     '/:locale/dashboard/users': ACCESSIBLE_BY.ADMIN_ONLY,
     '/:locale/dashboard/logs': ACCESSIBLE_BY.ALL,
+    '/:locale/dashboard/help': ACCESSIBLE_BY.ALL,
+    '/:locale/dashboard/help/[slug]': ACCESSIBLE_BY.ALL,
 };
 
 // Public routes that don't require authentication

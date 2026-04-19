@@ -115,7 +115,6 @@
     "get_started": "Mulai Sekarang",
     "contact_us": "Hubungi Kami"
   },
-
   "partners": {
     "title": "Direktori Mitra",
     "subtitle": "Jelajahi jaringan global mitra akademik dan industri yang bekerja sama dengan UTDI."
@@ -481,6 +480,389 @@
       "col_ends": "Berakhir",
       "col_status": "Status"
     },
+    "help": {
+      "title": "Pusat Bantuan",
+      "description": "Temukan FAQ dan panduan langkah demi langkah sesuai peran Anda. Konten difilter berdasarkan level akses.",
+      "search_placeholder": "Cari FAQ di panduan ini...",
+      "faq_description": "Pertanyaan yang sering diajukan dan jawaban praktis untuk panduan ini.",
+      "no_faq_result": "Tidak ada FAQ yang cocok dengan pencarian Anda.",
+      "requestor_doc_rule_title": "Aturan submit Requestor (Mahasiswa/Requestor)",
+      "requestor_doc_rule_description": "Saat submit dokumen kerja sama sebagai mahasiswa/requestor, hanya boleh mengirim MoA, MoU, atau IA. Jangan kirim tipe dokumen lain.",
+      "detailed_guides_description": "Buka panduan fitur spesifik untuk langkah operasional yang lebih rinci.",
+      "role_badge": {
+        "Admin": "Peran: Admin",
+        "Moderator": "Peran: Moderator",
+        "InternalViewer": "Peran: Pemirsa Internal",
+        "Requestor": "Peran: Pemohon"
+      },
+      "section_titles": {
+        "getting_started": "Mulai Cepat",
+        "workflows": "Alur Kerja",
+        "troubleshooting": "Pemecahan Masalah",
+        "faq": "FAQ",
+        "detailed_guides": "Panduan Fitur Detail"
+      },
+      "detail_section_titles": {
+        "prerequisites": "Prasyarat",
+        "steps": "Langkah-langkah",
+        "tips": "Praktik Terbaik",
+        "troubleshooting": "Pemecahan Masalah",
+        "faq": "FAQ",
+        "examples": "Contoh"
+      },
+      "guides": {
+        "general": {
+          "title": "Panduan Umum",
+          "visibility": "Terlihat untuk semua pengguna yang sudah masuk",
+          "getting_started": {
+            "0": "Gunakan sidebar untuk mengakses modul: Laporan, Mitra, Kerja Sama, dan halaman sesuai peran.",
+            "1": "Gunakan pencarian/filter global pada daftar untuk menemukan data lebih cepat.",
+            "2": "Buka halaman detail dari kartu/baris daftar sebelum mengubah data.",
+            "3": "Perhatikan badge status untuk memahami progres kerja sama/dokumen."
+          },
+          "workflows": {
+            "0": "Buat data dari halaman Tambah, lalu verifikasi pada daftar dan detail.",
+            "1": "Perbarui data dari halaman Edit dan pastikan notifikasi sukses muncul.",
+            "2": "Gunakan tombol ekspor CSV pada Laporan untuk snapshot data.",
+            "3": "Cek timestamp dan riwayat status sebelum tindakan lanjutan."
+          },
+          "troubleshooting": {
+            "0": "Jika halaman terblokir, cek peran akun dan izin rute.",
+            "1": "Jika data terlihat lama, refresh lalu periksa filter aktif.",
+            "2": "Jika unggahan gagal, cek tipe/ukuran file dan ulangi di jaringan stabil.",
+            "3": "Jika aksi gagal berulang, simpan pesan error dan hubungi admin."
+          },
+          "faq": {
+            "0": {
+              "q": "Kenapa saya tidak bisa mengakses beberapa menu dashboard?",
+              "a": "Menu berbasis peran. Jika peran akun Anda tidak diizinkan pada modul tertentu, menu disembunyikan dan rute ditolak."
+            },
+            "1": {
+              "q": "Bagaimana cara cepat menemukan mitra atau kerja sama tertentu?",
+              "a": "Gunakan pencarian + filter pada halaman daftar. Kombinasikan status/kategori/negara agar hasil lebih spesifik."
+            },
+            "2": {
+              "q": "Apakah saya bisa mengekspor data untuk pelaporan?",
+              "a": "Bisa. Buka Laporan dan gunakan tombol ekspor CSV. Akses tergantung peran Anda."
+            },
+            "3": {
+              "q": "Apa yang harus dilakukan jika submit form gagal?",
+              "a": "Cek pesan validasi, pastikan field wajib terisi, lalu coba lagi. Jika tetap gagal, laporkan isi pesan error ke admin."
+            }
+          }
+        },
+        "admin": {
+          "title": "Panduan Admin",
+          "visibility": "Terlihat untuk Admin saja",
+          "getting_started": {
+            "0": "Pantau kartu ringkasan dan chart dashboard untuk kesehatan sistem.",
+            "1": "Gunakan halaman Pengguna untuk menetapkan peran dan menjaga akses.",
+            "2": "Gunakan halaman Log untuk memonitor aktivitas penting dan membersihkan log lama.",
+            "3": "Validasi laporan dan hasil ekspor sebelum dibagikan keluar."
+          },
+          "workflows": {
+            "0": "Tinjau/setujui permintaan sensitif sesuai kebijakan.",
+            "1": "Kelola pengumuman dan pastikan kualitas konten publik.",
+            "2": "Jaga kualitas data: konsistensi status, duplikasi, dan data belum lengkap.",
+            "3": "Koordinasi dengan moderator/pemohon untuk alur yang masih pending."
+          },
+          "troubleshooting": {
+            "0": "Jika pembaruan peran terasa lambat, refresh sesi atau login ulang.",
+            "1": "Jika log terlalu padat, gunakan pencarian dan cleanup entri lama.",
+            "2": "Jika ekspor gagal, cek rentang tanggal, filter aktif, dan koneksi jaringan lalu coba lagi.",
+            "3": "Jika pengguna internal terkena unauthorized, verifikasi mapping role-route."
+          },
+          "faq": {
+            "0": {
+              "q": "Siapa yang bisa mengelola peran pengguna?",
+              "a": "Hanya Admin yang dapat mengakses manajemen pengguna dan mengubah peran."
+            },
+            "1": {
+              "q": "Bagaimana cara audit aksi terbaru?",
+              "a": "Buka Log, filter berdasarkan aksi/path/severity, lalu tinjau waktu dan pelaku."
+            },
+            "2": {
+              "q": "Apa yang harus dilakukan jika data ekspor terlihat tidak lengkap?",
+              "a": "Periksa kembali filter dan rentang tanggal aktif, lalu jalankan ulang ekspor setelah me-refresh halaman laporan."
+            },
+            "3": {
+              "q": "Apakah Admin bisa melihat semua panduan bantuan khusus peran?",
+              "a": "Ya. Admin dapat melihat panduan Admin, Moderator, dan Internal Viewer."
+            }
+          }
+        },
+        "moderator": {
+          "title": "Panduan Moderator",
+          "visibility": "Terlihat untuk Admin dan Moderator",
+          "getting_started": {
+            "0": "Fokus pada review operasional: kerja sama, aktivitas, dan pengumuman.",
+            "1": "Gunakan ringkasan laporan untuk melihat item expiring dan pending.",
+            "2": "Koordinasi dengan pemohon untuk melengkapi data yang kurang.",
+            "3": "Eskalasi masalah peran/akses ke Admin bila diperlukan."
+          },
+          "workflows": {
+            "0": "Tinjau pengajuan dan perbarui status sesuai bukti saat ini.",
+            "1": "Edit pengumuman dan pastikan informasi publik tetap akurat.",
+            "2": "Pantau kerja sama yang akan berakhir dan lakukan tindak lanjut.",
+            "3": "Verifikasi dokumen unggahan sebelum tahap persetujuan berikutnya."
+          },
+          "troubleshooting": {
+            "0": "Jika transisi status terblokir, cek peran dan state data.",
+            "1": "Jika item yang dicari tidak muncul, reset filter lalu cari ulang.",
+            "2": "Jika file tidak bisa dipratinjau, cek kelengkapan upload dan izin.",
+            "3": "Jika konten publik terlihat lama, cek flag publish dan edit terakhir."
+          },
+          "faq": {
+            "0": {
+              "q": "Apakah Moderator bisa mengelola pengguna?",
+              "a": "Tidak. Manajemen peran pengguna hanya untuk Admin."
+            },
+            "1": {
+              "q": "Apakah Moderator bisa melihat panduan Internal Viewer?",
+              "a": "Ya. Moderator dapat mengakses panduan Internal Viewer di Help."
+            },
+            "2": {
+              "q": "Bagaimana moderator menangani data kerja sama yang belum lengkap?",
+              "a": "Tandai isu dengan jelas, minta perbaikan, lalu tinjau ulang setelah pembaruan dikirim."
+            },
+            "3": {
+              "q": "Di mana saya memantau kerja sama yang akan segera berakhir?",
+              "a": "Gunakan Laporan dan pengaturan jendela berakhir untuk fokus ke data mendekati jatuh tempo."
+            }
+          }
+        },
+        "internal_viewer": {
+          "title": "Panduan Internal Viewer",
+          "visibility": "Terlihat untuk Admin, Moderator, dan Internal Viewer",
+          "getting_started": {
+            "0": "Gunakan daftar dashboard dan laporan untuk monitoring berbasis baca.",
+            "1": "Buka detail untuk validasi konteks mitra, dokumen, dan timeline.",
+            "2": "Gunakan ekspor laporan sebagai bahan referensi review internal.",
+            "3": "Sampaikan temuan ke Moderator/Admin untuk ditindaklanjuti."
+          },
+          "workflows": {
+            "0": "Tinjau kelengkapan data mitra dan kerja sama.",
+            "1": "Periksa distribusi kategori aktivitas dan status pada laporan.",
+            "2": "Pantau data expiring dan komunikasikan ke pemilik tindak lanjut.",
+            "3": "Gunakan FAQ Help untuk mengatasi hambatan umum penggunaan."
+          },
+          "troubleshooting": {
+            "0": "Jika data terlihat hilang, cek filter dan pagination yang aktif.",
+            "1": "Jika ekspor CSV tidak tersedia, konfirmasi izin rute ke admin.",
+            "2": "Jika detail data berbeda dari ekspektasi, bandingkan timestamp pembaruan terakhir.",
+            "3": "Jika menu navigasi berubah, kemungkinan peran Anda telah diperbarui."
+          },
+          "faq": {
+            "0": {
+              "q": "Apakah Internal Viewer bisa mengubah data?",
+              "a": "Internal Viewer umumnya fokus baca. Akses perubahan tergantung izin rute dan kebijakan peran."
+            },
+            "1": {
+              "q": "Apakah Internal Viewer bisa melihat panduan Moderator atau Admin?",
+              "a": "Tidak. Internal Viewer hanya melihat panduan Umum dan Internal Viewer."
+            },
+            "2": {
+              "q": "Bagaimana cara melaporkan ketidaksesuaian data?",
+              "a": "Catat link data, detail masalah, dan nilai yang diharapkan, lalu kirim ke Moderator/Admin."
+            },
+            "3": {
+              "q": "Apa cara tercepat meninjau kerja sama yang akan berakhir?",
+              "a": "Buka Laporan, atur jendela berakhir, lalu tinjau tabel ringkasan expiring."
+            }
+          }
+        }
+      },
+      "feature_guides": {
+        "announcements-management": {
+          "title": "Buat dan kelola pengumuman",
+          "summary": "Publikasikan, edit, dan rawat pengumuman publik dengan opsi gambar sampul.",
+          "visibility": "Terlihat untuk Admin dan Moderator",
+          "prerequisites": {
+            "0": "Siapkan judul, kategori, dan isi yang jelas.",
+            "1": "Opsional: siapkan gambar sampul (JPEG/PNG/GIF/WebP).",
+            "2": "Tentukan status publish (draft atau published).",
+            "3": "Pastikan konten relevan untuk portal publik."
+          },
+          "steps": {
+            "0": "Buka Dashboard → Announcements.",
+            "1": "Buat pengumuman baru dan isi field yang diperlukan.",
+            "2": "Unggah gambar sampul opsional dan cek hasil konten.",
+            "3": "Publish atau simpan draft, lalu verifikasi pada daftar/halaman publik."
+          },
+          "tips": {
+            "0": "Gunakan kategori konsisten agar filtering mudah.",
+            "1": "Buat paragraf awal informatif untuk preview daftar.",
+            "2": "Cek ejaan dan tautan sebelum publish.",
+            "3": "Gunakan praktik catatan pembaruan yang jelas secara internal."
+          },
+          "troubleshooting": {
+            "0": "Jika upload gambar gagal, cek tipe/ukuran lalu coba lagi.",
+            "1": "Jika pengumuman tidak muncul publik, cek status `published`.",
+            "2": "Jika konten tampil tidak sesuai, sederhanakan format teks.",
+            "3": "Jika edit/simpan gagal, refresh lalu ulangi pada koneksi stabil."
+          },
+          "faq": {
+            "0": {
+              "q": "Siapa yang dapat mengelola pengumuman?",
+              "a": "Admin dan Moderator dapat membuat/mengedit pengumuman."
+            },
+            "1": {
+              "q": "Apakah semua format gambar bisa diunggah?",
+              "a": "Gunakan format gambar web yang diizinkan: JPEG, PNG, GIF, WebP."
+            },
+            "2": {
+              "q": "Bisakah pengumuman disimpan privat dulu?",
+              "a": "Bisa, simpan sebagai draft (belum publish) sampai siap."
+            },
+            "3": {
+              "q": "Bagaimana jika ada typo di pengumuman yang sudah publish?",
+              "a": "Edit konten pengumuman lalu simpan; perubahan berlaku langsung."
+            }
+          }
+        },
+        "international-students-management": {
+          "title": "Kelola mahasiswa internasional",
+          "summary": "Pantau data mobilitas mahasiswa internasional, dokumen, dan status untuk monitoring internal.",
+          "visibility": "Terlihat untuk Admin dan Moderator",
+          "prerequisites": {
+            "0": "Siapkan identitas mahasiswa dan metadata mobilitas.",
+            "1": "Pastikan file dokumen terkait lengkap dan valid.",
+            "2": "Pastikan akses peran untuk operasi create/edit.",
+            "3": "Gunakan penamaan dan update status yang konsisten."
+          },
+          "steps": {
+            "0": "Buka Dashboard → International Students.",
+            "1": "Buat data baru atau buka detail mahasiswa.",
+            "2": "Perbarui profil/status dan unggah dokumen yang diperlukan.",
+            "3": "Simpan perubahan dan verifikasi pada daftar/detail."
+          },
+          "tips": {
+            "0": "Gunakan penamaan dokumen yang jelas agar review lebih cepat.",
+            "1": "Perbarui status segera setelah ada bukti terbaru.",
+            "2": "Gunakan filter untuk memantau data aktif/belum lengkap.",
+            "3": "Koordinasi dengan admin jika ada batasan akses peran."
+          },
+          "troubleshooting": {
+            "0": "Jika simpan gagal, cek field wajib dan validitas tanggal.",
+            "1": "Jika upload dokumen gagal, cek tipe file dan ukuran.",
+            "2": "Jika daftar kosong, reset state pencarian/filter.",
+            "3": "Jika detail page terblokir, cek izin peran."
+          },
+          "faq": {
+            "0": {
+              "q": "Siapa yang dapat menambah data mahasiswa internasional?",
+              "a": "Admin dan Moderator dapat mengelola sesuai izin rute."
+            },
+            "1": {
+              "q": "Apakah Internal Viewer dapat mengedit data mahasiswa?",
+              "a": "Akses Internal Viewer umumnya fokus baca sesuai kebijakan peran."
+            },
+            "2": {
+              "q": "Bagaimana melacak dokumen yang belum lengkap?",
+              "a": "Gunakan halaman detail dan indikator status/dokumen untuk melihat kekurangan."
+            },
+            "3": {
+              "q": "Bagaimana jika metadata dokumen yang diunggah salah?",
+              "a": "Unggah ulang atau perbarui metadata lalu simpan perubahan."
+            }
+          }
+        },
+        "reports-and-exports": {
+          "title": "Gunakan laporan dan ekspor CSV",
+          "summary": "Baca metrik internal dan ekspor CSV terstruktur untuk akreditasi dan review.",
+          "visibility": "Terlihat untuk Admin, Moderator, dan Internal Viewer",
+          "prerequisites": {
+            "0": "Buka halaman Laporan dengan akses peran internal yang benar.",
+            "1": "Pastikan filter dan jendela berakhir sudah sesuai sebelum analisis/ekspor.",
+            "2": "Perhatikan konteks locale/tanggal saat interpretasi data.",
+            "3": "Pastikan cakupan data sesuai kebutuhan penerima laporan."
+          },
+          "steps": {
+            "0": "Buka Dashboard → Reports.",
+            "1": "Tinjau tabel ringkasan negara/fakultas/tahun/kategori.",
+            "2": "Atur jendela berakhir (30/90/180/365 hari).",
+            "3": "Unduh CSV yang dibutuhkan dan validasi isi file."
+          },
+          "tips": {
+            "0": "Selalu catat timestamp ekspor saat membagikan laporan.",
+            "1": "Gunakan jendela berakhir yang konsisten saat membandingkan periode.",
+            "2": "Cocokkan total penting dengan kartu ringkasan dashboard.",
+            "3": "Simpan arsip snapshot CSV untuk jejak audit."
+          },
+          "troubleshooting": {
+            "0": "Jika unduhan CSV gagal, ulangi dan cek sesi/auth.",
+            "1": "Jika angka terasa tidak sesuai, cek filter aktif dan cakupan soft-delete.",
+            "2": "Jika tabel kosong, cek ketersediaan data pada jendela yang dipilih.",
+            "3": "Jika akses ditolak, minta Admin cek penetapan peran."
+          },
+          "faq": {
+            "0": {
+              "q": "Siapa yang dapat mengakses halaman Laporan?",
+              "a": "Peran internal (Admin, Moderator, Internal Viewer) dapat mengakses laporan."
+            },
+            "1": {
+              "q": "Apakah Requestor dapat mengunduh laporan?",
+              "a": "Tidak. Laporan dibatasi untuk peran internal."
+            },
+            "2": {
+              "q": "Ekspor CSV apa saja yang tersedia?",
+              "a": "CSV kerja sama dan CSV mahasiswa internasional dari aksi laporan."
+            },
+            "3": {
+              "q": "Bagaimana membandingkan metrik expiring antar waktu?",
+              "a": "Gunakan ukuran jendela yang sama di setiap ekspor agar perbandingan konsisten."
+            }
+          }
+        },
+        "requestor-submission-rules": {
+          "title": "Aturan submit Requestor (Mahasiswa/Requestor)",
+          "summary": "Panduan submit untuk requestor/mahasiswa, terutama batasan tipe dokumen.",
+          "visibility": "Terlihat untuk semua pengguna yang sudah masuk",
+          "prerequisites": {
+            "0": "Gunakan akun UTDI yang valid dengan akses requestor.",
+            "1": "Siapkan konteks kerja sama dan data mitra terlebih dahulu.",
+            "2": "Siapkan hanya tipe dokumen yang diterima untuk submit.",
+            "3": "Cek tanggal dan detail aktivitas sebelum submit final."
+          },
+          "steps": {
+            "0": "Buka Dashboard → Partnerships → Add submission.",
+            "1": "Isi field wajib secara akurat dan lampirkan bukti.",
+            "2": "Submit hanya dokumen MoA, MoU, atau IA.",
+            "3": "Pantau status pengajuan dari daftar/detail requestor."
+          },
+          "tips": {
+            "0": "Gunakan nama aktivitas yang jelas dan data mitra lengkap.",
+            "1": "Periksa kembali tanggal mulai/selesai sebelum submit.",
+            "2": "Jangan unggah tipe dokumen yang tidak didukung untuk flow requestor/mahasiswa.",
+            "3": "Susun file sumber dengan rapi untuk edit/re-submit."
+          },
+          "troubleshooting": {
+            "0": "Jika submit gagal, cek error validasi per field.",
+            "1": "Jika tipe dokumen ditolak, ganti ke MoA, MoU, atau IA.",
+            "2": "Jika status tidak jelas, refresh dan cek detail terbaru.",
+            "3": "Jika akses berubah tiba-tiba, minta Admin verifikasi peran."
+          },
+          "faq": {
+            "0": {
+              "q": "Dokumen apa yang boleh disubmit requestor/mahasiswa?",
+              "a": "Hanya dokumen MoA, MoU, atau IA yang diizinkan pada alur submit requestor/mahasiswa."
+            },
+            "1": {
+              "q": "Bolehkah requestor submit supporting atau tipe dokumen lain?",
+              "a": "Tidak. Tipe dokumen lain tidak diizinkan pada flow ini untuk pengguna requestor/mahasiswa."
+            },
+            "2": {
+              "q": "Apakah requestor bisa menyetujui pengajuan sendiri?",
+              "a": "Tidak. Persetujuan/review mengikuti alur kerja peran internal."
+            },
+            "3": {
+              "q": "Apa yang perlu dilakukan requestor setelah submit?",
+              "a": "Pantau status di dashboard dan respons cepat jika reviewer internal meminta perbaikan."
+            }
+          }
+        }
+      }
+    },
     "logs": {
       "title": "Log aktivitas",
       "description": "Permintaan dan tindakan terbaru pada dashboard (hanya baca).",
@@ -825,4 +1207,3 @@
     }
   }
 }
-

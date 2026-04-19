@@ -134,6 +134,16 @@ services:
     networks:
       - oia-network
 
+  redis:
+    image: docker.io/library/redis:7-alpine
+    environment:
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    command: >
+      sh -c 'exec redis-server --requirepass "${REDIS_PASSWORD}" --maxmemory 512mb --maxmemory-policy noeviction'
+    restart: unless-stopped
+    networks:
+      - oia-network
+
 volumes:
   db_data:
   storage_data:

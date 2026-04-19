@@ -11,6 +11,8 @@ import {
 import { Typography } from "@/components/ui/typography"
 import { Link } from "@/i18n/navigation"
 import { cn } from "@/lib/utils"
+import { DashboardCategoryDonut } from "./dashboard-category-donut"
+import { DashboardWorldMap } from "./dashboard-world-map"
 
 type BreakdownItem = {
   label: string
@@ -38,6 +40,17 @@ type AdminDashboardChartsProps = {
   }>
 }
 
+const CATEGORY_COLORS = [
+  "#16a34a",
+  "#0ea5e9",
+  "#7c3aed",
+  "#f59e0b",
+  "#ef4444",
+  "#06b6d4",
+  "#84cc16",
+  "#ec4899",
+]
+
 export function AdminDashboardCharts({
   countryBreakdown,
   activityCategoryBreakdown,
@@ -48,12 +61,12 @@ export function AdminDashboardCharts({
   const categoryTotal =
     activityCategoryBreakdown.reduce((sum, item) => sum + item.count, 0) || 1
   const topCountries = countryBreakdown.slice(0, 6)
-  const topCategories = activityCategoryBreakdown.slice(0, 6)
+  const topCategories = activityCategoryBreakdown.slice(0, 8)
   const topExpiring = expiringPartnerships.slice(0, 5)
 
   return (
-    <section className="grid gap-4 xl:grid-cols-3">
-      <div className="rounded-xl border bg-card p-4 xl:col-span-2">
+    <section className="space-y-4">
+      <div className="rounded-xl border bg-card p-4">
         <div className="flex items-center justify-between gap-2">
           <Typography variant="large" className="flex items-center gap-2">
             <MapIcon className="size-4" />
@@ -64,44 +77,48 @@ export function AdminDashboardCharts({
           </span>
         </div>
 
-        <div className="mt-4 space-y-3">
-          {topCountries.length > 0 ? (
-            topCountries.map((item, index) => {
-              const percent = Math.max(
-                4,
-                Math.round((item.count / countryTotal) * 100),
-              )
+        <div className="mt-4 space-y-4">
+          <DashboardWorldMap countryBreakdown={countryBreakdown} />
 
-              return (
-                <div key={item.label} className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="flex items-center gap-2 font-medium">
-                      <span className="text-xs text-muted-foreground">#{index + 1}</span>
-                      {item.label}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      {item.count.toLocaleString()} • {percent}%
-                    </span>
+          <div className="grid gap-3 md:grid-cols-2">
+            {topCountries.length > 0 ? (
+              topCountries.map((item, index) => {
+                const percent = Math.max(
+                  4,
+                  Math.round((item.count / countryTotal) * 100),
+                )
+
+                return (
+                  <div key={item.label} className="rounded-md border bg-muted/20 p-3">
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                      <span className="flex items-center gap-2 font-medium">
+                        <span className="text-xs text-muted-foreground">#{index + 1}</span>
+                        {item.label}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        {item.count.toLocaleString()} • {percent}%
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2 rounded-full bg-muted">
+                      <div
+                        className={cn(
+                          "h-2 rounded-full bg-primary",
+                          index === 1 && "bg-primary/80",
+                          index === 2 && "bg-primary/70",
+                          index > 2 && "bg-primary/60",
+                        )}
+                        style={{ width: `${percent}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="h-2 rounded-full bg-muted">
-                    <div
-                      className={cn(
-                        "h-2 rounded-full bg-primary",
-                        index === 1 && "bg-primary/80",
-                        index === 2 && "bg-primary/70",
-                        index > 2 && "bg-primary/60",
-                      )}
-                      style={{ width: `${percent}%` }}
-                    />
-                  </div>
-                </div>
-              )
-            })
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              No country data available yet.
-            </p>
-          )}
+                )
+              })
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                No country data available yet.
+              </p>
+            )}
+          </div>
         </div>
       </div>
 
@@ -116,36 +133,43 @@ export function AdminDashboardCharts({
           </span>
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="mt-4 grid gap-4 lg:grid-cols-[280px_1fr]">
           {topCategories.length > 0 ? (
-            topCategories.map((item, index) => {
-              const percent = Math.max(
-                4,
-                Math.round((item.count / categoryTotal) * 100),
-              )
+            <>
+              <DashboardCategoryDonut
+                items={topCategories}
+                total={categoryTotal}
+                colors={CATEGORY_COLORS}
+              />
 
-              return (
-                <div key={item.label} className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-3 text-sm">
-                    <span className="font-medium">{item.label}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {item.count.toLocaleString()} • {percent}%
-                    </span>
-                  </div>
-                  <div className="h-2 rounded-full bg-muted">
+              <div className="space-y-2">
+                {topCategories.map((item, index) => {
+                  const percent = Math.max(
+                    1,
+                    Math.round((item.count / categoryTotal) * 100),
+                  )
+                  const color = CATEGORY_COLORS[index % CATEGORY_COLORS.length]
+
+                  return (
                     <div
-                      className={cn(
-                        "h-2 rounded-full bg-status-success-foreground/80",
-                        index === 1 && "bg-status-success-foreground/70",
-                        index === 2 && "bg-status-success-foreground/60",
-                        index > 2 && "bg-status-success-foreground/50",
-                      )}
-                      style={{ width: `${percent}%` }}
-                    />
-                  </div>
-                </div>
-              )
-            })
+                      key={item.label}
+                      className="flex items-center justify-between gap-3 rounded-md border bg-muted/20 px-3 py-2"
+                    >
+                      <span className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                        <span
+                          className="size-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: color }}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+                      <span className="shrink-0 text-xs text-muted-foreground">
+                        {item.count.toLocaleString()} • {percent}%
+                      </span>
+                    </div>
+                  )
+                })}
+              </div>
+            </>
           ) : (
             <p className="text-sm text-muted-foreground">
               No activity categories recorded yet.
@@ -154,7 +178,7 @@ export function AdminDashboardCharts({
         </div>
       </div>
 
-      <div className="rounded-xl border bg-card p-4 xl:col-span-3">
+      <div className="rounded-xl border bg-card p-4">
         <div className="flex items-center justify-between gap-2">
           <Typography variant="large" className="flex items-center gap-2">
             <BarChart2Icon className="size-4" />

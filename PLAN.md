@@ -97,7 +97,7 @@ Tick work off in PRs; adjust ordering here when scope changes.
 
 ### P2.3 Integrations & migration (§5.5)
 
-**Deliver:** SIAKAD or other integrations, **bulk import** of legacy MoU/partner data, deployment policy—**only when** stakeholders prioritize; track as separate epics.
+**Deliver:** SIAKAD or other integrations, legacy MoU/partner data migration workflow, deployment policy—**only when** stakeholders prioritize; track as separate epics.
 
 ---
 

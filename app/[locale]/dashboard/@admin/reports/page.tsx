@@ -225,7 +225,7 @@ export default async function DashboardReportsPage({
           <TableBody>
             {expiring.map((row) => (
               <TableRow key={row.id}>
-                <TableCell className="max-w-[200px] truncate">
+                <TableCell className="max-w-50 truncate">
                   {row.activityName}
                 </TableCell>
                 <TableCell>{row.partnerName}</TableCell>

@@ -75,6 +75,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
     matcher: [
         '/api/:path*',
-        '/((?!api|_next/static|_next/image|images/|.*\\.png$).*)',
+        '/((?!api|_next/static|_next/image|images/|favicon.ico|robots.txt|sitemap.xml|.*\\..*).*)',
     ], // Specify the routes the middleware applies to
 };

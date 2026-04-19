@@ -12,7 +12,6 @@
       "ngo": "NGO"
     }
   },
-
   "navbar": {
     "home": "Home",
     "partners": "Partners",
@@ -183,7 +182,6 @@
       "valid_until": "Valid until"
     }
   },
-
   "footer": {
     "contact_us": "Contact Us",
     "address": "123 Digital Innovation Road, Tech City, Indonesia",
@@ -552,6 +550,389 @@
       "col_partner": "Partner",
       "col_ends": "Ends",
       "col_status": "Status"
+    },
+    "help": {
+      "title": "Help Center",
+      "description": "Find FAQ and step-by-step guides for your role. Content is filtered by your access level.",
+      "search_placeholder": "Search FAQ in this guide...",
+      "faq_description": "Frequently asked questions and practical answers for this guide.",
+      "no_faq_result": "No FAQ items match your search.",
+      "requestor_doc_rule_title": "Requestor submission rule (Student/Requestor)",
+      "requestor_doc_rule_description": "When submitting partnership documents as a student/requestor, only submit MoA, MoU, or IA. Do not submit other document types.",
+      "detailed_guides_description": "Open feature-specific guides for deeper operational steps.",
+      "role_badge": {
+        "Admin": "Role: Admin",
+        "Moderator": "Role: Moderator",
+        "InternalViewer": "Role: Internal Viewer",
+        "Requestor": "Role: Requestor"
+      },
+      "section_titles": {
+        "getting_started": "Getting Started",
+        "workflows": "Workflows",
+        "troubleshooting": "Troubleshooting",
+        "faq": "FAQ",
+        "detailed_guides": "Detailed Feature Guides"
+      },
+      "detail_section_titles": {
+        "prerequisites": "Prerequisites",
+        "steps": "Step-by-step",
+        "tips": "Best Practices",
+        "troubleshooting": "Troubleshooting",
+        "faq": "FAQ",
+        "examples": "Examples"
+      },
+      "guides": {
+        "general": {
+          "title": "General Guide",
+          "visibility": "Visible to all signed-in users",
+          "getting_started": {
+            "0": "Use the sidebar to access modules: Reports, Partners, Partnerships, and other role-specific pages.",
+            "1": "Use global search/filter fields in lists to quickly find records.",
+            "2": "Open detail pages from list cards or rows before editing any data.",
+            "3": "Watch status badges to understand current partnership/document progress."
+          },
+          "workflows": {
+            "0": "Create data from Add pages, then verify in list and detail views.",
+            "1": "Update records from Edit pages and confirm success alerts.",
+            "2": "Use Reports export buttons to download CSV snapshots.",
+            "3": "Check timestamps and status history before follow-up actions."
+          },
+          "troubleshooting": {
+            "0": "If a page is blocked, verify your role and route permissions.",
+            "1": "If data looks outdated, refresh and re-check active filters.",
+            "2": "If upload fails, verify file type/size and retry stable network.",
+            "3": "If an action fails repeatedly, capture the message and contact admin."
+          },
+          "faq": {
+            "0": {
+              "q": "Why can’t I access some dashboard menus?",
+              "a": "Menus are role-based. If your account role is not allowed for a module, the menu is hidden and route access is denied."
+            },
+            "1": {
+              "q": "How do I find a specific partner or partnership quickly?",
+              "a": "Use search + filters on list pages. Combine status/category/country filters to narrow results faster."
+            },
+            "2": {
+              "q": "Can I export data for reporting?",
+              "a": "Yes. Open Reports and use CSV export buttons. Access depends on your role."
+            },
+            "3": {
+              "q": "What should I do when a form submission fails?",
+              "a": "Review validation messages, confirm required fields, and retry. If it still fails, report the error text to admin."
+            }
+          }
+        },
+        "admin": {
+          "title": "Admin Guide",
+          "visibility": "Visible to Admin only",
+          "getting_started": {
+            "0": "Review dashboard overview cards and charts for system health.",
+            "1": "Use Users page to assign roles and maintain correct access.",
+            "2": "Use Logs page to monitor key activity and cleanup old logs.",
+            "3": "Validate reports and exports before sharing externally."
+          },
+          "workflows": {
+            "0": "Approve/review sensitive requests and ensure policy compliance.",
+            "1": "Maintain announcements and verify public-facing content quality.",
+            "2": "Oversee data hygiene: status consistency, duplicates, incomplete records.",
+            "3": "Coordinate with moderator/requestor on pending workflows."
+          },
+          "troubleshooting": {
+            "0": "If role updates seem delayed, refresh session or re-login.",
+            "1": "If logs are noisy, apply search and clean up stale entries.",
+            "2": "If exports fail, verify date window, filters, and network connection before retrying.",
+            "3": "If unauthorized screens appear for internal users, verify role-route mapping."
+          },
+          "faq": {
+            "0": {
+              "q": "Who can manage user roles?",
+              "a": "Only Admin can access user management and change role assignments."
+            },
+            "1": {
+              "q": "How do I audit recent actions?",
+              "a": "Open Logs, filter by action/path/severity, then review time and actor details."
+            },
+            "2": {
+              "q": "What should I do when export data looks incomplete?",
+              "a": "Recheck active filters and date range, then rerun export after refreshing the reports page."
+            },
+            "3": {
+              "q": "Can Admin see all role-specific help guides?",
+              "a": "Yes. Admin can see Admin, Moderator, and Internal Viewer guides."
+            }
+          }
+        },
+        "moderator": {
+          "title": "Moderator Guide",
+          "visibility": "Visible to Admin and Moderator",
+          "getting_started": {
+            "0": "Focus on operational review: partnerships, activities, and announcements.",
+            "1": "Use report summaries to identify expiring and pending items.",
+            "2": "Coordinate with requestors to complete missing data quickly.",
+            "3": "Escalate role/access issues to Admin when required."
+          },
+          "workflows": {
+            "0": "Review submissions and update statuses according to current evidence.",
+            "1": "Edit announcements and keep publication information accurate.",
+            "2": "Track expiring partnerships and trigger follow-up communications.",
+            "3": "Verify uploaded documents before downstream approval steps."
+          },
+          "troubleshooting": {
+            "0": "If status transitions are blocked, verify role and record state.",
+            "1": "If filters hide expected items, reset filters and search again.",
+            "2": "If files cannot be previewed, confirm upload completeness and permissions.",
+            "3": "If public content is stale, confirm publish flags and latest edits."
+          },
+          "faq": {
+            "0": {
+              "q": "Can Moderator manage users?",
+              "a": "No. User role management is Admin-only."
+            },
+            "1": {
+              "q": "Can Moderator access Help content for Internal Viewer?",
+              "a": "Yes. Moderator can access Internal Viewer guide in Help."
+            },
+            "2": {
+              "q": "How should moderator handle incomplete partnership data?",
+              "a": "Mark issues clearly, request corrections, and revisit after updates are submitted."
+            },
+            "3": {
+              "q": "Where do I monitor near-expiring partnerships?",
+              "a": "Use Reports and the expiring window selector to focus upcoming expirations."
+            }
+          }
+        },
+        "internal_viewer": {
+          "title": "Internal Viewer Guide",
+          "visibility": "Visible to Admin, Moderator, and Internal Viewer",
+          "getting_started": {
+            "0": "Use dashboard lists and reports for read-focused monitoring tasks.",
+            "1": "Open details to validate partner, document, and timeline context.",
+            "2": "Use report exports as reference material for internal review.",
+            "3": "Share findings with Moderator/Admin for action requests."
+          },
+          "workflows": {
+            "0": "Review partner and partnership records for completeness.",
+            "1": "Check activity category and status distribution in reports.",
+            "2": "Track expiring records and communicate to action owners.",
+            "3": "Use Help FAQ to resolve common usage blockers quickly."
+          },
+          "troubleshooting": {
+            "0": "If data appears missing, verify selected filters and pagination.",
+            "1": "If CSV export is unavailable, verify route-level permission with admin.",
+            "2": "If record details differ from expectation, compare last updated timestamps.",
+            "3": "If navigation items changed, your role may have been updated."
+          },
+          "faq": {
+            "0": {
+              "q": "Can Internal Viewer modify data?",
+              "a": "Internal Viewer is primarily read-focused. Mutation access depends on route permissions and role policies."
+            },
+            "1": {
+              "q": "Can Internal Viewer see Moderator or Admin guides?",
+              "a": "No. Internal Viewer can only see General and Internal Viewer guides."
+            },
+            "2": {
+              "q": "How do I report data inconsistencies?",
+              "a": "Document the record link, issue details, and expected value, then send to Moderator/Admin."
+            },
+            "3": {
+              "q": "What is the quickest way to review expiring partnerships?",
+              "a": "Open Reports, set expiring window, and inspect the expiring table summary."
+            }
+          }
+        }
+      },
+      "feature_guides": {
+        "announcements-management": {
+          "title": "Create and manage announcements",
+          "summary": "Publish, edit, and maintain public announcements with optional cover image.",
+          "visibility": "Visible to Admin and Moderator",
+          "prerequisites": {
+            "0": "Prepare clear title, category, and concise body content.",
+            "1": "Optional: prepare cover image (JPEG/PNG/GIF/WebP).",
+            "2": "Confirm publish state (draft vs published).",
+            "3": "Ensure content is relevant for public portal visibility."
+          },
+          "steps": {
+            "0": "Open Dashboard → Announcements.",
+            "1": "Create new announcement and complete fields.",
+            "2": "Upload optional cover image and verify preview/content.",
+            "3": "Publish or save as draft, then verify on list/public page."
+          },
+          "tips": {
+            "0": "Use category consistently for easier filtering.",
+            "1": "Keep first paragraph informative for list preview.",
+            "2": "Review spelling and links before publishing.",
+            "3": "Use edit history practice with clear update notes internally."
+          },
+          "troubleshooting": {
+            "0": "If image upload fails, verify type/size and retry.",
+            "1": "If announcement not visible publicly, check `published` state.",
+            "2": "If content renders unexpectedly, simplify formatting.",
+            "3": "If edit/save fails, refresh and retry with stable connection."
+          },
+          "faq": {
+            "0": {
+              "q": "Who can manage announcements?",
+              "a": "Admin and Moderator can create/edit announcements."
+            },
+            "1": {
+              "q": "Can I upload any image format?",
+              "a": "Use allowed web image formats only: JPEG, PNG, GIF, WebP."
+            },
+            "2": {
+              "q": "Can I keep an announcement private?",
+              "a": "Yes, keep it unpublished (draft) until ready."
+            },
+            "3": {
+              "q": "How do I correct a published typo?",
+              "a": "Edit announcement content and save; updates apply immediately."
+            }
+          }
+        },
+        "international-students-management": {
+          "title": "Manage international students",
+          "summary": "Track student mobility records, documents, and statuses for internal monitoring.",
+          "visibility": "Visible to Admin and Moderator",
+          "prerequisites": {
+            "0": "Prepare student identity and mobility-related metadata.",
+            "1": "Ensure related document files are complete and valid.",
+            "2": "Confirm role access for create/edit operations.",
+            "3": "Use consistent naming and status updates."
+          },
+          "steps": {
+            "0": "Open Dashboard → International Students.",
+            "1": "Create or open a student detail record.",
+            "2": "Update profile/status and upload required documents.",
+            "3": "Save updates and verify record in list/detail view."
+          },
+          "tips": {
+            "0": "Keep document naming clear for faster review.",
+            "1": "Update status promptly after receiving new evidence.",
+            "2": "Use filters to monitor active/incomplete records.",
+            "3": "Coordinate with admin for role/access constraints."
+          },
+          "troubleshooting": {
+            "0": "If save fails, verify mandatory fields and date validity.",
+            "1": "If document upload fails, check allowed file types and size.",
+            "2": "If list appears empty, reset search/filter states.",
+            "3": "If detail page is blocked, verify role permission."
+          },
+          "faq": {
+            "0": {
+              "q": "Who can add international student records?",
+              "a": "Admin and Moderator can perform management tasks based on route permissions."
+            },
+            "1": {
+              "q": "Can Internal Viewer edit student records?",
+              "a": "Internal Viewer access is read-focused according to role policy."
+            },
+            "2": {
+              "q": "How do I track incomplete documents?",
+              "a": "Use detail pages and status/document indicators to identify gaps."
+            },
+            "3": {
+              "q": "What if uploaded document metadata is wrong?",
+              "a": "Re-upload or update metadata fields and save changes."
+            }
+          }
+        },
+        "reports-and-exports": {
+          "title": "Use reports and CSV exports",
+          "summary": "Read internal metrics and export structured CSV files for accreditation and review.",
+          "visibility": "Visible to Admin, Moderator, and Internal Viewer",
+          "prerequisites": {
+            "0": "Open Reports page with proper internal-role access.",
+            "1": "Confirm selected filters and expiring window before reading/export.",
+            "2": "Verify locale/date context for interpretation.",
+            "3": "Ensure intended data scope matches recipient needs."
+          },
+          "steps": {
+            "0": "Open Dashboard → Reports.",
+            "1": "Review country/faculty/year/category breakdown tables.",
+            "2": "Adjust expiring window (30/90/180/365 days).",
+            "3": "Download required CSV and validate file contents."
+          },
+          "tips": {
+            "0": "Always mention export timestamp in shared reports.",
+            "1": "Use consistent expiring window when comparing periods.",
+            "2": "Cross-check key totals with dashboard cards.",
+            "3": "Keep archived CSV snapshots for audit trails."
+          },
+          "troubleshooting": {
+            "0": "If CSV download fails, retry and verify session/auth state.",
+            "1": "If counts seem off, check active filters and soft-delete scope.",
+            "2": "If table is empty, verify data availability for selected window.",
+            "3": "If access denied, ask Admin to confirm role assignment."
+          },
+          "faq": {
+            "0": {
+              "q": "Who can access Reports page?",
+              "a": "Internal roles (Admin, Moderator, Internal Viewer) can access reports."
+            },
+            "1": {
+              "q": "Can Requestor download reports?",
+              "a": "No. Reports are restricted to internal roles."
+            },
+            "2": {
+              "q": "Which CSV exports are available?",
+              "a": "Partnerships CSV and International Students CSV from reports actions."
+            },
+            "3": {
+              "q": "How should I compare expiring metrics over time?",
+              "a": "Use the same window size across exports to keep comparisons consistent."
+            }
+          }
+        },
+        "requestor-submission-rules": {
+          "title": "Requestor submission rules (Student/Requestor)",
+          "summary": "Guidelines for requestor/student submissions, especially document-type limits.",
+          "visibility": "Visible to all signed-in users",
+          "prerequisites": {
+            "0": "Use valid UTDI account and ensure requestor access.",
+            "1": "Prepare partnership context and partner details first.",
+            "2": "Prepare only accepted document types for submission.",
+            "3": "Review dates and activity details before final submit."
+          },
+          "steps": {
+            "0": "Open Dashboard → Partnerships → Add submission.",
+            "1": "Fill required fields accurately and attach evidence.",
+            "2": "Submit only MoA, MoU, or IA documents.",
+            "3": "Track submission status from requestor lists/detail pages."
+          },
+          "tips": {
+            "0": "Use clear activity names and complete partner information.",
+            "1": "Double-check start/end dates before submit.",
+            "2": "Do not upload unsupported document types as requestor/student.",
+            "3": "Keep your source files organized for edits/re-submission."
+          },
+          "troubleshooting": {
+            "0": "If submit fails, review field-level validation errors.",
+            "1": "If document type is rejected, switch to MoA, MoU, or IA.",
+            "2": "If status is unclear, refresh and check latest detail page.",
+            "3": "If access changes unexpectedly, ask Admin to verify role."
+          },
+          "faq": {
+            "0": {
+              "q": "Which documents can requestor/student submit?",
+              "a": "Only MoA, MoU, or IA documents are allowed for requestor/student submission flow."
+            },
+            "1": {
+              "q": "Can requestor submit supporting or other document types?",
+              "a": "No. Other document types are not allowed in this flow for requestor/student users."
+            },
+            "2": {
+              "q": "Can requestor approve their own submissions?",
+              "a": "No. Approval/review depends on internal workflow roles."
+            },
+            "3": {
+              "q": "What should requestor do after submission?",
+              "a": "Monitor status in dashboard and respond quickly when internal reviewers request changes."
+            }
+          }
+        }
+      }
     },
     "logs": {
       "title": "Activity logs",

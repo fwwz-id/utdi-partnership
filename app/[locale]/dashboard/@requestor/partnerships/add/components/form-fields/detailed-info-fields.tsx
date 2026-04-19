@@ -32,8 +32,11 @@ import {
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 
+import { PartnershipActivityCategory } from "@/prisma/generated/enums";
+
 import {
   FACULTIES,
+  PARTNERSHIP_ACTIVITY_CATEGORY_LABELS,
   useMouSubmissionForm,
 } from "../../hooks/usePartnershipForm";
 import {
@@ -138,6 +141,44 @@ const DetailedInfoFields = ({ step }: DefaultFormFieldsProps) => {
                       {...field}
                       placeholder="e.g Research Paper, Joint Publication, Internship Report"
                     />
+                  </FormControl>
+                  {fieldState.error && (
+                    <FormMessage>{fieldState.error.message}</FormMessage>
+                  )}
+                </FormItem>
+              )}
+            />
+          </FieldGroup>
+          <FieldGroup className="md:flex-row">
+            <FormField
+              control={form.control}
+              name="activityCategory"
+              render={({ field, fieldState }) => (
+                <FormItem className="flex-1">
+                  <FormLabel>Activity category (optional)</FormLabel>
+                  <FormControl>
+                    <Select
+                      value={field.value ? field.value : "__none__"}
+                      onValueChange={(v) =>
+                        field.onChange(v === "__none__" ? "" : v)
+                      }
+                    >
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Not specified" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__none__">Not specified</SelectItem>
+                        {(
+                          Object.values(
+                            PartnershipActivityCategory,
+                          ) as PartnershipActivityCategory[]
+                        ).map((c) => (
+                          <SelectItem key={c} value={c}>
+                            {PARTNERSHIP_ACTIVITY_CATEGORY_LABELS[c]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </FormControl>
                   {fieldState.error && (
                     <FormMessage>{fieldState.error.message}</FormMessage>

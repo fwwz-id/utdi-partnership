@@ -7,6 +7,7 @@ import { Form } from "@/components/ui/form";
 import { AlertCircleIcon, BadgeCheckIcon } from "lucide-react";
 
 import { usePartnershipForm } from "../hooks/usePartnershipForm";
+import type { PartnershipSubmissionFormSchema } from "../hooks/usePartnershipForm";
 
 export type DefaultFormFieldsProps = {
   children?: ReactNode;
@@ -15,10 +16,17 @@ export type DefaultFormFieldsProps = {
 
 export function PartnershipSubmissionForm({
   children,
+  options,
 }: {
   children: ReactNode;
+  options?: {
+    initialValues?: Partial<PartnershipSubmissionFormSchema>
+    onSubmitAction?: (data: PartnershipSubmissionFormSchema) => Promise<unknown>
+    successMessage?: string
+    redirectTo?: string
+  }
 }) {
-  const { form, handleSubmit, errors, successMessage } = usePartnershipForm();
+  const { form, handleSubmit, errors, successMessage } = usePartnershipForm(options);
 
   return (
     <Form {...form}>

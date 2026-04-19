@@ -23,6 +23,7 @@ import { DocumentsTab } from "../../../components/partnerships/detail/documents-
 import { ActivitiesTab } from "../../../components/partnerships/detail/activities-tab"
 import { TimelineTab } from "../../../components/partnerships/detail/timeline-tab"
 import { getSessionServer } from "@/lib/auth/server"
+import { PartnershipWorkflowActions } from "../../../components/partnerships/detail/partnership-workflow-actions"
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -121,11 +122,19 @@ export default async function RequestorPartnershipDetailsPage({
               <DownloadIcon className="mr-2 h-4 w-4" />
               {t("download_pdf")}
             </Button>
-            <Button className="w-full sm:w-auto">
-              <PencilIcon className="mr-2 h-4 w-4" />
-              {t("edit_partnership")}
+            <Button className="w-full sm:w-auto" asChild>
+              <Link href={`/dashboard/partnerships/${slug}/edit`}>
+                <PencilIcon className="mr-2 h-4 w-4" />
+                {t("workflow.request_edit")}
+              </Link>
             </Button>
           </div>
+          <PartnershipWorkflowActions
+            slug={slug}
+            status={partnership.status}
+            editRequestStatus={partnership.editRequestStatus}
+            userRole={userRole}
+          />
         </div>
       </div>
 

@@ -1,6 +1,5 @@
-import { config } from "dotenv"
+import { loadTestEnv } from "@/lib/load-test-env"
 
-// Load test environment before any test runs
-config({ path: ".env.test", override: true })
+loadTestEnv()
 
 

@@ -2,6 +2,7 @@ import { PartnershipCard } from "./partnership-card";
 import {
   DocumentStatus,
   DocumentType,
+  PartnershipEditRequestStatus,
   PartnershipStatus,
 } from "@/prisma/generated/enums";
 
@@ -11,6 +12,7 @@ type Partnership = {
   activityName: string;
   endedAt: Date;
   status: PartnershipStatus;
+  editRequestStatus: PartnershipEditRequestStatus;
   partner: {
     name: string;
     country: string;

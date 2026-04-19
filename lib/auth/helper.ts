@@ -20,11 +20,13 @@ export const ROLE_ROUTES: Record<string, UserRole[]> = {
     '/:locale/dashboard/mou': ACCESSIBLE_BY.ALL,
     '/:locale/dashboard/activities': ACCESSIBLE_BY.INTERNAL,
     '/:locale/dashboard/international-students': ACCESSIBLE_BY.INTERNAL,
+    '/:locale/dashboard/international-students/add': ACCESSIBLE_BY.ADMIN_MODERATOR,
+    '/:locale/dashboard/international-students/[id]': ACCESSIBLE_BY.INTERNAL,
     '/:locale/dashboard/announcements': ACCESSIBLE_BY.ADMIN_MODERATOR,
     '/:locale/dashboard/announcements/add': ACCESSIBLE_BY.ADMIN_MODERATOR,
     '/:locale/dashboard/announcements/[id]': ACCESSIBLE_BY.ADMIN_MODERATOR,
     '/:locale/dashboard/announcements/[id]/edit': ACCESSIBLE_BY.ADMIN_MODERATOR,
-    '/:locale/dashboard/users': ACCESSIBLE_BY.ADMIN_MODERATOR,
+    '/:locale/dashboard/users': ACCESSIBLE_BY.ADMIN_ONLY,
     '/:locale/dashboard/logs': ACCESSIBLE_BY.ALL,
 };
 
@@ -48,7 +50,11 @@ export function matchesRoute(requestPath: string, routePattern: string): boolean
         if (patternParts.length !== pathParts.length) return false;
 
         return patternParts.every((part, i) => {
-            return part.startsWith(':') || part === pathParts[i];
+            return (
+                part.startsWith(':') ||
+                (part.startsWith('[') && part.endsWith(']')) ||
+                part === pathParts[i]
+            );
         });
     }
 

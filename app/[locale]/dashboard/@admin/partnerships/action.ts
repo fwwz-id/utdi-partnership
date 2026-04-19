@@ -2,12 +2,25 @@
 
 import { prisma } from "@/prisma/client";
 import { Prisma } from "@/prisma/generated/client";
-import { DocumentStatus, PartnershipStatus } from "@/prisma/generated/enums";
+import {
+  DocumentStatus,
+  DocumentType,
+  PartnershipEditRequestStatus,
+  PartnershipStatus,
+} from "@/prisma/generated/enums";
 
 export type GetPartnershipsParams = {
   search?: string;
   documentStatus?: DocumentStatus;
   partnershipStatus?: PartnershipStatus;
+  editRequestStatus?: PartnershipEditRequestStatus;
+  onlyMine?: boolean;
+  requestorId?: string;
+  /** Partner institution country */
+  partnerCountry?: string;
+  /** Responsible faculty / unit */
+  faculty?: string;
+  documentType?: DocumentType;
   sortBy?: "newest" | "oldest" | "expiring";
   page?: number;
   limit?: number;
@@ -18,6 +31,12 @@ export async function getPartnerships(params: GetPartnershipsParams = {}) {
     search = "",
     documentStatus,
     partnershipStatus,
+    editRequestStatus,
+    onlyMine = false,
+    requestorId,
+    partnerCountry,
+    faculty,
+    documentType,
     sortBy = "newest",
     page = 1,
     limit = 10,
@@ -34,22 +53,43 @@ export async function getPartnerships(params: GetPartnershipsParams = {}) {
     where.OR = [
       { activityName: { contains: search } },
       { activityFormat: { contains: search } },
+      { faculty: { contains: search } },
       { documents: { some: { description: { contains: search } } } },
+      {
+        documents: {
+          some: { officialNumber: { contains: search } },
+        },
+      },
     ];
   }
 
-  // Document status filter
-  if (documentStatus) {
-    where.documents = {
-      some: {
-        status: documentStatus,
-      }
-    };
+  if (partnerCountry && partnerCountry !== "all") {
+    where.partner = { country: partnerCountry };
+  }
+
+  if (faculty && faculty !== "all") {
+    where.faculty = faculty;
+  }
+
+  // Document filters (status + type)
+  const docSome: Prisma.DocumentWhereInput = {};
+  if (documentStatus) docSome.status = documentStatus;
+  if (documentType) docSome.type = documentType;
+  if (Object.keys(docSome).length > 0) {
+    where.documents = { some: docSome };
   }
 
   // Partnership status filter
   if (partnershipStatus) {
     where.status = partnershipStatus;
+  }
+
+  if (editRequestStatus) {
+    where.editRequestStatus = editRequestStatus;
+  }
+
+  if (onlyMine && requestorId) {
+    where.requestorId = requestorId;
   }
 
   // Sorting
@@ -79,6 +119,7 @@ export async function getPartnerships(params: GetPartnershipsParams = {}) {
           activityName: true,
           endedAt: true,
           status: true,
+          editRequestStatus: true,
           partner: {
             select: {
               id: true,

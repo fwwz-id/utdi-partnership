@@ -5,8 +5,15 @@ import { Badge } from "@/components/ui/badge"
 import { CalendarIcon, MapPinIcon, UsersIcon } from "lucide-react"
 import type { Partnership } from "@/prisma/generated/client"
 
+type ActivityPartnership = Partnership & {
+  requestor: {
+    name: string | null
+    email: string
+  }
+}
+
 type ActivitiesTabProps = {
-  partnerships: Partnership[]
+  partnerships: ActivityPartnership[]
 }
 
 export function ActivitiesTab({ partnerships }: ActivitiesTabProps) {
@@ -117,6 +124,16 @@ export function ActivitiesTab({ partnerships }: ActivitiesTabProps) {
                     {partnership.partnerRepresentativePosition}
                   </p>
                 )}
+              </div>
+
+              <div>
+                <p className="text-xs text-muted-foreground">Requestor</p>
+                <p className="text-sm font-medium">
+                  {partnership.requestor.name || "Unknown user"}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {partnership.requestor.email}
+                </p>
               </div>
             </div>
           </CardContent>

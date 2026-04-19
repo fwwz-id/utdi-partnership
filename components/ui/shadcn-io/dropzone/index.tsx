@@ -36,6 +36,7 @@ const DropzoneContext = createContext<DropzoneContextType | undefined>(
 export type DropzoneProps = Omit<DropzoneOptions, 'onDrop'> & {
   src?: File[];
   className?: string;
+  inputId?: string;
   onDrop?: (
     acceptedFiles: File[],
     fileRejections: FileRejection[],
@@ -54,6 +55,7 @@ export const Dropzone = ({
   disabled,
   src,
   className,
+  inputId,
   children,
   ...props
 }: DropzoneProps) => {
@@ -92,7 +94,7 @@ export const Dropzone = ({
         variant="outline"
         {...getRootProps()}
       >
-        <input {...getInputProps()} disabled={disabled} />
+        <input {...getInputProps({ id: inputId })} disabled={disabled} />
         {children}
       </Button>
     </DropzoneContext.Provider>

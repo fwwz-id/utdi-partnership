@@ -135,7 +135,7 @@ const PartnerInfoFields = ({ step }: DefaultFormFieldsProps) => {
                     <FormControl>
                       <Input
                         {...field}
-                        placeholder="e.g University of Wood Engineering JKW, PT Suka Sawit"
+                        placeholder="e.g Universitas Negri Yogyakarta, PT ABC, CV XYZ"
                         readOnly
                       />
                     </FormControl>

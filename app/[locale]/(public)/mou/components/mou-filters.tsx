@@ -18,6 +18,7 @@ interface MouFiltersProps {
   onTypeChange: (value: string) => void;
   selectedCountry: string;
   onCountryChange: (value: string) => void;
+  countryOptions?: string[];
 }
 
 export default function MouFilters({
@@ -27,6 +28,7 @@ export default function MouFilters({
   onTypeChange,
   selectedCountry,
   onCountryChange,
+  countryOptions,
 }: MouFiltersProps) {
   const t = useTranslations("mou_page.filters");
   
@@ -72,14 +74,23 @@ export default function MouFilters({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("all_countries")}</SelectItem>
-            <SelectItem value="Japan">Japan</SelectItem>
-            <SelectItem value="Singapore">Singapore</SelectItem>
-            <SelectItem value="Australia">Australia</SelectItem>
-            <SelectItem value="Malaysia">Malaysia</SelectItem>
-            <SelectItem value="South Korea">South Korea</SelectItem>
-            <SelectItem value="United States">United States</SelectItem>
-            <SelectItem value="Thailand">Thailand</SelectItem>
-            <SelectItem value="Indonesia">Indonesia</SelectItem>
+            {(countryOptions && countryOptions.length > 0
+              ? countryOptions
+              : [
+                  "Japan",
+                  "Singapore",
+                  "Australia",
+                  "Malaysia",
+                  "South Korea",
+                  "United States",
+                  "Thailand",
+                  "Indonesia",
+                ]
+            ).map((c) => (
+              <SelectItem key={c} value={c}>
+                {c}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>

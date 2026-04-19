@@ -3,6 +3,8 @@
 import { prisma } from "@/prisma/client";
 import type { Prisma } from "@/prisma/generated/client";
 import { getSessionServer } from "@/lib/auth/server";
+import { createActivityLog, extractClientIp } from "@/lib/logs/write";
+import { headers } from "next/headers";
 
 export type GetAnnouncementsParams = {
   search?: string;
@@ -129,6 +131,14 @@ export async function createAnnouncement(input: CreateAnnouncementInput) {
     },
     select: { id: true, slug: true },
   });
+
+  await createActivityLog({
+    userId: session.user.id,
+    action: "Create Announcement",
+    endpoint: "/dashboard/announcements/add",
+    severity: "Success",
+    ipAddress: extractClientIp(await headers()),
+  })
   return { success: true, id: createdId, slug: createdSlug };
 }
 
@@ -171,6 +181,14 @@ export async function updateAnnouncement(
       }),
     },
   });
+
+  await createActivityLog({
+    userId: session.user.id,
+    action: "Update Announcement",
+    endpoint: `/dashboard/announcements/${id}/edit`,
+    severity: "Success",
+    ipAddress: extractClientIp(await headers()),
+  })
   return { success: true };
 }
 
@@ -185,5 +203,13 @@ export async function deleteAnnouncement(id: string) {
     where: { id },
     data: { deletedAt: new Date() },
   });
+
+  await createActivityLog({
+    userId: session.user.id,
+    action: "Delete Announcement",
+    endpoint: `/dashboard/announcements/${id}`,
+    severity: "Warning",
+    ipAddress: extractClientIp(await headers()),
+  })
   return { success: true };
 }

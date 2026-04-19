@@ -2,7 +2,10 @@ import type { PartnershipCreateInput } from "../generated/models";
 import type { DatabaseSeederGeneratorInterface } from "./types";
 
 import { faker } from "@faker-js/faker";
-import { PartnershipStatus } from "../generated/enums";
+import {
+  PartnershipActivityCategory,
+  PartnershipStatus,
+} from "../generated/enums";
 import { slugify } from "@/lib/slugify";
 
 export default class PartnershipGenerator implements DatabaseSeederGeneratorInterface<PartnershipCreateInput> {
@@ -18,6 +21,7 @@ export default class PartnershipGenerator implements DatabaseSeederGeneratorInte
             activityLocation: faker.location.city(),
             activityFormat: faker.helpers.arrayElement(['Online', 'Hybrid', 'On-site']),
             activityOutput: faker.lorem.sentence(),
+            activityCategory: faker.helpers.enumValue(PartnershipActivityCategory),
             status,
             startedAt: faker.date.past(),
             endedAt: faker.date.future({ years: 2 }),
@@ -25,7 +29,7 @@ export default class PartnershipGenerator implements DatabaseSeederGeneratorInte
             campusRepresentativeName: faker.person.fullName(),
             partnerRepresentativeName: faker.person.fullName(),
             partnerRepresentativePosition: faker.person.jobTitle(),
-            faculty: faker.helpers.arrayElement(['Engineering', 'Business', 'Medicine', 'Arts', 'Science', 'Law']),
+            faculty: faker.helpers.arrayElement(['FTI (Faculty of Information Technology)', 'FMB (Faculty of Management and Business)']),
             partner: { connect: { id: partnerId } },
             requestor: { connect: { id: requestorId } },
             documents: undefined,

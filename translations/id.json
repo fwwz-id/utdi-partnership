@@ -160,6 +160,11 @@
       "title": "Direktori MoU",
       "subtitle": "Jelajahi memorandum kesepahaman dan perjanjian aktif kami dengan institusi mitra di seluruh dunia."
     },
+    "stats": {
+      "active_mous": "MoU dipublikasikan",
+      "partner_countries": "Negara mitra",
+      "partner_institutions": "Institusi mitra"
+    },
     "filters": {
       "search_placeholder": "Cari berdasarkan judul atau mitra...",
       "all_types": "Semua Jenis",
@@ -242,6 +247,11 @@
       "country": "Negara",
       "total_activities": "Total Kegiatan",
       "activities": "kegiatan"
+    },
+    "public_summary": {
+      "title": "Ringkasan",
+      "dashboard_hint": "Pihak penandatangan, dokumen lampiran, detail kegiatan, dan data internal tersedia di dasbor bagi pengguna yang berwenang.",
+      "open_dashboard": "Buka di dasbor"
     }
   },
   "metadata": {
@@ -362,16 +372,167 @@
       "search": {
         "placeholder": "Cari berdasarkan nama, NIM, atau kewarganegaraan"
       },
+      "actions": {
+        "add": "Tambah mahasiswa",
+        "back": "Kembali ke daftar mahasiswa"
+      },
+      "add": {
+        "title": "Tambah mahasiswa internasional",
+        "description": "Daftarkan mahasiswa internasional baru dan inisialisasi status mobilitasnya."
+      },
+      "detail": {
+        "page_title": "Detail mahasiswa internasional",
+        "page_description": "Tinjau data mahasiswa dan perbarui status bila diperlukan.",
+        "saved": "Data mahasiswa berhasil diperbarui.",
+        "read_only": "Anda dapat melihat data mahasiswa ini, tetapi tidak memiliki izin untuk memperbaruinya.",
+        "save": "Simpan perubahan"
+      },
+      "documents": {
+        "title": "Dokumen rahasia",
+        "description": "Visa dan dokumen pendukung disimpan sebagai aset privat dan hanya tersedia untuk peran internal.",
+        "file": "Berkas dokumen",
+        "type": "Jenis dokumen",
+        "description_label": "Deskripsi (opsional)",
+        "description_placeholder": "Tambahkan catatan internal singkat",
+        "upload": "Unggah dokumen",
+        "uploading": "Mengunggah…",
+        "upload_success": "Dokumen berhasil diunggah.",
+        "download": "Unduh",
+        "downloading": "Menyiapkan…",
+        "read_only": "Anda dapat mengunduh berkas yang ada, tetapi tidak memiliki izin untuk mengunggah dokumen baru.",
+        "empty": "Belum ada dokumen rahasia yang diunggah.",
+        "missing_prefix": "Dokumen wajib yang belum diunggah:",
+        "complete": "Semua dokumen wajib sudah diunggah.",
+        "errors": {
+          "missing_file": "Pilih berkas sebelum mengunggah.",
+          "upload_failed": "Gagal mengunggah dokumen.",
+          "download_failed": "Gagal mengunduh dokumen."
+        },
+        "types": {
+          "Passport": "Dokumen paspor",
+          "NationalId": "Dokumen ID (KTP)",
+          "HealthCertificate": "Surat keterangan kesehatan",
+          "LetterOfAcceptance": "Letter of Acceptance (Surat diterima sebagai mahasiswa UTDI)",
+          "HighSchoolDiploma": "Ijazah SMA",
+          "ComplianceStatement": "Surat pernyataan patuh pada peraturan di Indonesia",
+          "FundingStatement": "Surat pernyataan pembiayaan di UTDI",
+          "RecentPhoto": "Foto terbaru",
+          "BankStatement": "Rekening koran bank"
+        }
+      },
+      "form": {
+        "name": "Nama",
+        "student_id": "NIM",
+        "nationality": "Kewarganegaraan",
+        "program": "Program studi",
+        "status": "Status",
+        "visa_status": "Status visa",
+        "create": "Buat mahasiswa",
+        "saving": "Menyimpan…"
+      },
       "empty": {
         "title": "Belum ada data mahasiswa internasional",
         "description": "Setelah mahasiswa internasional terdaftar di sistem, data mereka akan muncul di sini untuk pemantauan."
+      }
+    },
+    "activities": {
+      "title": "Kegiatan",
+      "description": "Jelajahi kegiatan turunan kerja sama lintas institusi, kategori, dan status.",
+      "search_placeholder": "Cari aktivitas, mitra, lokasi, format, atau fakultas",
+      "all_statuses": "Semua status",
+      "all_categories": "Semua kategori",
+      "apply_filters": "Terapkan filter",
+      "empty": "Tidak ada kegiatan yang cocok dengan filter.",
+      "col_activity": "Aktivitas",
+      "col_partner": "Mitra",
+      "col_category": "Kategori",
+      "col_format": "Format",
+      "col_location": "Lokasi",
+      "col_status": "Status",
+      "col_faculty": "Fakultas",
+      "col_updated": "Diperbarui",
+      "pagination": "Halaman {current} dari {total} ({count} data)",
+      "prev": "Sebelumnya",
+      "next": "Berikutnya"
+    },
+    "reports": {
+      "title": "Laporan",
+      "description": "Metrik MoU dan kemitraan untuk akreditasi dan tinjauan internal. Data mencakup kerja sama yang tidak dihapus (soft delete).",
+      "export_csv": "Unduh kerja sama (CSV)",
+      "export_students_csv": "Unduh mahasiswa internasional (CSV)",
+      "expiring_window": "Jendela berakhir:",
+      "by_country": "Kerja sama per negara mitra",
+      "by_faculty": "Per unit penanggung jawab (fakultas)",
+      "by_year": "Aktivasi per tahun",
+      "by_year_hint": "Berdasarkan activatedAt pada kerja sama jika tersedia.",
+      "by_activity_category": "Per kategori kegiatan turunan",
+      "by_activity_category_hint": "Menggunakan activityCategory pada kerja sama; “—” jika kosong.",
+      "col_category": "Kategori",
+      "expiring_title": "Kerja sama berakhir dalam {days} hari",
+      "expiring_empty": "Tidak ada kerja sama pada jendela ini.",
+      "empty": "Tidak ada data untuk kelompok ini.",
+      "col_country": "Negara",
+      "col_count": "Jumlah",
+      "col_unit": "Unit",
+      "col_year": "Tahun",
+      "col_activated": "Diaktivasi",
+      "col_activity": "Aktivitas",
+      "col_partner": "Mitra",
+      "col_ends": "Berakhir",
+      "col_status": "Status"
+    },
+    "logs": {
+      "title": "Log aktivitas",
+      "description": "Permintaan dan tindakan terbaru pada dashboard (hanya baca).",
+      "search_placeholder": "Cari aksi, path, pengguna, atau severity",
+      "empty": "Tidak ada entri log yang cocok.",
+      "cleanup_button": "Hapus log lebih lama dari 6 bulan",
+      "cleanup_running": "Membersihkan log…",
+      "cleanup_confirm": "Hapus log yang lebih lama dari {months} bulan? Tindakan ini tidak bisa dibatalkan.",
+      "cleanup_success": "Pembersihan selesai. {deleted} entri log lama dihapus.",
+      "cleanup_failed": "Gagal membersihkan log lama.",
+      "col_time": "Waktu",
+      "col_user": "Pengguna",
+      "col_action": "Aksi",
+      "col_endpoint": "Endpoint",
+      "col_severity": "Severity",
+      "col_ip": "IP"
+    },
+    "users": {
+      "title": "Pengguna",
+      "description": "Lihat semua akun dan tetapkan peran. Hanya administrator yang dapat mengakses halaman ini.",
+      "loading": "Memuat pengguna…",
+      "search": {
+        "placeholder": "Cari berdasarkan nama atau email"
+      },
+      "empty": {
+        "title": "Tidak ada pengguna",
+        "description": "Coba kata kunci lain atau kosongkan pencarian."
+      },
+      "table": {
+        "title": "Direktori",
+        "name": "Nama",
+        "email": "Email",
+        "role": "Peran",
+        "member_since": "Anggota sejak"
+      },
+      "row": {
+        "demote_placeholder": "Tetapkan peran…",
+        "cannot_edit_self": "Akun Anda"
+      },
+      "feedback": {
+        "ok_title": "Berhasil",
+        "error_title": "Gagal memperbarui",
+        "dismiss": "Tutup",
+        "role_updated": "Peran pengguna telah diperbarui."
       }
     },
     "roles": {
       "label": "Peran",
       "admin": "Admin",
       "moderator": "Moderator",
-      "internal_viewer": "Pemirsa Internal"
+      "internal_viewer": "Pemirsa Internal",
+      "requestor": "Pemohon"
     },
     "overview": {
       "admin": {
@@ -469,13 +630,18 @@
         "sort_newest": "Terbaru",
         "sort_oldest": "Terlama",
         "sort_expiring": "Segera Berakhir",
-        "document_status": "Status Dokumen"
+        "document_status": "Status Dokumen",
+        "all_countries": "Semua negara",
+        "all_faculties": "Semua fakultas",
+        "document_type": "Jenis dokumen",
+        "all_document_types": "Semua jenis dokumen"
       },
       "common": {
         "add_partnership": "Tambahkan Kerjasama Baru",
         "view_details": "Lihat Detail",
         "valid_until": "Berlaku hingga",
-        "expired_on": "Berakhir pada"
+        "expired_on": "Berakhir pada",
+        "edit_request_pending": "Permintaan edit menunggu"
       },
       "empty": {
         "title": "Tidak ada kerjasama ditemukan",
@@ -503,6 +669,20 @@
         "back_to_list": "Kembali ke Daftar Kerjasama",
         "download_pdf": "Unduh PDF",
         "edit_partnership": "Edit Kerjasama",
+        "workflow": {
+          "request_edit": "Ajukan Edit",
+          "status_label": "Status kerjasama",
+          "apply_status": "Terapkan status",
+          "status_updated": "Status kerjasama diperbarui.",
+          "status_update_failed": "Gagal memperbarui status kerjasama.",
+          "edit_request_none": "Tidak ada permintaan edit",
+          "edit_request_pending": "Permintaan edit menunggu",
+          "edit_request_approved": "Permintaan edit disetujui dan diterapkan.",
+          "edit_request_rejected": "Permintaan edit ditolak.",
+          "edit_request_review_failed": "Gagal meninjau permintaan edit.",
+          "approve_request": "Setujui permintaan",
+          "reject_request": "Tolak permintaan"
+        },
         "tabs": {
           "overview": "Ringkasan",
           "documents": "Dokumen",

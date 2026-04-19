@@ -111,7 +111,34 @@ model Student {
   partnershipId String?
   partnership   Partnership? @relation(fields: [partnershipId], references: [id])
 
+  documents InternationalStudentDocument[]
+
   @@map("student")
+}
+
+model InternationalStudentDocument {
+  id String @id @default(uuid(7))
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deletedAt DateTime?
+
+  type           InternationalStudentDocumentType
+  filename       String
+  size           Int
+  mimeType       String
+  path           String
+  description    String?
+  isConfidential Boolean @default(true)
+
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  uploadedById String
+
+  @@index([studentId])
+  @@index([type])
+  @@map("international_student_document")
 }
 
 model Partner {
@@ -162,10 +189,19 @@ model Partnership {
   startedAt                     DateTime
   endedAt                       DateTime
   status                        PartnershipStatus
+  editRequestStatus             PartnershipEditRequestStatus @default(None)
+  editRequestPayload            Json?
+  editRequestSubmittedAt        DateTime?
+  editRequestReviewedAt         DateTime?
+  editRequestReviewNote         String?
+  editRequestedById             String?
+  editReviewedById              String?
   activityName                  String
   activityLocation              String?
   activityFormat                String?
   activityOutput                String?
+  /// Kegiatan turunan (exchange, research, etc.) — see INITIAL REQUIREMENTS §3.2
+  activityCategory              PartnershipActivityCategory?
   /// Representative
   campusRepresentativeName      String
   partnerRepresentativeName     String
@@ -199,6 +235,8 @@ model Document {
 
   /// MoU, MoA, IA, PKS, Supporting etc
   type        DocumentType
+  /// Official registry number (nomor dokumen), e.g. MOU/UTDI/2024/001
+  officialNumber String?        @db.VarChar(191)
   /// Fullname with extension
   filename    String
   /// in bytes
@@ -310,6 +348,24 @@ enum PartnershipStatus {
   Expired
 }
 
+enum PartnershipEditRequestStatus {
+  None
+  Pending
+  Approved
+  Rejected
+}
+
+/// Structured “kegiatan turunan” (INITIAL REQUIREMENTS §3.2). Distinct from activityFormat (Online/Hybrid venue).
+enum PartnershipActivityCategory {
+  StudentExchange
+  JointResearch
+  GuestLecture
+  Internship
+  Workshop
+  Conference
+  Other
+}
+
 enum DocumentType {
   MoU
   MoA
@@ -328,6 +384,22 @@ enum VisaStatus {
   Approved
   UnderReview
   Empty
+}
+
+enum InternationalStudentDocumentType {
+  Visa
+  Passport
+  AdmissionLetter
+  Insurance
+  Other
+  NationalId
+  HealthCertificate
+  LetterOfAcceptance
+  HighSchoolDiploma
+  ComplianceStatement
+  FundingStatement
+  RecentPhoto
+  BankStatement
 }
 
 enum StudentStatus {

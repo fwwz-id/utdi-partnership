@@ -11,18 +11,19 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 const createPrismaClient = () => {
+    // Next.js overlaps many concurrent DB users (middleware, RSC, Route Handlers, Better Auth).
+    // A tiny pool causes DriverAdapterError "pool timeout" (default acquire ~10s) and bogus 500s on /api/auth.
+    const connectionLimit = env.NODE_ENV === "production" ? 10 : 25
+
     const adapterOptions: ConstructorParameters<typeof PrismaMariaDb>[0] = {
         user: env.DATABASE_USER,
         password: env.DATABASE_PASSWORD,
         host: env.DATABASE_HOST,
         database: env.DATABASE_NAME,
         port: env.DATABASE_PORT,
-        connectionLimit: 5,
-        // Match Prisma v6 defaults + tune for Next.js dev server
-        // connectionLimit: 10,
-        // connectTimeout: 5_000,
-        // acquireTimeout: 10_000,
-        // idleTimeout: 300, // 5 minutes (in seconds, not ms!)
+        connectionLimit,
+        connectTimeout: 10_000,
+        acquireTimeout: 30_000,
     }
 
     if (env.DATABASE_SSL) {

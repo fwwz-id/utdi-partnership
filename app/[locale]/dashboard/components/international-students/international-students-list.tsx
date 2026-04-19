@@ -1,6 +1,8 @@
 "use client";
 
 import { ChangeEvent } from "react";
+import { EyeIcon } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 
 import {
   Card,
@@ -17,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 type Student = {
   id: string;
@@ -39,6 +42,10 @@ type FilterProps = {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+};
+
+type NationalityFilterProps = FilterProps & {
+  options: string[];
 };
 
 type TableProps = {
@@ -68,7 +75,7 @@ export const InternationalStudentsList = {
         onValueChange={onChange}
         disabled={disabled}
       >
-        <SelectTrigger className="min-w-[160px]">
+        <SelectTrigger className="min-w-40">
           <SelectValue placeholder="All programs" />
         </SelectTrigger>
         <SelectContent>
@@ -87,6 +94,29 @@ export const InternationalStudentsList = {
     );
   },
 
+  NationalityFilter({
+    value,
+    onChange,
+    disabled,
+    options,
+  }: NationalityFilterProps) {
+    return (
+      <Select value={value} onValueChange={onChange} disabled={disabled}>
+        <SelectTrigger className="min-w-40">
+          <SelectValue placeholder="All nationalities" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All nationalities</SelectItem>
+          {options.map((n) => (
+            <SelectItem key={n} value={n}>
+              {n}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  },
+
   StatusFilter({ value, onChange, disabled }: FilterProps) {
     return (
       <Select
@@ -94,7 +124,7 @@ export const InternationalStudentsList = {
         onValueChange={onChange}
         disabled={disabled}
       >
-        <SelectTrigger className="min-w-[140px]">
+        <SelectTrigger className="min-w-35">
           <SelectValue placeholder="All status" />
         </SelectTrigger>
         <SelectContent>
@@ -125,6 +155,7 @@ export const InternationalStudentsList = {
                   <th className="py-2 text-left">Program</th>
                   <th className="py-2 text-left">Status</th>
                   <th className="py-2 text-left">Visa</th>
+                  <th className="py-2 text-left">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -155,6 +186,14 @@ export const InternationalStudentsList = {
                     </td>
                     <td className="py-2">
                       <Badge variant="secondary">{student.visaStatus}</Badge>
+                    </td>
+                    <td className="py-2">
+                      <Button asChild variant="outline" size="sm">
+                        <Link href={`/dashboard/international-students/${student.id}`}>
+                          <EyeIcon className="mr-2 h-4 w-4" />
+                          View
+                        </Link>
+                      </Button>
                     </td>
                   </tr>
                 ))}

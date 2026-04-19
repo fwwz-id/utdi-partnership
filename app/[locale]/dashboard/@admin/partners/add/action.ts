@@ -4,6 +4,8 @@ import type { PartnerFormSchema } from "./hooks/usePartnerForm";
 
 import { prisma } from "@/prisma/client";
 import { getSessionServer } from "@/lib/auth/server";
+import { createActivityLog, extractClientIp } from "@/lib/logs/write";
+import { headers } from "next/headers";
 
 export async function submitNewPartner(input: PartnerFormSchema & { slug: string }) {
   const session = await getSessionServer();
@@ -40,6 +42,14 @@ export async function submitNewPartner(input: PartnerFormSchema & { slug: string
         name: true,
       },
     });
+
+    await createActivityLog({
+      userId: session.user.id,
+      action: "Create Partner",
+      endpoint: "/dashboard/partners/add",
+      severity: "Success",
+      ipAddress: extractClientIp(await headers()),
+    })
 
     return partner;
   } catch (error) {

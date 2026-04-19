@@ -71,6 +71,7 @@ body,
   flex-direction: column;
   flex: 1;
   overflow-x: hidden;
+  background-color: floralwhite;
 }
 
 .simple-editor-content .tiptap.ProseMirror.simple-editor {

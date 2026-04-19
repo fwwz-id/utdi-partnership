@@ -10,7 +10,6 @@ import {
   SearchPartnerships,
   FilterByDocumentStatus,
   SortPartnerships,
-  FilterOnlyMine,
 } from "../../components/partnerships/list/search-filters";
 import { PartnershipList } from "../../components/partnerships/list/partnership-list";
 import { PartnershipListSkeleton } from "../../components/partnerships/list/partnership-skeleton";
@@ -18,6 +17,7 @@ import { PartnershipEmptyState } from "../../components/partnerships/list/partne
 import { PartnershipPagination } from "../../components/partnerships/list/partnership-pagination";
 import { Button } from "@/components/ui/button";
 import { usePartnershipList } from "./hooks/usePartnershipList";
+import { FilterOnlyMine } from "../../components/partners/filter-only-mine";
 
 export default function RequestorPartnershipDashboard() {
   const t = useTranslations("dashboard.partnership");
@@ -73,12 +73,14 @@ export default function RequestorPartnershipDashboard() {
           onChange={handleSortChange}
           disabled={!hasPartnerships}
         />
-        <FilterOnlyMine
-          onChange={handleMineToggle}
-          disabled={!hasPartnerships && !onlyMine}
-          value={onlyMine}
-        />
       </div>
+
+      <FilterOnlyMine
+        checked={onlyMine}
+        onChange={handleMineToggle}
+        disabled={!hasPartnerships && !onlyMine}
+        label={t("filter.only_mine")}
+      />
 
       <div className="space-y-6">
         {isPending && <PartnershipListSkeleton />}

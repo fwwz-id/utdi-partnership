@@ -12,7 +12,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { DocumentStatus, PartnershipStatus } from "@/prisma/generated/enums";
+import {
+  DocumentStatus,
+  DocumentType,
+  PartnershipStatus,
+} from "@/prisma/generated/enums";
 
 type SearchPartnershipsProps = {
   value: string;
@@ -215,6 +219,128 @@ export function FilterByPartnershipStatus({
         <DropdownMenuItem onClick={() => onChange(PartnershipStatus.Expired)}>
           {tp("expired")}
         </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+type FilterByPartnerCountryProps = {
+  value: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  options: string[];
+};
+
+export function FilterByPartnerCountry({
+  value,
+  onChange,
+  disabled,
+  options,
+}: FilterByPartnerCountryProps) {
+  const t = useTranslations("dashboard.partnership.filter");
+  const label = value === "all" ? t("all_countries") : value;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" disabled={disabled}>
+          {label}
+          <ChevronDownIcon />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="max-h-64 overflow-y-auto">
+        <DropdownMenuItem onClick={() => onChange("all")}>
+          {t("all_countries")}
+        </DropdownMenuItem>
+        {options.map((c) => (
+          <DropdownMenuItem key={c} onClick={() => onChange(c)}>
+            {c}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+type FilterByFacultyProps = {
+  value: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  options: string[];
+};
+
+export function FilterByFaculty({
+  value,
+  onChange,
+  disabled,
+  options,
+}: FilterByFacultyProps) {
+  const t = useTranslations("dashboard.partnership.filter");
+  const label = value === "all" ? t("all_faculties") : value;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" disabled={disabled}>
+          <span className="max-w-[200px] truncate">{label}</span>
+          <ChevronDownIcon />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="max-h-64 overflow-y-auto">
+        <DropdownMenuItem onClick={() => onChange("all")}>
+          {t("all_faculties")}
+        </DropdownMenuItem>
+        {options.map((f) => (
+          <DropdownMenuItem key={f} onClick={() => onChange(f)}>
+            {f}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+type FilterByDocumentTypeProps = {
+  value: DocumentType | null;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+};
+
+export function FilterByDocumentType({
+  value,
+  onChange,
+  disabled,
+}: FilterByDocumentTypeProps) {
+  const t = useTranslations("dashboard.partnership.filter");
+  const tdt = useTranslations("document.type");
+
+  const labels: Record<DocumentType, string> = {
+    [DocumentType.MoU]: tdt("mou"),
+    [DocumentType.MoA]: tdt("moa"),
+    [DocumentType.IA]: tdt("ia"),
+    [DocumentType.PKS]: tdt("pks"),
+    [DocumentType.Supporting]: tdt("supporting"),
+  };
+
+  const selectedLabel = value ? labels[value] : t("all_document_types");
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" disabled={disabled}>
+          {selectedLabel}
+          <ChevronDownIcon />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        <DropdownMenuItem onClick={() => onChange("all")}>
+          {t("all_document_types")}
+        </DropdownMenuItem>
+        {(Object.keys(labels) as DocumentType[]).map((dt) => (
+          <DropdownMenuItem key={dt} onClick={() => onChange(dt)}>
+            {labels[dt]}
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );

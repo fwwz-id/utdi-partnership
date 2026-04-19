@@ -3,7 +3,7 @@ import { describe, expect, mock, test } from "bun:test"
 import { DocumentType } from "@/prisma/generated/enums"
 import {
   extractGoogleDriveFileId,
-  uploadDrivePdfToS3,
+  uploadDriveDocumentToS3,
 } from "./drive-upload"
 
 describe("extractGoogleDriveFileId", () => {
@@ -30,7 +30,7 @@ describe("extractGoogleDriveFileId", () => {
   })
 })
 
-describe("uploadDrivePdfToS3", () => {
+describe("uploadDriveDocumentToS3", () => {
   test("uploads google drive PDF and returns normalized document record", async () => {
     const createObject = mock(async () => ({ ETag: "mock-etag" }))
 
@@ -56,7 +56,7 @@ describe("uploadDrivePdfToS3", () => {
       },
     }
 
-    const result = await uploadDrivePdfToS3({
+    const result = await uploadDriveDocumentToS3({
       userId: "user-123",
       driveFileUrl: "https://drive.google.com/file/d/drive-file-id/view",
       documentType: DocumentType.MoU,
@@ -92,7 +92,7 @@ describe("uploadDrivePdfToS3", () => {
     }
 
     await expect(
-      uploadDrivePdfToS3({
+      uploadDriveDocumentToS3({
         userId: "user-123",
         driveFileUrl: "https://drive.google.com/file/d/drive-file-id/view",
         documentType: DocumentType.MoU,
@@ -101,6 +101,48 @@ describe("uploadDrivePdfToS3", () => {
         driveClient: mockDriveClient as unknown as any,
         createObject: async () => ({ ETag: "unused" }),
       }),
-    ).rejects.toThrow("Only PDF files are allowed")
+    ).rejects.toThrow("Only PDF or image files are allowed")
+  })
+
+  test("uploads google drive PNG image and returns normalized document record", async () => {
+    const createObject = mock(async () => ({ ETag: "mock-etag" }))
+
+    const mockDriveClient = {
+      files: {
+        get: mock(async (params: { fields?: string; alt?: string }) => {
+          if (params.fields?.includes("size")) {
+            return {
+              data: {
+                id: "drive-file-id",
+                name: "Scan.png",
+                mimeType: "image/png",
+                size: "1024",
+              },
+            }
+          }
+
+          return {
+            data: new Uint8Array([1, 2, 3, 4, 5]),
+          }
+        }),
+      },
+    }
+
+    const result = await uploadDriveDocumentToS3({
+      userId: "user-123",
+      driveFileUrl: "https://drive.google.com/file/d/drive-file-id/view",
+      documentType: DocumentType.MoU,
+      bucketName: "test-bucket",
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      driveClient: mockDriveClient as unknown as any,
+      createObject,
+      now: () => 1700000000000,
+    })
+
+    expect(result.type).toBe(DocumentType.MoU)
+    expect(result.filename).toBe("Scan.png")
+    expect(result.mimeType).toBe("image/png")
+    expect(result.size).toBe(1024)
+    expect(result.path).toContain("documents/user-123/1700000000000-MoU-drive-file-id")
   })
 })

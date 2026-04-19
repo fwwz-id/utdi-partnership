@@ -1,14 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  useTransition,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@uidotdev/usehooks";
 import {
   DocumentStatus,
   PartnershipStatus,
   DocumentType,
+  PartnershipEditRequestStatus,
 } from "@/prisma/generated/enums";
-import { fetchPartnerships } from "../service";
+import { fetchPartnershipFilterOptions, fetchPartnerships } from "../service";
 
 type Partnership = {
   id: string;
@@ -16,6 +22,7 @@ type Partnership = {
   activityName: string;
   endedAt: Date;
   status: PartnershipStatus;
+  editRequestStatus: PartnershipEditRequestStatus;
   partner: {
     id: string;
     name: string;
@@ -42,7 +49,7 @@ type Pagination = {
   hasPrev: boolean;
 };
 
-export function usePartnershipList() {
+export function usePartnershipList(userId?: string) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
@@ -65,9 +72,21 @@ export function usePartnershipList() {
   const documentStatus = searchParams.get(
     "documentStatus"
   ) as DocumentStatus | null;
+  const onlyMine = searchParams.get("mine") === "true";
+  const editRequestStatus = searchParams.get(
+    "editRequestStatus",
+  ) as PartnershipEditRequestStatus | null;
   const partnershipStatus = searchParams.get(
     "partnershipStatus"
   ) as PartnershipStatus | null;
+  const partnerCountry = searchParams.get("partnerCountry");
+  const faculty = searchParams.get("faculty");
+  const documentTypeRaw = searchParams.get("documentType");
+  const documentType =
+    documentTypeRaw &&
+    Object.values(DocumentType).includes(documentTypeRaw as DocumentType)
+      ? (documentTypeRaw as DocumentType)
+      : null;
   const sortBy =
     (searchParams.get("sort") as "newest" | "oldest" | "expiring") || "newest";
   const page = parseInt(searchParams.get("page") || "1", 10);
@@ -77,6 +96,12 @@ export function usePartnershipList() {
       search: debouncedSearch,
       documentStatus: documentStatus || undefined,
       partnershipStatus: partnershipStatus || undefined,
+      editRequestStatus: editRequestStatus || undefined,
+      onlyMine,
+      requestorId: userId,
+      partnerCountry: partnerCountry || undefined,
+      faculty: faculty || undefined,
+      documentType: documentType || undefined,
       sortBy,
       page,
       limit: 10,
@@ -86,7 +111,19 @@ export function usePartnershipList() {
     setPagination(data.pagination || pagination);
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch, documentStatus, partnershipStatus, sortBy, page]);
+  }, [
+    debouncedSearch,
+    documentStatus,
+    partnershipStatus,
+    editRequestStatus,
+    onlyMine,
+    userId,
+    partnerCountry,
+    faculty,
+    documentType,
+    sortBy,
+    page,
+  ]);
 
   useEffect(() => {
     startTransition(() => {
@@ -94,11 +131,32 @@ export function usePartnershipList() {
     });
   }, [loadPartnerships]);
 
+  const [countryOptions, setCountryOptions] = useState<string[]>([]);
+  const [facultyOptions, setFacultyOptions] = useState<string[]>([]);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const opts = await fetchPartnershipFilterOptions();
+        setCountryOptions(opts.countries ?? []);
+        setFacultyOptions(opts.faculties ?? []);
+      } catch {
+        setCountryOptions([]);
+        setFacultyOptions([]);
+      }
+    })();
+  }, []);
+
   const updateURL = useCallback(
     (updates: {
       search?: string;
       documentStatus?: DocumentStatus | null;
       partnershipStatus?: PartnershipStatus | null;
+      editRequestStatus?: PartnershipEditRequestStatus | null;
+      mine?: boolean;
+      partnerCountry?: string | null;
+      faculty?: string | null;
+      documentType?: DocumentType | null;
       sort?: string;
       page?: number;
     }) => {
@@ -125,6 +183,46 @@ export function usePartnershipList() {
           params.set("partnershipStatus", updates.partnershipStatus);
         } else {
           params.delete("partnershipStatus");
+        }
+      }
+
+      if (updates.editRequestStatus !== undefined) {
+        if (updates.editRequestStatus) {
+          params.set("editRequestStatus", updates.editRequestStatus);
+        } else {
+          params.delete("editRequestStatus");
+        }
+      }
+
+      if (updates.mine !== undefined) {
+        if (updates.mine) {
+          params.set("mine", "true");
+        } else {
+          params.delete("mine");
+        }
+      }
+
+      if (updates.partnerCountry !== undefined) {
+        if (updates.partnerCountry) {
+          params.set("partnerCountry", updates.partnerCountry);
+        } else {
+          params.delete("partnerCountry");
+        }
+      }
+
+      if (updates.faculty !== undefined) {
+        if (updates.faculty) {
+          params.set("faculty", updates.faculty);
+        } else {
+          params.delete("faculty");
+        }
+      }
+
+      if (updates.documentType !== undefined) {
+        if (updates.documentType) {
+          params.set("documentType", updates.documentType);
+        } else {
+          params.delete("documentType");
         }
       }
 
@@ -173,6 +271,30 @@ export function usePartnershipList() {
     [updateURL]
   );
 
+  const handlePartnerCountryChange = useCallback(
+    (value: string) => {
+      const v = value === "all" ? null : value;
+      updateURL({ partnerCountry: v, page: 1 });
+    },
+    [updateURL]
+  );
+
+  const handleFacultyChange = useCallback(
+    (value: string) => {
+      const v = value === "all" ? null : value;
+      updateURL({ faculty: v, page: 1 });
+    },
+    [updateURL]
+  );
+
+  const handleDocumentTypeChange = useCallback(
+    (value: string) => {
+      const v = value === "all" ? null : (value as DocumentType);
+      updateURL({ documentType: v, page: 1 });
+    },
+    [updateURL]
+  );
+
   const handleSortChange = useCallback(
     (value: string) => {
       updateURL({ sort: value, page: 1 });
@@ -187,6 +309,13 @@ export function usePartnershipList() {
     [updateURL]
   );
 
+  const handleMineToggle = useCallback(
+    (value: boolean) => {
+      updateURL({ mine: value, page: 1 });
+    },
+    [updateURL]
+  );
+
   return {
     partnerships,
     pagination,
@@ -194,11 +323,21 @@ export function usePartnershipList() {
     searchQuery,
     documentStatus,
     partnershipStatus,
+    onlyMine,
+    partnerCountry,
+    faculty,
+    documentType,
+    countryOptions,
+    facultyOptions,
     sortBy,
     handleSearchChange,
     handleDocumentStatusChange,
     handlePartnershipStatusChange,
+    handlePartnerCountryChange,
+    handleFacultyChange,
+    handleDocumentTypeChange,
     handleSortChange,
+    handleMineToggle,
     handlePageChange,
   };
 }

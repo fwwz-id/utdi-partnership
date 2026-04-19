@@ -32,7 +32,12 @@ export function DashboardSummaryCard({
   Icon,
   trend,
 }: DashboardSummaryCardProps) {
-  const positive = trend === "up" ? true : false;
+  const trendClass =
+    trend === undefined
+      ? "text-muted-foreground"
+      : trend === "up"
+        ? "text-status-success-foreground"
+        : "text-status-error-foreground";
 
   return (
     <div
@@ -47,11 +52,7 @@ export function DashboardSummaryCard({
           {count}
         </Typography>
         <div
-          className={cn(
-            positive
-              ? "text-status-success-foreground"
-              : "text-status-error-foreground"
-          )}
+          className={cn(trendClass)}
         >
           {description?.()}
         </div>

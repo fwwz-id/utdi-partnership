@@ -24,4 +24,6 @@ export const ACCESSIBLE_BY = {
         UserRole.Admin,
         UserRole.Moderator,
         UserRole.Requestor],
+    /** Sensitive operations (e.g. role changes) — Admin only */
+    ADMIN_ONLY: [UserRole.Admin],
 }

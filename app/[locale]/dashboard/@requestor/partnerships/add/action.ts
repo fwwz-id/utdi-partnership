@@ -4,12 +4,21 @@ import gdrive from "@googleapis/drive";
 import { prisma } from "@/prisma/client";
 
 import type { PartnershipSubmissionFormSchema } from "./hooks/usePartnershipForm"
-import { DocumentType, PartnershipStatus } from "@/prisma/generated/enums";
+import {
+  DocumentType,
+  PartnershipActivityCategory,
+    PartnershipEditRequestStatus,
+  PartnershipStatus,
+    UserRole,
+} from "@/prisma/generated/enums";
 import { createObject } from "@/actions/s3";
 import env from "@/lib/env";
 import { getSessionServer } from "@/lib/auth/server";
 import { slugify } from "@/lib/slugify";
-import { uploadDrivePdfToS3 } from "./drive-upload";
+import { isAllowedDocumentMimeType } from "@/lib/document-security";
+import { uploadDriveDocumentToS3 } from "./drive-upload";
+import { createActivityLog, extractClientIp } from "@/lib/logs/write";
+import { headers } from "next/headers";
 
 async function getGoogleAccessTokenByUserId(userId: string) {
     const account = await prisma.account.findFirst({
@@ -110,7 +119,13 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
         // Upload all documents to S3 and prepare document records
         const documentRecords = await Promise.all(
             input.documents.map(async (doc) => {
+                const officialNumber = doc.officialNumber?.trim() || null
+
                 if (doc.file) {
+                    if (!isAllowedDocumentMimeType(doc.file.type)) {
+                        throw new Error("Only PDF or image files are allowed")
+                    }
+
                     const pdfBuffer = await doc.file.arrayBuffer();
                     const key = `documents/${session.user.id}/${Date.now()}-${doc.type}-${doc.file.name}`;
 
@@ -130,6 +145,7 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
                         mimeType: doc.file.type,
                         path: key,
                         size: pdfBuffer.byteLength,
+                        officialNumber,
                     };
                 }
 
@@ -142,7 +158,7 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
 
                     const driveClient = createDriveClient(accessToken)
 
-                    return uploadDrivePdfToS3({
+                    const uploaded = await uploadDriveDocumentToS3({
                         userId: session.user.id,
                         driveFileUrl: doc.driveFileUrl,
                         documentType: doc.type as DocumentType,
@@ -150,11 +166,20 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
                         driveClient,
                         createObject,
                     })
+                    return { ...uploaded, officialNumber }
                 }
 
                 throw new Error("Document file or Google Drive URL is required")
             })
         );
+
+        const activityCategory =
+            input.activityCategory &&
+            Object.values(PartnershipActivityCategory).includes(
+                input.activityCategory as PartnershipActivityCategory,
+            )
+                ? (input.activityCategory as PartnershipActivityCategory)
+                : null
 
         // Create partnership with all documents
         const partnership = await prisma.partnership.create({
@@ -164,6 +189,7 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
                 activityLocation: input.activityLocation,
                 activityFormat: input.activityFormat,
                 activityOutput: input.activityOutput,
+                activityCategory,
                 status: PartnershipStatus.Draft,
                 startedAt: new Date(input.proposedAt),
                 endedAt: new Date(input.endedAt),
@@ -193,10 +219,232 @@ export async function submitNewPartnership(input: PartnershipSubmissionFormSchem
             }
         });
 
+        await createActivityLog({
+            userId: session.user.id,
+            action: "Create Partnership",
+            endpoint: "/dashboard/partnerships/add",
+            severity: "Success",
+            ipAddress: extractClientIp(await headers()),
+        })
+
         return partnership;
 
     } catch (error) {
         console.error("Failed to submit partnership:", error)
         throw error instanceof Error ? error : new Error("Failed to submit partnership request")
     }
+}
+
+type RequestedDocumentPayload = {
+    existingDocumentId?: string
+    type: DocumentType
+    filename: string
+    mimeType: string
+    path: string
+    size: number
+    officialNumber?: string | null
+}
+
+async function buildRequestedDocumentsPayload(params: {
+    input: PartnershipSubmissionFormSchema
+    userId: string
+    partnershipId?: string
+}) {
+    const { input, userId, partnershipId } = params
+
+    return Promise.all(
+        input.documents.map(async (doc) => {
+            const officialNumber = doc.officialNumber?.trim() || null
+
+            if (doc.file) {
+                if (!isAllowedDocumentMimeType(doc.file.type)) {
+                    throw new Error("Only PDF or image files are allowed")
+                }
+
+                const fileBuffer = await doc.file.arrayBuffer()
+                const key = `documents/${userId}/${Date.now()}-${doc.type}-${doc.file.name}`
+
+                await createObject({
+                    Bucket: env.S3_BUCKET_NAME,
+                    Key: key,
+                    Body: Buffer.from(fileBuffer),
+                    ContentType: doc.file.type,
+                })
+
+                return {
+                    type: doc.type as DocumentType,
+                    filename: doc.file.name,
+                    mimeType: doc.file.type,
+                    path: key,
+                    size: fileBuffer.byteLength,
+                    officialNumber,
+                } satisfies RequestedDocumentPayload
+            }
+
+            if (doc.driveFileUrl) {
+                const accessToken = await getGoogleAccessTokenByUserId(userId)
+                if (!accessToken) {
+                    throw new Error("Google access token not found")
+                }
+
+                const driveClient = createDriveClient(accessToken)
+                const uploaded = await uploadDriveDocumentToS3({
+                    userId,
+                    driveFileUrl: doc.driveFileUrl,
+                    documentType: doc.type as DocumentType,
+                    bucketName: env.S3_BUCKET_NAME,
+                    driveClient,
+                    createObject,
+                })
+
+                return {
+                    ...uploaded,
+                    officialNumber,
+                } satisfies RequestedDocumentPayload
+            }
+
+            const existingDocumentId =
+                "existingDocumentId" in doc && typeof doc.existingDocumentId === "string"
+                    ? doc.existingDocumentId
+                    : undefined
+
+            if (existingDocumentId && partnershipId) {
+                const existing = await prisma.document.findFirst({
+                    where: {
+                        id: existingDocumentId,
+                        partnershipId,
+                        deletedAt: null,
+                    },
+                    select: {
+                        id: true,
+                        type: true,
+                        filename: true,
+                        mimeType: true,
+                        path: true,
+                        size: true,
+                        officialNumber: true,
+                    },
+                })
+
+                if (!existing) {
+                    throw new Error("Existing document reference is invalid")
+                }
+
+                return {
+                    existingDocumentId: existing.id,
+                    type: doc.type as DocumentType,
+                    filename: existing.filename,
+                    mimeType: existing.mimeType,
+                    path: existing.path,
+                    size: existing.size,
+                    officialNumber,
+                } satisfies RequestedDocumentPayload
+            }
+
+            throw new Error("Document file or Google Drive URL is required")
+        }),
+    )
+}
+
+export async function submitPartnershipEditRequest(
+    slug: string,
+    input: PartnershipSubmissionFormSchema,
+) {
+    const session = await getSessionServer()
+
+    if (!session?.user || session.user.role !== UserRole.Requestor) {
+        throw new Error("Unauthorized")
+    }
+
+    const partnership = await prisma.partnership.findUnique({
+        where: { slug },
+        select: {
+            id: true,
+            requestorId: true,
+            partner: {
+                select: {
+                    slug: true,
+                },
+            },
+        },
+    })
+
+    if (!partnership) {
+        throw new Error("Partnership not found")
+    }
+
+    if (partnership.requestorId !== session.user.id) {
+        throw new Error("Unauthorized to request edits for this partnership")
+    }
+
+    const partner = await prisma.partner.findUnique({
+        where: {
+            slug: input.slug,
+        },
+        select: {
+            slug: true,
+        },
+    })
+
+    if (!partner) {
+        throw new Error("Partner not found")
+    }
+
+    const activityCategory =
+        input.activityCategory &&
+        Object.values(PartnershipActivityCategory).includes(
+            input.activityCategory as PartnershipActivityCategory,
+        )
+            ? (input.activityCategory as PartnershipActivityCategory)
+            : null
+
+    const requestedDocuments = await buildRequestedDocumentsPayload({
+        input,
+        userId: session.user.id,
+        partnershipId: partnership.id,
+    })
+
+    const payload = {
+        title: input.title,
+        description: input.description,
+        activityName: input.activityName,
+        activityLocation: input.activityLocation,
+        activityFormat: input.activityFormat,
+        activityOutput: input.activityOutput,
+        activityCategory,
+        startedAt: new Date(input.proposedAt).toISOString(),
+        endedAt: new Date(input.endedAt).toISOString(),
+        faculty: input.faculty,
+        campusRepresentativeName: input.campusRepresentativeName,
+        partnerRepresentativeName: input.partnerRepresentativeName,
+        partnerRepresentativePosition: input.partnerRepresentativePosition,
+        partnerSlug: partner.slug,
+        requestedDocuments,
+    }
+
+    const requested = await prisma.partnership.update({
+        where: { id: partnership.id },
+        data: {
+            editRequestStatus: PartnershipEditRequestStatus.Pending,
+            editRequestPayload: payload,
+            editRequestSubmittedAt: new Date(),
+            editRequestedById: session.user.id,
+            editRequestReviewedAt: null,
+            editReviewedById: null,
+            editRequestReviewNote: null,
+        },
+        select: {
+            slug: true,
+        },
+    })
+
+    await createActivityLog({
+        userId: session.user.id,
+        action: "Request Full Partnership Edit",
+        endpoint: `/dashboard/partnerships/${slug}/edit`,
+        severity: "Warning",
+        ipAddress: extractClientIp(await headers()),
+    })
+
+    return requested
 }

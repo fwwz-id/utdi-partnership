@@ -4,11 +4,16 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:test": "bun --env-file=.env.test run dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "type-check": "tsc --noEmit",
     "seed": "bun prisma/seed.ts",
+    "e2e:seed": "bun --env-file=.env.test prisma/e2e-seed.ts",
+    "cypress:open": "cypress open",
+    "cypress:run": "cypress run",
+    "test:e2e": "bun run e2e:seed && cypress run",
     "test": "bun test --preload ./test-setup.ts"
   },
   "dependencies": {
@@ -56,6 +61,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
+    "cypress": "^15.14.0",
     "date-fns": "^4.1.0",
     "dotenv": "^17.2.3",
     "hono": "^4.12.3",

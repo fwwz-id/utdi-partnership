@@ -18,6 +18,8 @@ interface PartnerFiltersProps {
   onCategoryChange: (value: string) => void;
   selectedCountry: string;
   onCountryChange: (value: string) => void;
+  /** When provided, country dropdown is built from live data */
+  countryOptions?: string[];
 }
 
 export default function PartnerFilters({
@@ -27,6 +29,7 @@ export default function PartnerFilters({
   onCategoryChange,
   selectedCountry,
   onCountryChange,
+  countryOptions,
 }: PartnerFiltersProps) {
   const t = useTranslations("partners_page.filters");
   
@@ -74,14 +77,23 @@ export default function PartnerFilters({
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">{t("all_countries")}</SelectItem>
-            <SelectItem value="Japan">Japan</SelectItem>
-            <SelectItem value="Singapore">Singapore</SelectItem>
-            <SelectItem value="Australia">Australia</SelectItem>
-            <SelectItem value="Malaysia">Malaysia</SelectItem>
-            <SelectItem value="South Korea">South Korea</SelectItem>
-            <SelectItem value="United States">United States</SelectItem>
-            <SelectItem value="Thailand">Thailand</SelectItem>
-            <SelectItem value="Indonesia">Indonesia</SelectItem>
+            {(countryOptions && countryOptions.length > 0
+              ? countryOptions
+              : [
+                  "Japan",
+                  "Singapore",
+                  "Australia",
+                  "Malaysia",
+                  "South Korea",
+                  "United States",
+                  "Thailand",
+                  "Indonesia",
+                ]
+            ).map((c) => (
+              <SelectItem key={c} value={c}>
+                {c}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>

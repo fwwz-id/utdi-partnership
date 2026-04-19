@@ -1,5 +1,7 @@
 export interface Partner {
   id: string | number;
+  /** Public directory URL segment (when loaded from API) */
+  slug?: string;
   name: string;
   category: string;
   country: string;

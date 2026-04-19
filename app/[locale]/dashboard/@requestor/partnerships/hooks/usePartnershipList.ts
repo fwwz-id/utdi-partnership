@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useDebounce } from "@uidotdev/usehooks";
-import { DocumentStatus, PartnershipStatus, DocumentType } from "@/prisma/generated/enums";
+import {
+  DocumentStatus,
+  PartnershipStatus,
+  DocumentType,
+  PartnershipEditRequestStatus,
+} from "@/prisma/generated/enums";
 import { fetchPartnerships } from "../service";
 
 type Partnership = {
@@ -12,6 +17,7 @@ type Partnership = {
   activityName: string;
   endedAt: Date;
   status: PartnershipStatus;
+  editRequestStatus: PartnershipEditRequestStatus;
   partner: {
     id: string;
     name: string;

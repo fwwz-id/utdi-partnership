@@ -24,6 +24,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { PartnerCategory, PartnerRequestStatus } from "@/prisma/generated/enums";
 import { updatePartnerStatus } from "../../@admin/partners/hooks/usePartnerStatusUpdate";
+import { Separator } from "@/components/ui/separator";
 
 type Partner = {
   id: string;
@@ -53,6 +54,7 @@ export function PartnerReviewDialog({ partner, onClose }: PartnerReviewDialogPro
   const [status, setStatus] = useState<PartnerRequestStatus>(partner.requestStatus);
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const hasChanges = status !== partner.requestStatus
 
   const handleSave = () => {
     setError(null);
@@ -80,14 +82,53 @@ export function PartnerReviewDialog({ partner, onClose }: PartnerReviewDialogPro
 
         <div className="space-y-4 py-4">
           {/* Partner Summary */}
-          <div className="space-y-2">
-            <h4 className="font-semibold text-sm">{partner.name}</h4>
-            <div className="text-sm text-muted-foreground space-y-1">
+          <div className="space-y-3 rounded-md border p-3">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="font-semibold text-sm">{partner.name}</h4>
+              <Badge className={statusColors[partner.requestStatus]}>
+                Current: {partner.requestStatus}
+              </Badge>
+            </div>
+            <div className="grid grid-cols-1 gap-1 text-sm text-muted-foreground sm:grid-cols-2">
               <p>Category: {partner.category}</p>
               <p>Country: {partner.country}</p>
               <p>Active MoUs: {partner.partnerships.length}</p>
+              <p>Website: {partner.website ? "Available" : "—"}</p>
             </div>
           </div>
+
+          <Separator />
+
+          {partner.requestStatus === PartnerRequestStatus.Pending && (
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                disabled={isPending}
+                onClick={() => setStatus(PartnerRequestStatus.Approved)}
+              >
+                Approve
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={isPending}
+                onClick={() => setStatus(PartnerRequestStatus.Rejected)}
+              >
+                Reject
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={isPending}
+                onClick={() => setStatus(PartnerRequestStatus.Pending)}
+              >
+                Keep Pending
+              </Button>
+            </div>
+          )}
 
           {/* Status Selector */}
           <div className="space-y-2">
@@ -115,7 +156,7 @@ export function PartnerReviewDialog({ partner, onClose }: PartnerReviewDialogPro
             </Select>
             <div className="mt-2">
               <Badge className={statusColors[status]}>
-                Current: {status}
+                New: {status}
               </Badge>
             </div>
           </div>
@@ -132,7 +173,7 @@ export function PartnerReviewDialog({ partner, onClose }: PartnerReviewDialogPro
           <Button variant="outline" onClick={onClose} disabled={isPending}>
             {t("cancel")}
           </Button>
-          <Button onClick={handleSave} disabled={isPending}>
+          <Button onClick={handleSave} disabled={isPending || !hasChanges}>
             {isPending ? t("saving") : t("save")}
           </Button>
         </DialogFooter>

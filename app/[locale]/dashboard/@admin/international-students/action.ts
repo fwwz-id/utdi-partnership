@@ -3,12 +3,15 @@
 import { prisma } from "@/prisma/client"
 import { StudentStatus, VisaStatus } from "@/prisma/generated/enums"
 import { getSessionServer } from "@/lib/auth/server"
+import { createActivityLog, extractClientIp } from "@/lib/logs/write"
+import { headers } from "next/headers"
 
 export type InternationalStudentsFilterInput = {
   page?: number
   limit?: number
   search?: string
   program?: string
+  nationality?: string
   status?: keyof typeof StudentStatus | "Active" | "Inactive"
 }
 
@@ -31,6 +34,10 @@ export async function getInternationalStudents(input: InternationalStudentsFilte
 
   if (input.program) {
     where.program = input.program
+  }
+
+  if (input.nationality && input.nationality !== "all") {
+    where.nationality = input.nationality
   }
 
   if (input.status) {
@@ -67,6 +74,14 @@ export async function getInternationalStudentById(id: string) {
     where: { id },
     include: {
       partnership: true,
+      documents: {
+        where: {
+          deletedAt: null,
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      },
     },
   })
 
@@ -102,6 +117,14 @@ export async function createInternationalStudent(input: CreateInternationalStude
       status: input.status as StudentStatus,
       visaStatus: input.visaStatus as VisaStatus,
     },
+  })
+
+  await createActivityLog({
+    userId: session.user.id,
+    action: "Create International Student",
+    endpoint: "/dashboard/international-students/add",
+    severity: "Success",
+    ipAddress: extractClientIp(await headers()),
   })
 
   return student
@@ -143,6 +166,14 @@ export async function updateInternationalStudentStatus(
         : existing.visaStatus,
       updatedAt: new Date(),
     },
+  })
+
+  await createActivityLog({
+    userId: session.user.id,
+    action: "Update International Student",
+    endpoint: `/dashboard/international-students/${id}/edit`,
+    severity: "Success",
+    ipAddress: extractClientIp(await headers()),
   })
 
   return updated

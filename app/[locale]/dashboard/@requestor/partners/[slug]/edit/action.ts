@@ -3,6 +3,8 @@
 import type { PartnerEditFormSchema } from "./hooks/usePartnerForm";
 import { prisma } from "@/prisma/client";
 import { getSessionServer } from "@/lib/auth/server";
+import { createActivityLog, extractClientIp } from "@/lib/logs/write";
+import { headers } from "next/headers";
 
 export async function getPartnerById(slug: string) {
   const partner = await prisma.partner.findUnique({
@@ -76,6 +78,14 @@ export async function updatePartner(
         name: true,
       },
     });
+
+    await createActivityLog({
+      userId: session.user.id,
+      action: "Update Partner",
+      endpoint: `/dashboard/partners/${slug}/edit`,
+      severity: "Success",
+      ipAddress: extractClientIp(await headers()),
+    })
 
     return updated;
   } catch (error) {

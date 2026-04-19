@@ -11,6 +11,7 @@ import {
 import { getSessionServer } from "@/lib/auth/server";
 import DashboardBreadcrumb from "./components/sidebar/dashboard-breadcrumb";
 import { renderSlotByRole } from "./util";
+import { LoginActivityTracker } from "./components/login-activity-tracker";
 
 export type DashboardLayoutSlots = {
   admin: React.ReactNode;
@@ -26,6 +27,7 @@ export default async function DashboardLayout(slots: DashboardLayoutSlots) {
 
   return (
     <SidebarProvider>
+      <LoginActivityTracker userId={session.user.id} />
       <AppSidebar session={session} />
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2">

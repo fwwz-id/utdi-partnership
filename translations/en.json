@@ -160,6 +160,11 @@
       "title": "MoU Directory",
       "subtitle": "Browse our active memoranda of understanding and agreements with partner institutions worldwide."
     },
+    "stats": {
+      "active_mous": "Published MoUs",
+      "partner_countries": "Partner countries",
+      "partner_institutions": "Partner institutions"
+    },
     "filters": {
       "search_placeholder": "Search by title or partner...",
       "all_types": "All Types",
@@ -249,6 +254,11 @@
       "country": "Country",
       "total_activities": "Total Activities",
       "activities": "activities"
+    },
+    "public_summary": {
+      "title": "Overview",
+      "dashboard_hint": "Signatories, attached documents, activity details, and internal fields are available in the dashboard for authorized users.",
+      "open_dashboard": "Open in dashboard"
     }
   },
   "metadata": {
@@ -434,16 +444,167 @@
       "search": {
         "placeholder": "Search by name, student ID, or nationality"
       },
+      "actions": {
+        "add": "Add student",
+        "back": "Back to students"
+      },
+      "add": {
+        "title": "Add international student",
+        "description": "Register a new international student and initialize their mobility status."
+      },
+      "detail": {
+        "page_title": "International student details",
+        "page_description": "Review the student record and update status when needed.",
+        "saved": "Student record updated.",
+        "read_only": "You can view this student record, but you do not have permission to update it.",
+        "save": "Save changes"
+      },
+      "documents": {
+        "title": "Confidential documents",
+        "description": "Visa and supporting files are stored as private assets and only available to internal roles.",
+        "file": "Document file",
+        "type": "Document type",
+        "description_label": "Description (optional)",
+        "description_placeholder": "Add a short internal note",
+        "upload": "Upload document",
+        "uploading": "Uploading…",
+        "upload_success": "Document uploaded successfully.",
+        "download": "Download",
+        "downloading": "Preparing…",
+        "read_only": "You can download existing files, but you do not have permission to upload new documents.",
+        "empty": "No confidential documents uploaded yet.",
+        "missing_prefix": "Missing required documents:",
+        "complete": "All required documents have been uploaded.",
+        "errors": {
+          "missing_file": "Please choose a file before uploading.",
+          "upload_failed": "Failed to upload document.",
+          "download_failed": "Failed to download document."
+        },
+        "types": {
+          "Passport": "Passport document",
+          "NationalId": "National ID (KTP)",
+          "HealthCertificate": "Health certificate",
+          "LetterOfAcceptance": "Letter of acceptance (UTDI)",
+          "HighSchoolDiploma": "High school diploma",
+          "ComplianceStatement": "Compliance statement (Indonesia regulations)",
+          "FundingStatement": "UTDI funding statement",
+          "RecentPhoto": "Recent photo",
+          "BankStatement": "Bank statement"
+        }
+      },
+      "form": {
+        "name": "Name",
+        "student_id": "Student ID",
+        "nationality": "Nationality",
+        "program": "Program",
+        "status": "Status",
+        "visa_status": "Visa status",
+        "create": "Create student",
+        "saving": "Saving…"
+      },
       "empty": {
         "title": "No international students found",
         "description": "Once international students are registered in the system, they will appear here for monitoring."
+      }
+    },
+    "activities": {
+      "title": "Activities",
+      "description": "Browse derivative partnership activities across institutions, categories, and status.",
+      "search_placeholder": "Search activity, partner, location, format, or faculty",
+      "all_statuses": "All statuses",
+      "all_categories": "All categories",
+      "apply_filters": "Apply filters",
+      "empty": "No activities match your filters.",
+      "col_activity": "Activity",
+      "col_partner": "Partner",
+      "col_category": "Category",
+      "col_format": "Format",
+      "col_location": "Location",
+      "col_status": "Status",
+      "col_faculty": "Faculty",
+      "col_updated": "Updated",
+      "pagination": "Page {current} of {total} ({count} records)",
+      "prev": "Previous",
+      "next": "Next"
+    },
+    "reports": {
+      "title": "Reports",
+      "description": "MoU and partnership metrics for accreditation and internal review. Data reflects all non-deleted partnerships in the database.",
+      "export_csv": "Download partnerships (CSV)",
+      "export_students_csv": "Download international students (CSV)",
+      "expiring_window": "Expiring window:",
+      "by_country": "Partnerships by partner country",
+      "by_faculty": "By responsible unit (faculty)",
+      "by_year": "Activations by year",
+      "by_year_hint": "Based on partnership activatedAt when set.",
+      "by_activity_category": "By activity category (kegiatan turunan)",
+      "by_activity_category_hint": "Uses partnership activityCategory; “—” means unset.",
+      "col_category": "Category",
+      "expiring_title": "Partnerships ending within {days} days",
+      "expiring_empty": "No partnerships in this window.",
+      "empty": "No data for this breakdown.",
+      "col_country": "Country",
+      "col_count": "Count",
+      "col_unit": "Unit",
+      "col_year": "Year",
+      "col_activated": "Activated",
+      "col_activity": "Activity",
+      "col_partner": "Partner",
+      "col_ends": "Ends",
+      "col_status": "Status"
+    },
+    "logs": {
+      "title": "Activity logs",
+      "description": "Recent requests and actions recorded for the dashboard (read-only).",
+      "search_placeholder": "Search action, path, user, or severity",
+      "empty": "No log entries match your filters.",
+      "cleanup_button": "Delete logs older than 6 months",
+      "cleanup_running": "Cleaning logs…",
+      "cleanup_confirm": "Delete logs older than {months} months? This cannot be undone.",
+      "cleanup_success": "Cleanup complete. Deleted {deleted} old log entries.",
+      "cleanup_failed": "Failed to clean old logs.",
+      "col_time": "Time",
+      "col_user": "User",
+      "col_action": "Action",
+      "col_endpoint": "Endpoint",
+      "col_severity": "Severity",
+      "col_ip": "IP"
+    },
+    "users": {
+      "title": "Users",
+      "description": "View all accounts and assign roles. Only administrators can access this page.",
+      "loading": "Loading users…",
+      "search": {
+        "placeholder": "Search by name or email"
+      },
+      "empty": {
+        "title": "No users found",
+        "description": "Try a different search or clear filters."
+      },
+      "table": {
+        "title": "Directory",
+        "name": "Name",
+        "email": "Email",
+        "role": "Role",
+        "member_since": "Member since"
+      },
+      "row": {
+        "demote_placeholder": "Assign role…",
+        "cannot_edit_self": "Your account"
+      },
+      "feedback": {
+        "ok_title": "Updated",
+        "error_title": "Could not update",
+        "dismiss": "Dismiss",
+        "role_updated": "User role was updated."
       }
     },
     "roles": {
       "label": "Role",
       "admin": "Admin",
       "moderator": "Moderator",
-      "internal_viewer": "Internal Viewer"
+      "internal_viewer": "Internal Viewer",
+      "requestor": "Requestor"
     },
     "overview": {
       "admin": {
@@ -541,13 +702,18 @@
         "sort_newest": "Newest First",
         "sort_oldest": "Oldest First",
         "sort_expiring": "Expiring Soon",
-        "document_status": "Document Status"
+        "document_status": "Document Status",
+        "all_countries": "All countries",
+        "all_faculties": "All faculties",
+        "document_type": "Document type",
+        "all_document_types": "All document types"
       },
       "common": {
         "add_partnership": "Submit New Partnership",
         "view_details": "View Details",
         "valid_until": "Valid until",
-        "expired_on": "Expired on"
+        "expired_on": "Expired on",
+        "edit_request_pending": "Edit request pending"
       },
       "empty": {
         "title": "No partnerships found",
@@ -575,6 +741,20 @@
         "back_to_list": "Back to Partnership List",
         "download_pdf": "Download PDF",
         "edit_partnership": "Edit Partnership",
+        "workflow": {
+          "request_edit": "Request Edit",
+          "status_label": "Partnership status",
+          "apply_status": "Apply status",
+          "status_updated": "Partnership status updated.",
+          "status_update_failed": "Failed to update partnership status.",
+          "edit_request_none": "No edit request",
+          "edit_request_pending": "Edit request pending",
+          "edit_request_approved": "Edit request approved and applied.",
+          "edit_request_rejected": "Edit request rejected.",
+          "edit_request_review_failed": "Failed to review edit request.",
+          "approve_request": "Approve request",
+          "reject_request": "Reject request"
+        },
         "tabs": {
           "overview": "Overview",
           "documents": "Documents",

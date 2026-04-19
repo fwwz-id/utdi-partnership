@@ -1,4 +1,4 @@
-name: Build & Deploy to VPS
+name: Build Container Images
 
 on:
   push:
@@ -12,7 +12,7 @@ env:
 
 jobs:
   build:
-    runs-on: self-hosted
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -54,37 +54,3 @@ jobs:
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:migrate-latest
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:migrate-main-${{ github.sha }}
-
-  deploy:
-    runs-on: self-hosted
-    needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Copy compose files to VPS
-        uses: appleboy/scp-action@v0.1.7
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          source: "container/compose.yaml,container/compose.prod.yaml"
-          target: ${{ secrets.VPS_PROJECT_PATH }}
-          strip_components: 1
-
-      - name: Deploy to VPS via SSH
-        uses: appleboy/ssh-action@v1.0.3
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          script: |
-            set -e
-            cd "${{ secrets.VPS_PROJECT_PATH }}"
-            echo "🔄 Restarting containers..."
-            docker compose -f compose.yaml -f compose.prod.yaml down --remove-orphans || true
-            docker compose -f compose.yaml -f compose.prod.yaml up -d
-            echo "✅ Deployment complete!"
-            docker ps --filter "name=oia-utdi"

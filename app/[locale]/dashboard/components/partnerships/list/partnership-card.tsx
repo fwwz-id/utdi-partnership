@@ -5,7 +5,12 @@ import { Link } from "@/i18n/navigation";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DocumentStatus, DocumentType, PartnershipStatus } from "@/prisma/generated/enums";
+import {
+  DocumentStatus,
+  DocumentType,
+  PartnershipEditRequestStatus,
+  PartnershipStatus,
+} from "@/prisma/generated/enums";
 import { getPartnershipStatusKey, getDocumentStatusKey, getDocumentTypeKey } from "../../../util";
 
 type PartnershipCardProps = {
@@ -15,6 +20,7 @@ type PartnershipCardProps = {
     activityName: string;
     endedAt: Date;
     status: PartnershipStatus;
+    editRequestStatus: PartnershipEditRequestStatus;
     partner: {
       name: string;
       country: string;
@@ -81,6 +87,11 @@ export function PartnershipCard({ partnership }: PartnershipCardProps) {
                 }
               >
                 {tds(getDocumentStatusKey(partnership.document.status))}
+              </Badge>
+            )}
+            {partnership.editRequestStatus === PartnershipEditRequestStatus.Pending && (
+              <Badge variant="outline" className="bg-status-warning text-status-warning-foreground">
+                {t("common.edit_request_pending")}
               </Badge>
             )}
           </div>

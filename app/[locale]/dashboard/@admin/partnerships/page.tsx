@@ -2,11 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import { PlusIcon } from "lucide-react";
+import { useSession } from "@/lib/auth/client";
 
 import { PageDescription } from "../../components/common/page-description";
 import {
   SearchPartnerships,
   FilterByDocumentStatus,
+  FilterByDocumentType,
+  FilterByFaculty,
+  FilterByPartnerCountry,
   FilterByPartnershipStatus,
   SortPartnerships,
 } from "../../components/partnerships/list/search-filters";
@@ -17,9 +21,11 @@ import { PartnershipPagination } from "../../components/partnerships/list/partne
 import { usePartnershipList } from "./hooks/usePartnershipList";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { FilterOnlyMine } from "../../components/partners/filter-only-mine";
 
 export default function AdminPartnershipDashboard() {
   const t = useTranslations("dashboard.partnership");
+  const { data: session } = useSession();
 
   const {
     partnerships,
@@ -28,13 +34,23 @@ export default function AdminPartnershipDashboard() {
     searchQuery,
     documentStatus,
     partnershipStatus,
+    onlyMine,
+    partnerCountry,
+    faculty,
+    documentType,
+    countryOptions,
+    facultyOptions,
     sortBy,
     handleSearchChange,
     handleDocumentStatusChange,
     handlePartnershipStatusChange,
+    handlePartnerCountryChange,
+    handleFacultyChange,
+    handleDocumentTypeChange,
     handleSortChange,
+    handleMineToggle,
     handlePageChange,
-  } = usePartnershipList();
+  } = usePartnershipList(session?.user?.id);
 
   const hasPartnerships = pagination.total > 0;
   const showEmptyState = !isPending && !hasPartnerships;
@@ -48,25 +64,42 @@ export default function AdminPartnershipDashboard() {
         <SearchPartnerships
           value={searchQuery}
           onChange={handleSearchChange}
-          disabled={!hasPartnerships && !searchQuery}
+          disabled={isPending}
         />
       </div>
 
-      <div className="flex flex-col xl:flex-row gap-2">
+      <div className="flex flex-col xl:flex-row gap-2 flex-wrap">
         <FilterByDocumentStatus
           value={documentStatus}
           onChange={handleDocumentStatusChange}
-          disabled={!hasPartnerships && !documentStatus}
+          disabled={isPending}
+        />
+        <FilterByDocumentType
+          value={documentType}
+          onChange={handleDocumentTypeChange}
+          disabled={isPending}
         />
         <FilterByPartnershipStatus
           value={partnershipStatus}
           onChange={handlePartnershipStatusChange}
-          disabled={!hasPartnerships && !partnershipStatus}
+          disabled={isPending}
+        />
+        <FilterByPartnerCountry
+          value={partnerCountry || "all"}
+          onChange={handlePartnerCountryChange}
+          disabled={isPending}
+          options={countryOptions}
+        />
+        <FilterByFaculty
+          value={faculty || "all"}
+          onChange={handleFacultyChange}
+          disabled={isPending}
+          options={facultyOptions}
         />
         <SortPartnerships
           value={sortBy}
           onChange={handleSortChange}
-          disabled={!hasPartnerships}
+          disabled={isPending}
         />
         <Button asChild>
           <Link href="/dashboard/partnerships/add">
@@ -75,6 +108,13 @@ export default function AdminPartnershipDashboard() {
           </Link>
         </Button>
       </div>
+
+      <FilterOnlyMine
+        checked={onlyMine}
+        onChange={handleMineToggle}
+        disabled={isPending}
+        label={t("filter.only_mine")}
+      />
 
       {isPending && <PartnershipListSkeleton count={5} />}
 

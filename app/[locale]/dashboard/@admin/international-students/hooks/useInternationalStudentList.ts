@@ -47,6 +47,7 @@ export function useInternationalStudentList() {
   const debouncedSearch = useDebounce(searchQuery, 500);
 
   const program = searchParams.get("program");
+  const nationality = searchParams.get("nationality");
   const status = searchParams.get("status") as StudentStatus | null;
   const page = parseInt(searchParams.get("page") || "1", 10);
 
@@ -54,6 +55,7 @@ export function useInternationalStudentList() {
     const data = await fetchInternationalStudents({
       search: debouncedSearch,
       program: program || undefined,
+      nationality: nationality || undefined,
       status: status || undefined,
       page,
       limit: 10,
@@ -62,7 +64,7 @@ export function useInternationalStudentList() {
     setStudents(data.students || []);
     setPagination(data.pagination || pagination);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedSearch, program, status, page]);
+  }, [debouncedSearch, program, nationality, status, page]);
 
   useEffect(() => {
     startTransition(() => {
@@ -74,6 +76,7 @@ export function useInternationalStudentList() {
     (updates: {
       search?: string;
       program?: string | null;
+      nationality?: string | null;
       status?: string | null;
       page?: number;
     }) => {
@@ -92,6 +95,14 @@ export function useInternationalStudentList() {
           params.set("program", updates.program);
         } else {
           params.delete("program");
+        }
+      }
+
+      if (updates.nationality !== undefined) {
+        if (updates.nationality) {
+          params.set("nationality", updates.nationality);
+        } else {
+          params.delete("nationality");
         }
       }
 
@@ -132,6 +143,14 @@ export function useInternationalStudentList() {
     [updateURL]
   );
 
+  const handleNationalityChange = useCallback(
+    (value: string) => {
+      const v = value === "all" ? null : value;
+      updateURL({ nationality: v, page: 1 });
+    },
+    [updateURL]
+  );
+
   const handleStatusChange = useCallback(
     (value: string) => {
       const newStatus = value === "all" ? null : value;
@@ -153,9 +172,11 @@ export function useInternationalStudentList() {
     isPending,
     searchQuery,
     program,
+    nationality,
     status,
     handleSearchChange,
     handleProgramChange,
+    handleNationalityChange,
     handleStatusChange,
     handlePageChange,
   };

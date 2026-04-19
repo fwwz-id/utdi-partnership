@@ -48,7 +48,7 @@ export default async function RequestorPartnerDetailPage({
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <Button variant="ghost" className="mb-4" asChild>
+          <Button variant="ghost" className="max-w-fit mb-4" asChild>
             <Link href="/dashboard/partners">
               <ArrowLeftIcon className="mr-2 h-4 w-4" />
               {t("detail.back_to_list")}

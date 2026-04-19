@@ -1,4 +1,12 @@
-import { S3Client, CreateBucketCommand, HeadBucketCommand, PutObjectCommand, GetObjectCommand, type PutObjectCommandInput } from "@aws-sdk/client-s3";
+import {
+    S3Client,
+    CreateBucketCommand,
+    HeadBucketCommand,
+    PutObjectCommand,
+    GetObjectCommand,
+    type PutObjectCommandInput,
+    type PutObjectCommandOutput,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { NodeHttpHandler } from "@smithy/node-http-handler"
 
@@ -37,7 +45,15 @@ export async function createBucket(name = env.S3_BUCKET_NAME) {
     return newBucket
 }
 
-export async function createObject(input: PutObjectCommandInput) {
+export async function createObject(
+    input: PutObjectCommandInput,
+): Promise<PutObjectCommandOutput> {
+    // Cypress / dev:test use UTDI_E2E=1; partnership e2e must not depend on a live S3 bucket.
+    if (env.UTDI_E2E === "1") {
+        console.warn("[createObject] UTDI_E2E=1 — skipping S3 PutObject (e2e). Key:", input.Key)
+        return { $metadata: { httpStatusCode: 200 } }
+    }
+
     const upload = await s3.send(new PutObjectCommand(input))
 
     console.log(`Successfully create object`)
@@ -51,10 +67,6 @@ export async function createObject(input: PutObjectCommandInput) {
  * @returns Presigned URL
  */
 export async function getPresignedUrl(key: string, expiresIn = 3600) {
-    console.log("[getPresignedUrl] Input key:", key)
-    console.log("[getPresignedUrl] Bucket:", env.S3_BUCKET_NAME)
-    console.log("[getPresignedUrl] Endpoint:", env.S3_ENDPOINT_URL)
-    
     const command = new GetObjectCommand({
         Bucket: env.S3_BUCKET_NAME,
         Key: key

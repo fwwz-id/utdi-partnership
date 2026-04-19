@@ -24,7 +24,16 @@ const env = createEnv({
         S3_BUCKET_NAME: z4.string(),
         S3_ENDPOINT_URL: z4.string().optional(),
 
-        NODE_ENV: z4.enum(['development', 'production', 'testing'])
+        NODE_ENV: z4.enum(['development', 'production', 'testing']),
+
+        /**
+         * When "true", enables Better Auth email/password for Cypress.
+         * When unset, credential login is also on if NODE_ENV is "testing" or UTDI_E2E is "1" (see lib/auth/server.ts).
+         */
+        E2E_AUTH_ENABLED: z4.enum(["true", "false"]).optional(),
+
+        /** Set to "1" in `.env.test` so Cypress credential users work whenever that file is loaded (e.g. `bun run dev:test`). */
+        UTDI_E2E: z4.enum(["0", "1"]).optional(),
     },
     runtimeEnv: {
         DEBUG: process.env.DEBUG,
@@ -48,6 +57,10 @@ const env = createEnv({
         S3_ENDPOINT_URL: process.env.S3_ENDPOINT_URL,
 
         NODE_ENV: process.env.NODE_ENV || 'development',
+
+        E2E_AUTH_ENABLED: process.env.E2E_AUTH_ENABLED,
+
+        UTDI_E2E: process.env.UTDI_E2E,
     },
     skipValidation: process.env.SKIP_ENV_VALIDATION !== undefined,
 })

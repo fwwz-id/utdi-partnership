@@ -94,6 +94,7 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
   const handleAddDocument = () => {
     append({
       type: "MoU" as DocumentTypeDetailedKeys,
+      officialNumber: "",
       file: undefined,
       driveFileUrl: "",
     });
@@ -113,6 +114,9 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
   const handleSelectFile = (file: { id: string; name: string }) => {
     // Store file ID in driveFileUrl for backend processing
     form.setValue(`documents.${currentIndex}.driveFileUrl`, file.id);
+    form.setValue(`documents.${currentIndex}.file`, undefined);
+    form.setValue(`documents.${currentIndex}.existingDocumentId`, undefined);
+    form.setValue(`documents.${currentIndex}.existingFilename`, undefined);
     // Store file name separately for display purposes
     setSelectedFileNames((prev) => ({ ...prev, [currentIndex]: file.name }));
     setIsPickerOpen(false);
@@ -194,6 +198,32 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
                         )}
                       />
 
+                      <FormField
+                        control={form.control}
+                        name={`documents.${index}.officialNumber`}
+                        render={({ field: onField, fieldState }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm">
+                              Official document number (optional)
+                            </FormLabel>
+                            <FormControl>
+                              <Input
+                                {...onField}
+                                placeholder="e.g. MOU/UTDI/2026/001"
+                                className="h-9"
+                              />
+                            </FormControl>
+                            <FieldDescription>
+                              Registry or filing number for this document, if
+                              assigned.
+                            </FieldDescription>
+                            {fieldState.error && (
+                              <FormMessage>{fieldState.error.message}</FormMessage>
+                            )}
+                          </FormItem>
+                        )}
+                      />
+
                       {/* File Upload */}
                       <FormField
                         control={form.control}
@@ -208,6 +238,9 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
                                 onDrop={(files) => {
                                   if (files && files.length > 0) {
                                     fileField.onChange(files[0]);
+                                    form.setValue(`documents.${index}.driveFileUrl`, "");
+                                    form.setValue(`documents.${index}.existingDocumentId`, undefined);
+                                    form.setValue(`documents.${index}.existingFilename`, undefined);
                                   }
                                 }}
                                 accept={{ "application/pdf": [".pdf"] }}
@@ -219,6 +252,12 @@ const DocumentUploadFields = ({ step }: DefaultFormFieldsProps) => {
                                 <DropzoneEmptyState />
                               </Dropzone>
                             </FormControl>
+                            {!fileField.value &&
+                              form.watch(`documents.${index}.existingFilename`) && (
+                                <p className="text-xs text-muted-foreground">
+                                  Current file: {form.watch(`documents.${index}.existingFilename`)}
+                                </p>
+                              )}
                             {fieldState.error && (
                               <FormMessage>{fieldState.error.message}</FormMessage>
                             )}

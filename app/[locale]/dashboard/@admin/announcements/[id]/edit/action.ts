@@ -3,8 +3,10 @@
 import { prisma } from "@/prisma/client";
 import type { Prisma } from "@/prisma/generated/client";
 import { getSessionServer } from "@/lib/auth/server";
+import { createActivityLog, extractClientIp } from "@/lib/logs/write";
 import { toPlainJsonObject } from "@/lib/json";
 import { slugify } from "@/lib/slugify";
+import { headers } from "next/headers";
 
 export type UpdateAnnouncementInput = {
   title?: string;
@@ -52,5 +54,13 @@ export async function updateAnnouncement(
       }),
     },
   });
+
+  await createActivityLog({
+    userId: session.user.id,
+    action: "Update Announcement",
+    endpoint: `/dashboard/announcements/${id}/edit`,
+    severity: "Success",
+    ipAddress: extractClientIp(await headers()),
+  })
   return { success: true };
 }

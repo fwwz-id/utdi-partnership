@@ -47,7 +47,7 @@ export function NewPartnerFields({ countries }: NewPartnerFieldsProps) {
               <FormControl>
                 <Input
                   {...field}
-                  placeholder="e.g. University of Wood Engineering JKW, PT Suka Sawit"
+                  placeholder="e.g. Universitas Negri Yogyakarta, PT ABC, CV XYZ"
                 />
               </FormControl>
               {fieldState.error && (
@@ -202,7 +202,7 @@ export function NewPartnerFields({ countries }: NewPartnerFieldsProps) {
             <FormItem className="flex-1">
               <FormLabel>Contact Person Email</FormLabel>
               <FormControl>
-                <Input {...field} placeholder="e.g. info@jkw.edu" />
+                <Input {...field} placeholder="e.g. info@utdi.ac.id" />
               </FormControl>
               {fieldState.error && (
                 <FormMessage>{fieldState.error.message}</FormMessage>

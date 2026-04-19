@@ -1,93 +1,118 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { useTranslations } from "next-intl";
-import MouFilters from "./components/mou-filters";
-import { MouCard } from "./components/mou-card";
-import { mousData } from "@/lib/data/mous-mock";
-import type { Mou } from "@/definitions/mou";
-import { FileTextIcon, Globe2Icon, Building2Icon } from "lucide-react";
-
-const stats = [
-  {
-    label: "Active MoUs",
-    value: 89,
-    icon: FileTextIcon,
-    bgColor: "bg-primary",
-    textColor: "text-primary-foreground",
-  },
-  {
-    label: "Partner Countries",
-    value: 24,
-    icon: Globe2Icon,
-    bgColor: "bg-secondary",
-    textColor: "text-secondary-foreground",
-  },
-  {
-    label: "Partner Institutions",
-    value: 156,
-    icon: Building2Icon,
-    bgColor: "bg-accent",
-    textColor: "text-accent-foreground",
-  },
-];
+import { useCallback, useEffect, useState, useTransition } from "react"
+import { useTranslations } from "next-intl"
+import { useDebounce } from "@uidotdev/usehooks"
+import MouFilters from "./components/mou-filters"
+import { MouCard } from "./components/mou-card"
+import type { Mou } from "@/definitions/mou"
+import { FileTextIcon, Globe2Icon, Building2Icon } from "lucide-react"
+import { fetchPublicMou } from "./public-api"
 
 export default function MouPage() {
-  const t = useTranslations("mou_page");
+  const t = useTranslations("mou_page")
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedType, setSelectedType] = useState("all");
-  const [selectedCountry, setSelectedCountry] = useState("all");
-  const [showAll, setShowAll] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("")
+  const debouncedSearch = useDebounce(searchTerm, 400)
+  const [selectedType, setSelectedType] = useState("all")
+  const [selectedCountry, setSelectedCountry] = useState("all")
+  const [showAll, setShowAll] = useState(false)
+  const [mous, setMous] = useState<Mou[]>([])
+  const [countries, setCountries] = useState<string[]>([])
+  const [stats, setStats] = useState({
+    activeMous: 0,
+    partnerCountries: 0,
+    partnerInstitutions: 0,
+  })
+  const [isPending, startTransition] = useTransition()
 
-  const INITIAL_DISPLAY = 6;
+  const load = useCallback(async () => {
+    try {
+      const data = await fetchPublicMou({
+        search: debouncedSearch || undefined,
+        type: selectedType,
+        country: selectedCountry,
+      })
+      setMous(
+        data.mous.map((r) => ({
+          id: r.id,
+          slug: r.slug,
+          mouNumber: r.mouNumber,
+          type: r.type,
+          title: r.title,
+          partnerInstitution: r.partnerInstitution,
+          country: r.country,
+          validUntil: r.validUntil,
+          status: r.status,
+        })),
+      )
+      setStats(data.stats)
+      setCountries(data.countries)
+    } catch {
+      setMous([])
+    }
+  }, [debouncedSearch, selectedType, selectedCountry])
 
-  const filteredMous = mousData.filter((mou: Mou) => {
-    const matchesSearch =
-      mou.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      mou.partnerInstitution.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      mou.mouNumber.toLowerCase().includes(searchTerm.toLowerCase());
+  useEffect(() => {
+    startTransition(() => {
+      void load()
+    })
+  }, [load])
 
-    const matchesType =
-      selectedType === "all" ||
-      mou.type === selectedType;
+  const INITIAL_DISPLAY = 6
 
-    const matchesCountry =
-      selectedCountry === "all" || mou.country === selectedCountry;
+  const displayedMous = showAll ? mous : mous.slice(0, INITIAL_DISPLAY)
 
-    return matchesSearch && matchesType && matchesCountry;
-  });
+  const hasMore = mous.length > INITIAL_DISPLAY
 
-  const displayedMous = showAll 
-    ? filteredMous 
-    : filteredMous.slice(0, INITIAL_DISPLAY);
-
-  const hasMore = filteredMous.length > INITIAL_DISPLAY;
+  const statItems = [
+    {
+      label: t("stats.active_mous"),
+      value: stats.activeMous,
+      icon: FileTextIcon,
+      bgColor: "bg-primary",
+      textColor: "text-primary-foreground",
+    },
+    {
+      label: t("stats.partner_countries"),
+      value: stats.partnerCountries,
+      icon: Globe2Icon,
+      bgColor: "bg-secondary",
+      textColor: "text-secondary-foreground",
+    },
+    {
+      label: t("stats.partner_institutions"),
+      value: stats.partnerInstitutions,
+      icon: Building2Icon,
+      bgColor: "bg-accent",
+      textColor: "text-accent-foreground",
+    },
+  ]
 
   return (
     <>
-      {/* Hero Section */}
       <section className="relative overflow-hidden bg-linear-135 from-gradient-hero-start to-gradient-hero-stop py-16 md:py-16">
         <div className="relative max-w-7xl mx-auto px-6">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-primary-foreground mb-4">
               {t("hero.title")}
             </h1>
-            
+
             <p className="text-lg md:text-xl text-primary-foreground/80 mb-4">
               {t("hero.subtitle")}
             </p>
           </div>
 
-          {/* Stats */}
           <div className="grid grid-cols-3 gap-4 max-w-lg mt-8">
-            {stats.map((stat) => (
+            {statItems.map((stat) => (
               <div
                 key={stat.label}
                 className="bg-primary-foreground/10 backdrop-blur rounded-lg p-4 text-center"
               >
                 <stat.icon className="h-6 w-6 mx-auto mb-2 text-secondary" />
-                <p className="text-2xl font-bold text-primary-foreground">{stat.value}</p>
+                <p className="text-2xl font-bold text-primary-foreground">
+                  {isPending ? "—" : stat.value}
+                </p>
                 <p className="text-sm text-primary-foreground/70">{stat.label}</p>
               </div>
             ))}
@@ -95,37 +120,41 @@ export default function MouPage() {
         </div>
       </section>
 
-      {/* MoU Directory Section */}
       <section className="py-12 bg-background">
         <div className="max-w-7xl mx-auto px-6">
-          {/* Filters */}
           <MouFilters
             searchTerm={searchTerm}
             onSearchChange={setSearchTerm}
             selectedType={selectedType}
-            onTypeChange={setSelectedType}
+            onTypeChange={(v) => {
+              setSelectedType(v)
+              setShowAll(false)
+            }}
             selectedCountry={selectedCountry}
-            onCountryChange={setSelectedCountry}
+            onCountryChange={(v) => {
+              setSelectedCountry(v)
+              setShowAll(false)
+            }}
+            countryOptions={countries}
           />
 
-          {/* Results Count */}
           <div className="mt-8 mb-6">
             <p className="text-sm text-muted-foreground">
-              {t("showing")} {displayedMous.length} {displayedMous.length === 1 ? t("agreement") : t("agreements")}
+              {t("showing")} {displayedMous.length}{" "}
+              {displayedMous.length === 1 ? t("agreement") : t("agreements")}
             </p>
           </div>
 
-          {/* MoU Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {displayedMous.map((mou) => (
               <MouCard key={mou.id} mou={mou} />
             ))}
           </div>
 
-          {/* Show More Button */}
-          {hasMore && !showAll && filteredMous.length > 0 && (
+          {hasMore && !showAll && mous.length > 0 && (
             <div className="mt-8 flex justify-center">
               <button
+                type="button"
                 onClick={() => setShowAll(true)}
                 className="px-8 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium shadow-sm"
               >
@@ -134,13 +163,13 @@ export default function MouPage() {
             </div>
           )}
 
-          {/* Show Less Button */}
           {showAll && hasMore && (
             <div className="mt-8 flex justify-center">
               <button
+                type="button"
                 onClick={() => {
-                  setShowAll(false);
-                  window.scrollTo({ top: 400, behavior: 'smooth' });
+                  setShowAll(false)
+                  window.scrollTo({ top: 400, behavior: "smooth" })
                 }}
                 className="px-8 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors font-medium shadow-sm"
               >
@@ -149,8 +178,7 @@ export default function MouPage() {
             </div>
           )}
 
-          {/* No Results */}
-          {filteredMous.length === 0 && (
+          {!isPending && mous.length === 0 && (
             <div className="text-center py-16">
               <div className="flex justify-center mb-4">
                 <FileTextIcon className="h-20 w-20 text-primary" />
@@ -163,5 +191,5 @@ export default function MouPage() {
         </div>
       </section>
     </>
-  );
+  )
 }

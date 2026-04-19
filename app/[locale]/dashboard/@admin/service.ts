@@ -23,21 +23,8 @@ export async function getSummaryStatistics() {
     const twoYearsAgo = sub(new Date(), { years: 2 });
     const ninetyDaysFromNow = add(new Date(), { days: 90 });
 
-    const [activePartnerCount, activeMoUCount, expiringSoonCount, internationalStudentCount, lastYearActivePartnershipCount, lastYearActiveMoUCount] = await prisma.$transaction([
-        prisma.partner.count({
-            where: {
-                partnerships: {
-                    some: {
-                        status: {
-                            in: [PartnershipStatus.Active, PartnershipStatus.Expiring]
-                        },
-                        activatedAt: {
-                            gte: lastYear,
-                        }
-                    },
-                }
-            }
-        }),
+    const [totalPartnerCount, activeMoUCount, expiringSoonCount, internationalStudentCount, lastYearPartnerCount, lastYearActiveMoUCount] = await prisma.$transaction([
+        prisma.partner.count(),
         prisma.document.count({
             where: {
                 type: DocumentType.MoU,
@@ -66,17 +53,10 @@ export async function getSummaryStatistics() {
         }),
         prisma.partner.count({
             where: {
-                partnerships: {
-                    some: {
-                        status: {
-                            in: [PartnershipStatus.Active, PartnershipStatus.Expiring]
-                        },
-                        activatedAt: {
-                            gte: twoYearsAgo,
-                            lt: lastYear,
-                        },
-                    },
-                }
+                createdAt: {
+                    gte: twoYearsAgo,
+                    lt: lastYear,
+                },
             }
         }),
         prisma.document.count({
@@ -91,10 +71,8 @@ export async function getSummaryStatistics() {
         }),
     ]);
 
-    // console.log({ activePartnerCount, activeMoUCount, internationalStudentCount, lastYearActivePartnershipCount });
-
     const result = {
-        partner: formatMetric(activePartnerCount, lastYearActivePartnershipCount),
+        partner: formatMetric(totalPartnerCount, lastYearPartnerCount),
         mou: formatMetric(activeMoUCount, lastYearActiveMoUCount),
         expiringSoonCount,
         internationalStudentCount,

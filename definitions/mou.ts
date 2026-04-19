@@ -30,6 +30,8 @@ export interface MouActivity {
 
 export interface Mou {
   id: string;
+  /** Public detail URL segment */
+  slug?: string;
   mouNumber: string;
   type: MouType;
   title: string;

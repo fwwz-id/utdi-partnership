@@ -3,6 +3,8 @@ import { z } from "zod";
 import { PartnerRequestStatus } from "@/prisma/generated/enums";
 import { getSessionServer } from "@/lib/auth/server";
 import { prisma } from "@/prisma/client";
+import { createActivityLog, extractClientIp } from "@/lib/logs/write";
+import { headers } from "next/headers";
 
 const statusSchema = z.object({
   status: z.enum(PartnerRequestStatus),
@@ -56,6 +58,14 @@ export async function PATCH(
         requestStatus: true,
       },
     });
+
+    await createActivityLog({
+      userId: session.user.id,
+      action: "Update Partner Status",
+      endpoint: `/api/admin/partners/${slug}/status`,
+      severity: "Success",
+      ipAddress: extractClientIp(await headers()),
+    })
 
     return Response.json(updated);
   } catch (error) {

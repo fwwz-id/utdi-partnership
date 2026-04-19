@@ -3,6 +3,9 @@
 import { prisma } from "@/prisma/client";
 import { Prisma } from "@/prisma/generated/client";
 import { PartnerCategory } from "@/prisma/generated/enums";
+import { getOrSetCache } from "@/lib/memcache";
+
+const ACTIVITIES_TTL_MS = 30_000;
 
 export type GetPartnersParams = {
     search?: string;
@@ -125,24 +128,28 @@ export async function getPartnerActivities(
         throw new Error("Unauthorized");
     }
 
-    const activities = await prisma.partnership.findMany({
-        where: { partnerId },
-        include: {
-            students: true,
-        },
-        orderBy: {
-            createdAt: "desc",
-        },
-    });
+    const cacheKey = `activities:requestor:${session.user.id}:${partnerId}:${pageSize}`;
 
-    const total = await prisma.partnership.count({
-        where: { partnerId },
-    });
+    return getOrSetCache(cacheKey, ACTIVITIES_TTL_MS, async () => {
+        const activities = await prisma.partnership.findMany({
+            where: { partnerId },
+            include: {
+                students: true,
+            },
+            orderBy: {
+                createdAt: "desc",
+            },
+        });
 
-    return {
-        activities,
-        total,
-        pageSize,
-        totalPages: Math.ceil(total / pageSize),
-    };
+        const total = await prisma.partnership.count({
+            where: { partnerId },
+        });
+
+        return {
+            activities,
+            total,
+            pageSize,
+            totalPages: Math.ceil(total / pageSize),
+        };
+    });
 }

@@ -2,12 +2,31 @@
 
 import { useRouter } from "@/i18n/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { addYears } from "date-fns";
 import { useState } from "react";
 import { type SubmitErrorHandler, useForm, useFormContext } from "react-hook-form";
 import z4 from "zod/v4";
 
+import { isAllowedDocumentMimeType } from "@/lib/document-security";
 import { mobilePhoneSchema } from "@/lib/isMobilePhone";
-import { DocumentType, PartnerCategory } from "@/prisma/generated/enums";
+import {
+  DocumentType,
+  PartnerCategory,
+  PartnershipActivityCategory,
+} from "@/prisma/generated/enums";
+
+export const PARTNERSHIP_ACTIVITY_CATEGORY_LABELS: Record<
+  PartnershipActivityCategory,
+  string
+> = {
+  [PartnershipActivityCategory.StudentExchange]: "Student exchange",
+  [PartnershipActivityCategory.JointResearch]: "Joint research",
+  [PartnershipActivityCategory.GuestLecture]: "Guest lecture",
+  [PartnershipActivityCategory.Internship]: "Internship",
+  [PartnershipActivityCategory.Workshop]: "Workshop",
+  [PartnershipActivityCategory.Conference]: "Conference",
+  [PartnershipActivityCategory.Other]: "Other",
+};
 
 import { submitNewPartnership } from "../action";
 import { useSubmitting } from "./useSubmitting";
@@ -57,7 +76,7 @@ const schema = z4
     }),
     partnerCPContact: mobilePhoneSchema,
     partnerCPPosition: z4.string(),
-    partnerWebsite: z4.url().optional(),
+    partnerWebsite: z4.string().url({ error: "Invalid URL" }).optional().or(z4.literal("")),
     activityName: z4
       .string()
       .min(3, { error: "Activity name must be at least 3 characters long" }),
@@ -67,6 +86,12 @@ const schema = z4
     activityFormat: z4
       .string()
       .min(3, { error: "Activity format must be at least 3 characters long" }),
+    activityCategory: z4
+      .union([
+        z4.nativeEnum(PartnershipActivityCategory),
+        z4.literal(""),
+      ])
+      .optional(),
     activityOutput: z4.string().optional(),
     faculty: z4.string().min(2, { error: "Faculty must be selected" }),
     proposedAt: z4.date(),
@@ -84,9 +109,16 @@ const schema = z4
       .array(
         z4.object({
           type: z4.enum(DOCUMENT_TYPE_DETAILED_KEYS as [DocumentTypeDetailedKeys, ...DocumentTypeDetailedKeys[]]),
+          officialNumber: z4
+            .string()
+            .max(191, { error: "Official number is too long" })
+            .optional()
+            .or(z4.literal("")),
+          existingDocumentId: z4.string().optional(),
+          existingFilename: z4.string().optional(),
           file: z4.instanceof(File)
-            .refine((file) => file.type === "application/pdf", {
-              message: "File must be a PDF",
+            .refine((file) => isAllowedDocumentMimeType(file.type), {
+              message: "File must be a PDF or an image",
             })
             .refine((file) => file.size <= FIVE_MB_IN_BYTES, {
               message: "File size must be less than 5MB",
@@ -110,7 +142,10 @@ const schema = z4
       .refine(
         (docs) => {
           return docs.every(
-            (doc) => doc.file instanceof File || Boolean(doc.driveFileUrl?.trim())
+            (doc) =>
+              doc.file instanceof File ||
+              Boolean(doc.driveFileUrl?.trim()) ||
+              Boolean(doc.existingDocumentId?.trim())
           );
         },
         { 
@@ -129,11 +164,23 @@ export type PartnershipSubmissionFormSchema = z4.infer<typeof schema>;
 export const useMouSubmissionForm = () =>
   useFormContext<PartnershipSubmissionFormSchema>();
 
-export function usePartnershipForm() {
+type UsePartnershipFormOptions = {
+  initialValues?: Partial<PartnershipSubmissionFormSchema>
+  onSubmitAction?: (data: PartnershipSubmissionFormSchema) => Promise<unknown>
+  successMessage?: string
+  redirectTo?: string
+}
+
+export function usePartnershipForm(options?: UsePartnershipFormOptions) {
   const router = useRouter();
   const startTransition = useSubmitting();
   const [errors, setErrors] = useState<string[]>([]);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+
+  const onSubmitAction = options?.onSubmitAction ?? submitNewPartnership
+  const successText =
+    options?.successMessage ?? "Partnership request submitted successfully!"
+  const redirectTo = options?.redirectTo ?? "/dashboard"
 
   const form = useForm<PartnershipSubmissionFormSchema>({
     resolver: zodResolver(schema),
@@ -154,14 +201,16 @@ export function usePartnershipForm() {
       activityName: "",
       activityLocation: "",
       activityFormat: "",
+      activityCategory: "",
       activityOutput: "",
       faculty: "",
       proposedAt: new Date(),
-      endedAt: new Date(),
+      endedAt: addYears(new Date(), 1),
       campusRepresentativeName: "",
       partnerRepresentativeName: "",
       partnerRepresentativePosition: "",
       documents: [],
+      ...options?.initialValues,
     },
   });
 
@@ -169,12 +218,12 @@ export function usePartnershipForm() {
     setErrors([]);
     startTransition(async () => {
       try {
-        const result = await submitNewPartnership(data);
+        const result = await onSubmitAction(data);
 
         if (result) {
-          setSuccessMessage("Partnership request submitted successfully!");
+          setSuccessMessage(successText);
           setTimeout(() => {
-            router.push("/dashboard");
+            router.push(redirectTo);
           }, 3000);
         }
       } catch (error) {

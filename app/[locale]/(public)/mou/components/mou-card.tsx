@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import type { Mou } from "@/definitions/mou";
 
 interface MouCardProps {
-  mou: Mou;
+  mou: Mou & { slug?: string };
 }
 
 export function MouCard({ mou }: MouCardProps) {
@@ -91,7 +91,7 @@ export function MouCard({ mou }: MouCardProps) {
 
         {/* View Details */}
         <Link 
-          href={`/mou/${mou.id}`}
+          href={`/mou/${mou.slug ?? mou.id}`}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors mt-2"
         >
           {t("view_details")}

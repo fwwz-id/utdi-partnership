@@ -1,7 +1,8 @@
 import { DocumentType } from "@/prisma/generated/enums"
 import type gdrive from "@googleapis/drive"
+import { isAllowedDocumentMimeType } from "@/lib/document-security"
 
-type UploadDrivePdfToS3Params = {
+type UploadDriveDocumentToS3Params = {
   userId: string
   driveFileUrl: string
   documentType: DocumentType
@@ -55,7 +56,7 @@ function sanitizeFilename(filename: string) {
   return filename.replace(/[^a-zA-Z0-9._-]/g, "-")
 }
 
-export async function uploadDrivePdfToS3({
+export async function uploadDriveDocumentToS3({
   userId,
   driveFileUrl,
   documentType,
@@ -63,7 +64,7 @@ export async function uploadDrivePdfToS3({
   driveClient,
   createObject: createObjectImpl,
   now = Date.now,
-}: UploadDrivePdfToS3Params) {
+}: UploadDriveDocumentToS3Params) {
   const fileId = extractGoogleDriveFileId(driveFileUrl)
 
   if (!fileId) {
@@ -92,8 +93,8 @@ export async function uploadDrivePdfToS3({
     throw new Error("File name not found in metadata")
   }
 
-  if (metadata.mimeType !== "application/pdf") {
-    throw new Error("Only PDF files are allowed")
+  if (!metadata.mimeType || !isAllowedDocumentMimeType(metadata.mimeType)) {
+    throw new Error("Only PDF or image files are allowed")
   }
 
   // Download file using googleapis/drive
@@ -124,13 +125,13 @@ export async function uploadDrivePdfToS3({
     Bucket: bucketName,
     Key: key,
     Body: fileBuffer,
-    ContentType: "application/pdf",
+    ContentType: metadata.mimeType,
   })
 
   return {
     type: documentType,
     filename: metadata.name,
-    mimeType: "application/pdf",
+    mimeType: metadata.mimeType,
     path: key,
     size: fileSize,
   }

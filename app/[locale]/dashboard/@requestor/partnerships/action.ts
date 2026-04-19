@@ -37,6 +37,11 @@ export async function getPartnerships(params: GetPartnershipsParams = {}) {
       { activityName: { contains: search } },
       { activityFormat: { contains: search } },
       { documents: { some: { description: { contains: search } } } },
+      {
+        documents: {
+          some: { officialNumber: { contains: search } },
+        },
+      },
     ];
   }
 
@@ -76,6 +81,7 @@ export async function getPartnerships(params: GetPartnershipsParams = {}) {
         activityName: true,
         endedAt: true,
         status: true,
+        editRequestStatus: true,
         partner: {
           select: {
             id: true,
@@ -130,7 +136,18 @@ export async function getPartnershipById(slug: string) {
     where: {
       slug,
     },
-    include: {
+    select: {
+      id: true,
+      slug: true,
+      activityName: true,
+      activityLocation: true,
+      activityFormat: true,
+      activityOutput: true,
+      startedAt: true,
+      endedAt: true,
+      status: true,
+      editRequestStatus: true,
+      deletedAt: true,
       partner: {
         select: {
           id: true,

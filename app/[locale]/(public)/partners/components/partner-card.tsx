@@ -48,7 +48,7 @@ export function PartnerCard({ partner }: PartnerCardProps) {
 
         {/* View Details */}
         <Link 
-          href={`/partners/${partner.id}`}
+          href={`/partners/${partner.slug ?? partner.id}`}
           className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors mt-2"
         >
           {t("view_details")}

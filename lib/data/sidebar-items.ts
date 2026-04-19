@@ -92,13 +92,13 @@ export const DASHBOARD_ITEMS: Array<DashboardSidebarItems> = [
             {
                 title: "Users",
                 icon: UserRoundCogIcon,
-                role: ACCESSIBLE_BY.INTERNAL,
+                role: ACCESSIBLE_BY.ADMIN_ONLY,
                 url: "/dashboard/users",
             },
             {
                 title: "Logs",
                 icon: FingerprintPatternIcon,
-                role: ACCESSIBLE_BY.ALL,
+                role: ACCESSIBLE_BY.ADMIN_ONLY,
                 url: "/dashboard/logs",
             },
         ],

@@ -6,12 +6,47 @@ import { getUserRole, hasRoleAccess, isPublicRoute } from "./lib/auth/helper";
 
 const handleI18nRouting = createMiddleware(routing);
 
+function isTrustedApiRequest(request: NextRequest) {
+    const { pathname, origin } = request.nextUrl;
+
+    if (pathname === "/api/health" || pathname.startsWith("/api/auth/")) {
+        return true;
+    }
+
+    const fetchSite = request.headers.get("sec-fetch-site");
+    if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "same-site") {
+        return false;
+    }
+
+    const originHeader = request.headers.get("origin");
+    if (originHeader) {
+        return originHeader === origin;
+    }
+
+    const referer = request.headers.get("referer");
+    if (referer) {
+        try {
+            return new URL(referer).origin === origin;
+        } catch {
+            return false;
+        }
+    }
+
+    return false;
+}
+
 export async function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
-    // Skip API routes that start with /api (except auth)
+    // API routes are only allowed from the same app origin.
     if (pathname.startsWith('/api/')) {
-        // You might want to add API-specific authentication here
+        if (!isTrustedApiRequest(request)) {
+            return NextResponse.json(
+                { error: "Forbidden" },
+                { status: 403 },
+            );
+        }
+
         return NextResponse.next();
     }
 
@@ -39,6 +74,7 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
     matcher: [
+        '/api/:path*',
         '/((?!api|_next/static|_next/image|images/|.*\\.png$).*)',
     ], // Specify the routes the middleware applies to
 };

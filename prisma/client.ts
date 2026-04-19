@@ -34,19 +34,6 @@ const createPrismaClient = () => {
 
     const adapter = new PrismaMariaDb(adapterOptions);
 
-    // return new PrismaClient({
-    //     adapter,
-    //     log: env.DEBUG ? [
-    //         { level: 'info', emit: 'stdout' },
-    //         { level: 'query', emit: 'stdout' },
-    //         { level: 'error', emit: 'stdout' },
-    //         { level: 'warn', emit: 'stdout' }
-    //     ] : [
-    //         { level: 'error', emit: 'stdout' },
-    //         { level: 'warn', emit: 'stdout' }
-    //     ]
-    // });
-
     const client = new PrismaClient({
         adapter,
         log: env.DEBUG ? [

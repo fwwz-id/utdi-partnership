@@ -10,6 +10,7 @@
     "lint": "eslint",
     "type-check": "tsc --noEmit",
     "seed": "bun prisma/seed.ts",
+    "admin:create": "bun prisma/create-admin.ts",
     "e2e:seed": "bun --env-file=.env.test prisma/e2e-seed.ts",
     "cypress:open": "cypress open",
     "cypress:run": "cypress run",

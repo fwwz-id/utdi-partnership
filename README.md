@@ -1,6 +1,11 @@
 # UTDI Partnership Management System
 
+![Homepage](docs/assets/homepage.png)
+![Dashboard](docs/assets/dashboard-home-admin.png)
+
 A comprehensive partnership and collaboration management system for UTDI (Universitas Teknologi Digital Indonesia). Built with Next.js 16, TypeScript, Prisma ORM, and Tailwind CSS.
+
+> Current release: **v0.1.0-alpha**
 
 ## 🎯 Overview
 
@@ -23,205 +28,73 @@ The UTDI Partnership Management System enables efficient management of:
 
 ## 📋 Prerequisites
 
-- **Node.js**: 18+ (Bun is recommended)
-- **Package Manager**: Bun, npm, or pnpm
+- **Node.js**: 18+
+- **Package Manager**: Bun (recommended)
 - **Database**: MySQL 8.0+ or MariaDB 10.5+
-- **Environment Setup**: `.env.local` with required variables
+- **Environment**: copy `.env.example` and fill required values
 
-## 🚀 Getting Started
-
-### Installation
+## 🛠️ Development
 
 ```bash
-# Install dependencies (Bun preferred)
+# Install dependencies
 bun install
 
-# For npm/pnpm
-npm install
-# or
-pnpm install
-```
-
-### Database Setup
-
-```bash
 # Generate Prisma client
 bunx prisma generate
 
-# Create and apply migrations
+# Apply migrations to your local DB
 bunx prisma migrate dev
 
-# (Optional) Seed the database
+# Optional seed data
 bun run seed
-```
 
-### Development
-
-```bash
-# Start dev server on http://localhost:3000
+# Run the app
 bun dev
 
-# Type checking
-bun run type-check
-
-# Linting
+# Quality checks
 bun run lint
-
-# Fix linting issues
-bun run lint --fix
+bun run type-check
 ```
 
-### Production Build
+Create or promote the first admin account:
 
 ```bash
-# Build production bundle
-bun run build
+bun run admin:create -- --email someone@utdi.ac.id --name "John Doe"
+```
 
-# Start production server
+Allowed domains: `@utdi.ac.id` and `@students.utdi.ac.id`.
+
+### E2E Testing (Cypress)
+
+```bash
+# Start app with test env
+bun run dev:test
+
+# In another terminal, seed E2E users
+bun run e2e:seed
+
+# Open Cypress UI
+bun run cypress:open
+
+# Or run E2E headless
+bun run cypress:run
+
+# One-shot command (seed + run)
+bun run test:e2e
+```
+
+## 🧪 Production Build
+
+```bash
+bun run build
 bun start
 ```
-
-## 📁 Project Structure
-
-```
-app/
-├── [locale]/                           # i18n locale segments
-│   ├── dashboard/                      # Protected dashboard routes
-│   │   ├── @admin/                     # Admin-specific routes
-│   │   ├── @requestor/                 # Requestor-specific routes
-│   │   └── components/                 # Shared dashboard components
-│   ├── (public)/                       # Public routes
-│   ├── login/                          # Authentication
-│   └── api/                            # API endpoints
-components/
-├── ui/                                 # Shadcn/ui primitives
-├── animate-ui/                         # Animation components
-└── icon/                               # Icon components
-lib/
-├── auth/                               # Authentication & authorization
-├── env.ts                              # Environment variables
-├── prisma.ts                           # Prisma singleton
-└── utils.ts                            # Utility functions
-prisma/
-├── schema.prisma                       # Database schema
-├── migrations/                         # Migration history
-└── seed.ts                             # Database seeding
-translations/
-├── en.json                             # English translations
-└── id.json                             # Indonesian translations
-```
-
-## 🔐 Authentication & Authorization
-
-### User Roles
-
-- **Admin**: Full system access, user management, approval authority
-- **Moderator**: Partnership management, document review
-- **Requestor**: Can submit partners and partnerships for approval
-- **InternalViewer**: Read-only access to partnerships
-
-### Protected Routes
-
-Access is controlled via `lib/auth/helper.ts` with route patterns:
-
-```typescript
-'/:locale/dashboard/partners/add': WRITE_ROLES,      // Admin, Moderator, Requestor
-'/:locale/dashboard/partnerships/add': WRITE_ROLES,  // Admin, Moderator, Requestor
-'/:locale/dashboard/users': ADMIN_MODERATOR,         // Admin, Moderator only
-```
-
-### Email Requirements
-
-All users must use UTDI email domains:
-- Students: `@student.utdi.ac.id`
-- Staff/Faculty: `@utdi.ac.id`
-
-## 🛠️ Development Guidelines
-
-### Code Style
-
-- **Language**: TypeScript with strict mode
-- **Indentation**: 2 spaces
-- **Quotes**: Double quotes
-- **Semicolons**: Omitted
-- **Exports**: Named exports preferred
-
-### Validation & Type Safety
-
-All forms use **Zod v4** for runtime validation:
-
-```typescript
-const schema = z.object({
-  name: z.string().min(3),
-  email: z.string().email(),
-})
-
-type FormData = z.infer<typeof schema>
-```
-
-### Component Naming
-
-- **React Components**: PascalCase (`PartnerTable.tsx`)
-- **Hooks**: camelCase (`usePartnerList.ts`)
-- **Utilities**: camelCase (`formatDate.ts`)
-
-### Database
-
-- **Migrations**: `bunx prisma migrate dev --name <description>`
-- **Type Generation**: Automatic via Prisma
-- **Seeding**: Update `prisma/seed.ts` and run `bun run seed`
-
-## 📝 Localization
-
-Translations are managed via `next-intl` with JSON files:
-
-```typescript
-// In server components
-const t = await getTranslations('dashboard.partner')
-
-// In client components
-const t = useTranslations('dashboard.partner')
-
-t('add.admin.title')  // "Add New Partner"
-t('add.requestor.title')  // "Add New Partner"
-```
-
-Always update both `en.json` and `id.json` when adding new strings.
-
-## 🧪 Testing & Quality
-
-```bash
-# Type checking
-bun run type-check
-
-# Linting
-bun run lint
-
-# Build verification
-bun run build
-```
-
-**Important**: Always run type-check and lint before committing.
 
 ## 🚢 Deployment
 
-### Environment Variables
+For Docker-based deployment, use [`docs/DOCKER_DEPLOYMENT_GUIDE.md`](docs/DOCKER_DEPLOYMENT_GUIDE.md).
 
-Required `.env.local` variables:
-- `DATABASE_URL`: MySQL connection string
-- `NEXTAUTH_SECRET`: Session encryption key
-- `GOOGLE_CLIENT_ID`: OAuth credentials
-- `GOOGLE_CLIENT_SECRET`: OAuth credentials
-
-### Building
-
-```bash
-# Production build
-bun run build
-
-# Test production build locally
-bun start
-```
+That guide covers Docker Compose setup, Google OAuth, S3 dashboard access, and the recommended first-deploy bootstrap script.
 
 ## 📚 Additional Resources
 
@@ -237,7 +110,7 @@ bun start
 1. Create a feature branch from `main`
 2. Use Conventional Commits (`feat:`, `fix:`, `chore:`)
 3. Run `bun run lint && bun run type-check` before pushing
-4. Submit PR with clear description and screenshots for UI changes
+4. Submit PR with a clear description (and screenshots for UI changes)
 
 ## 📄 License
 

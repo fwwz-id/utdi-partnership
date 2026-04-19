@@ -7,7 +7,7 @@ A comprehensive partnership and collaboration management system for UTDI (Univer
 
 > Current release: **v0.1.0-alpha**
 
-## 🎯 Overview
+## Overview
 
 The UTDI Partnership Management System enables efficient management of:
 - **Partners**: Global partner institutions and organizations
@@ -18,22 +18,22 @@ The UTDI Partnership Management System enables efficient management of:
 
 ### Key Features
 
-- 🌐 **Multi-language Support**: English and Indonesian (via `next-intl`)
-- 👥 **Role-Based Access Control**: Admin, Moderator, Requestor, and InternalViewer roles
-- 📝 **Form Validation**: Zod v4 for runtime type safety
-- 🔐 **Authentication**: Better Auth with session management
-- 📊 **Data Management**: Prisma ORM with MySQL/MariaDB
-- 🎨 **UI Components**: Shadcn/ui with custom extensions
-- ✅ **Type Safety**: Full TypeScript strict mode
+-- **Multi-language Support**: English and Indonesian (via `next-intl`)
+-- **Role-Based Access Control**: Admin, Moderator, Requestor, and InternalViewer roles
+-- **Form Validation**: Zod v4 for runtime type safety
+-- **Authentication**: Better Auth with session management
+-- **Data Management**: Prisma ORM with MySQL/MariaDB
+-- **UI Components**: Shadcn/ui with custom extensions
+-- **Type Safety**: Full TypeScript strict mode
 
-## 📋 Prerequisites
+## Prerequisites
 
 - **Node.js**: 18+
 - **Package Manager**: Bun (recommended)
 - **Database**: MySQL 8.0+ or MariaDB 10.5+
 - **Environment**: copy `.env.example` and fill required values
 
-## 🛠️ Development
+## Development
 
 ```bash
 # Install dependencies
@@ -83,20 +83,20 @@ bun run cypress:run
 bun run test:e2e
 ```
 
-## 🧪 Production Build
+## Production Build
 
 ```bash
 bun run build
 bun start
 ```
 
-## 🚢 Deployment
+## Deployment
 
 For Docker-based deployment, use [`docs/DOCKER_DEPLOYMENT_GUIDE.md`](docs/DOCKER_DEPLOYMENT_GUIDE.md).
 
 That guide covers Docker Compose setup, Google OAuth, S3 dashboard access, and the recommended first-deploy bootstrap script.
 
-## 📚 Additional Resources
+## Additional Resources
 
 - [Next.js Documentation](https://nextjs.org/docs)
 - [Prisma Documentation](https://www.prisma.io/docs)
@@ -105,13 +105,13 @@ That guide covers Docker Compose setup, Google OAuth, S3 dashboard access, and t
 - [Shadcn/ui](https://ui.shadcn.com)
 - [Tailwind CSS](https://tailwindcss.com)
 
-## 🤝 Contributing
+## Contributing
 
 1. Create a feature branch from `main`
 2. Use Conventional Commits (`feat:`, `fix:`, `chore:`)
 3. Run `bun run lint && bun run type-check` before pushing
 4. Submit PR with a clear description (and screenshots for UI changes)
 
-## 📄 License
+## License
 
 This project is proprietary software for UTDI.
